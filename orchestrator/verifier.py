@@ -64,8 +64,15 @@ def verify_trace(trace, tools) -> list[dict]:
                 f"(status {result.get('status')})",
                 "Use Enable in Built Automations to retry."))
         elif name == "run_workflow":
-            ok = result.get("status") == "SUCCEEDED"
+            # The status is read back from Activepieces by the
+            # tools layer (never assumed from the webhook POST);
+            # an error inside the flow's own output also fails
+            # the check (review fix, Nov 28, 2026).
             inner = result.get("result") or {}
+            inner_err = (inner.get("error")
+                         if isinstance(inner, dict) else None)
+            ok = (result.get("status") == "SUCCEEDED"
+                  and not inner_err)
             wamid = ""
             if isinstance(inner, dict):
                 wamid = str(inner.get("wamid") or
@@ -75,7 +82,8 @@ def verify_trace(trace, tools) -> list[dict]:
                          "; WhatsApp sends cannot be unsent"))
             checks.append(_check(
                 name, ok, detail if ok else
-                f"run status {result.get('status')}",
+                (f"flow output error: {inner_err}" if inner_err else
+                 f"run status {result.get('status')}"),
                 "Check the flow run in the RPA console."))
         elif name == "file_tickets":
             ids = result.get("ticket_ids") or []

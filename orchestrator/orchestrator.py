@@ -97,6 +97,28 @@ def parse_next_steps(text: str) -> tuple[str, list[dict]]:
             return clean, steps
     return text, []
 
+
+def _fallback_summary(trace: list[dict]) -> str:
+    """Deterministic final text when Ember's summary call fails
+    after the approved steps already ran (review fix, Nov 28,
+    2026). The execution record must survive a failed summary:
+    what ran is stated plainly from the trace, never invented."""
+    lines = ["The approved steps ran, but Ember's summary call "
+             "failed — here is the execution record instead:"]
+    for entry in trace or []:
+        result = entry.get("result") or {}
+        if isinstance(result, dict) and result.get("error"):
+            outcome = f"error: {result['error']}"
+        elif isinstance(result, dict) and result.get("status"):
+            outcome = str(result["status"])
+        else:
+            outcome = "done"
+        lines.append(f"- {entry.get('tool', '?')}: {outcome}")
+    lines.append("Nothing was re-run. The trace and verification "
+                 "below are the record of this execution.")
+    return "\n".join(lines)
+
+
 def assess_confidence(steps: list[dict]) -> tuple[str, dict | None]:
     """Deterministic confidence for a proposed plan (Nov 26).
 
@@ -587,6 +609,10 @@ class Orchestrator:
                 validate_agent_params(new_args)
         plan["status"] = "approved"
         trace = []
+        # The execution record lives on the plan from the first
+        # step on: if anything later fails — including Ember's
+        # summary call — what ran is still recorded, never lost.
+        plan["trace"] = trace
         messages = list(plan["messages"])
         # Replay the assistant turn WITH its tool_calls: the API rejects
         # tool results that have no matching assistant tool_calls entry.
@@ -639,15 +665,11 @@ class Orchestrator:
                and (t["result"] or {}).get("covered")
                for t in trace):
             compose_tokens = 4096
-        self.meter.authorize(plan["purpose"])
-        resp = self.ember.chat(messages, self.tool_schemas,
-                               max_tokens=compose_tokens)
-        self.meter.record(plan["purpose"], resp.prompt_tokens,
-                          resp.completion_tokens,
-                          note="compose-final"
-                          + (f":{note_suffix}" if note_suffix else ""))
+        # Execution is complete and recorded BEFORE the summary
+        # call: verification and the last-run trace do not depend
+        # on Ember's prose, and a failed summary must never lose
+        # the record of what ran (review fix, Nov 28, 2026).
         plan["status"] = "executed"
-        plan["trace"] = trace
         # Verification loop (Nov 26): deterministic re-reads of what
         # the execution claims to have done ($0, no extra Ember
         # call). Failures surface with a fix; nothing auto-retries.
@@ -658,7 +680,20 @@ class Orchestrator:
         # The export_file 'last_run' source reads the previous
         # completed run's trace from the tools object.
         self.tools.last_run_trace = trace
-        plan["final_text"], plan["next_steps"] = parse_next_steps(resp.text)
+        try:
+            self.meter.authorize(plan["purpose"])
+            resp = self.ember.chat(messages, self.tool_schemas,
+                                   max_tokens=compose_tokens)
+            self.meter.record(plan["purpose"], resp.prompt_tokens,
+                              resp.completion_tokens,
+                              note="compose-final"
+                              + (f":{note_suffix}" if note_suffix else ""))
+            plan["final_text"], plan["next_steps"] = \
+                parse_next_steps(resp.text)
+        except Exception as e:  # noqa: BLE001 — the record survives
+            plan["summary_error"] = f"{type(e).__name__}: {e}"
+            plan["final_text"] = _fallback_summary(trace)
+            plan["next_steps"] = []
         return plan
 
     def reject(self, plan_id: str) -> dict:

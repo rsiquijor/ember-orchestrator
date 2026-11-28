@@ -9,6 +9,14 @@ from the returned JSON Schemas, and routes executions through
 Ember automatically.
 
 Eligibility guardrails (hackathon: Ember is the ONLY AI in the path):
+  - ALLOWLIST (review fix, Nov 28, 2026): discovery is fail-closed.
+    Only tools the caller has classified as read-only (the
+    `allowlist` argument — cube_tools passes READ_TOOLS) are
+    exposed to Ember. A NEW bus tool stays hidden until a human
+    classifies it; discovery alone never grants access, and bus
+    tools execute without the single-use approval token that
+    gates local writes, so default-allow would be an ungated
+    write path the day a write tool lands on the bus.
   - EXCLUDED_BUS_TOOLS are never exposed to Ember, even though the
     bus lists them: create_ticket (Axion auto-triage),
     knowledge_search (embedding model), ask_cube (calls Axion).
@@ -64,14 +72,17 @@ def _fetch_tools_list(mcp_url: str, api_key: str,
     return tools
 
 
-def _to_ember_schema(tool: dict) -> dict | None:
+def _to_ember_schema(tool: dict,
+                     allowlist: set[str] | None = None) -> dict | None:
     """One bus tool -> Ember function-calling schema, or None if the
-    entry is malformed or excluded."""
+    entry is malformed, excluded, or not on the read allowlist."""
     if not isinstance(tool, dict):
         return None
     name = str(tool.get("name") or "").strip()
     if not name or name in EXCLUDED_BUS_TOOLS \
             or name.startswith(SELF_TOOL_PREFIX):
+        return None
+    if allowlist is not None and name not in allowlist:
         return None
     schema = tool.get("inputSchema")
     if not isinstance(schema, dict) or schema.get("type") != "object":
@@ -86,14 +97,24 @@ def _to_ember_schema(tool: dict) -> dict | None:
 
 def discover_bus_tools(mcp_url: str, api_key: str,
                        timeout: float = 10,
-                       fetch_fn=None) -> list[dict] | None:
+                       fetch_fn=None,
+                       allowlist: set[str] | None = None) -> list[dict] | None:
     """Discover Ember-eligible bus tools as Ember schemas.
 
     Returns the filtered schema list, or None on any failure (the
     caller falls back to the static catalog). `fetch_fn` is
     injectable for tests: fetch_fn(mcp_url, api_key, timeout) ->
     raw tools list.
+
+    Fail-closed (review fix, Nov 28, 2026): without an `allowlist`
+    of human-classified read tools, discovery exposes nothing.
+    Bus tools not on the allowlist stay hidden until classified —
+    discovery never grants access on its own.
     """
+    if allowlist is None:
+        _log("no read allowlist supplied — discovery disabled "
+             "(fail-closed), falling back to the static catalog")
+        return None
     fetch = fetch_fn or _fetch_tools_list
     try:
         raw = fetch(mcp_url, api_key, timeout)
@@ -103,9 +124,16 @@ def discover_bus_tools(mcp_url: str, api_key: str,
         return None
     schemas = []
     seen = set()
+    hidden = []
     for tool in raw:
-        schema = _to_ember_schema(tool)
-        if schema is None or schema["name"] in seen:
+        schema = _to_ember_schema(tool, allowlist)
+        if schema is None:
+            name = str((tool or {}).get("name") or "").strip()
+            if name and name not in EXCLUDED_BUS_TOOLS \
+                    and not name.startswith(SELF_TOOL_PREFIX):
+                hidden.append(name)
+            continue
+        if schema["name"] in seen:
             continue
         seen.add(schema["name"])
         schemas.append(schema)
@@ -115,6 +143,9 @@ def discover_bus_tools(mcp_url: str, api_key: str,
         return None
     _log(f"discovered {len(schemas)} eligible bus tools "
          f"(excluded: {sorted(EXCLUDED_BUS_TOOLS)} + {SELF_TOOL_PREFIX}*)")
+    if hidden:
+        _log(f"hidden unclassified bus tools (classify as read to "
+             f"expose): {sorted(set(hidden))}")
     return schemas
 
 

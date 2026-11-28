@@ -254,6 +254,35 @@ try{if(localStorage.getItem("ember-theme")==="light")document.documentElement.da
   .open > .how-strip.coll-body { display: grid; }
   .coll-empty { color: var(--dim); font-size: 12.5px; padding: 4px 0 2px; }
   .af-panel:not(.open) .af-head { margin-bottom: 0; }
+  /* Documentation panel — rendered docs, lazy-loaded on first open
+     (Rom, Nov 27). Content styled with the page variables so both
+     themes read well; the header itself is a normal coll-head. */
+  .doc-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0 10px; }
+  .doc-tab { border: 1.5px solid var(--border); border-radius: 999px; padding: 6px 14px; min-height: 34px; background: var(--surface2); color: var(--dim); font-size: 12.5px; font-weight: 700; letter-spacing: .06em; cursor: pointer; }
+  .doc-tab.active { border-color: var(--accent); color: var(--accent); background: rgba(0,229,255,.08); }
+  html[data-theme="light"] .doc-tab.active { background: rgba(8,145,178,.10); }
+  .doc-body { position: relative; max-height: 72vh; overflow-y: auto; scrollbar-gutter: stable; border: 1px solid var(--border); border-radius: 10px; background: var(--surface2); padding: 16px 18px; font-size: 14px; line-height: 1.55; color: var(--text); overflow-wrap: break-word; }
+  .doc-body h1 { font-size: 21px; margin: 0 0 10px; }
+  .doc-body h2 { font-size: 16.5px; margin: 20px 0 8px; color: var(--accent); }
+  .doc-body h3 { font-size: 14.5px; margin: 16px 0 6px; }
+  .doc-body h4 { font-size: 13.5px; margin: 14px 0 5px; }
+  .doc-body p { margin: 7px 0; }
+  .doc-body ul, .doc-body ol { margin: 7px 0 7px 20px; padding: 0; }
+  .doc-body li { margin: 3px 0; }
+  .doc-body a { color: var(--accent); }
+  .doc-body code { font-family: ui-monospace, Menlo, monospace; font-size: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 0 4px; }
+  .doc-body pre { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; overflow-x: auto; margin: 9px 0; }
+  .doc-body pre code { border: 0; background: transparent; padding: 0; font-size: 12px; }
+  .doc-body table { border-collapse: collapse; margin: 10px 0; display: block; overflow-x: auto; font-size: 12.5px; }
+  .doc-body th, .doc-body td { border: 1px solid var(--border); padding: 5px 8px; text-align: left; vertical-align: top; }
+  .doc-body th { background: var(--surface); color: var(--accent); }
+  .doc-body blockquote { border-left: 3px solid var(--accent); margin: 9px 0; padding: 2px 0 2px 12px; color: var(--dim); }
+  .doc-body hr { border: 0; border-top: 1px solid var(--border); margin: 16px 0; }
+  .doc-body img { max-width: 100%; height: auto; border-radius: 8px; }
+  .doc-mermaid { border: 1px solid var(--border); border-radius: 8px; margin: 9px 0; overflow: hidden; }
+  .doc-mermaid-tag { font-size: 11px; font-weight: 700; letter-spacing: .08em; color: var(--accent); background: var(--surface); padding: 6px 10px; border-bottom: 1px solid var(--border); }
+  .doc-mermaid pre { border: 0; border-radius: 0; margin: 0; }
+  .doc-loading, .doc-error { color: var(--dim); font-size: 13px; padding: 8px 2px; }
   .how-wrap { margin-top: 20px; }
   .how-wrap .how-strip { margin-top: 8px; }
   .conf-chip { font-size: 11px; border: 1px solid var(--border); border-radius: 999px; padding: 1px 8px; opacity: .85; }
@@ -732,8 +761,19 @@ try{if(localStorage.getItem("ember-theme")==="light")document.documentElement.da
         </div>
         <div class="attach-hint" id="attachHint"></div>
       </div>
-      <div class="chips-sec-title"><span class="panel-title font-display">USE CASES</span></div>
-      <div class="quick-prompts" id="chips"></div>
+      <!-- ── Demo ── -->
+      <section class="panel" id="casesPanel">
+        <div class="panel-head">
+          <div>
+            <span class="panel-title font-display">DEMO</span>
+            <span class="panel-hint">Powered by Metatron · orchestrated by Muse Ember. <b>▶ Recorded</b> replays a real run (free); <b>⚡ Live</b> runs Ember now — Cube login, Operator+.</span>
+          </div>
+          <button class="btn-collapse" id="casesToggle" aria-label="Expand demo" aria-expanded="false">Expand ▾</button>
+        </div>
+        <div class="panel-body" id="casesBody" style="display:none">
+          <div id="gallery"></div>
+        </div>
+      </section>
       <div class="err" id="errBox" style="display:none"></div>
     </div>
     <div class="chat-scroll" id="chatScroll">
@@ -806,19 +846,8 @@ try{if(localStorage.getItem("ember-theme")==="light")document.documentElement.da
     <div class="gates font-mono2"><span>$0</span><span>warn $7</span><span>halt $9</span><span>stop $9.75</span><span>$10 cap</span><span id="liveCount"></span></div>
   </div>
 
-  <!-- ── Demo ── -->
-  <section class="panel" id="casesPanel">
-    <div class="panel-head">
-      <div>
-        <span class="panel-title font-display">DEMO</span>
-        <span class="panel-hint">Powered by Metatron · orchestrated by Muse Ember. <b>▶ Recorded</b> replays a real run (free); <b>⚡ Live</b> runs Ember now — Cube login, Operator+.</span>
-      </div>
-      <button class="btn-collapse" id="casesToggle" aria-label="Expand demo" aria-expanded="false">Expand ▾</button>
-    </div>
-    <div class="panel-body" id="casesBody" style="display:none">
-      <div id="gallery"></div>
-    </div>
-  </section>
+  <div class="chips-sec-title"><span class="panel-title font-display">USE CASES</span></div>
+  <div class="quick-prompts" id="chips"></div>
 
   <!-- ── How it works — four beats, minimal text (collapsed) ── -->
   <div class="how-wrap" id="howWrap">
@@ -830,6 +859,21 @@ try{if(localStorage.getItem("ember-theme")==="light")document.documentElement.da
     <div class="box"><span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M15 9.2c-.6-1-1.7-1.4-3-1.4-1.7 0-3 .9-3 2.2 0 2.9 6 1.6 6 4.3 0 1.3-1.3 2.2-3 2.2-1.4 0-2.6-.6-3.2-1.7"/></svg></span><div><b>Every cent metered</b><p>Tokens, cost, purpose — logged per call. Gates at $7 / $9 / $9.75 of the $10 cap.</p></div></div>
   </div>
   </div>
+
+  <!-- ── Documentation — the full MAC docs, lazy-loaded on first
+       open (collapsed by default; static content, never
+       auto-expanded by run refreshes) ── -->
+  <section class="af-panel" id="docPanel">
+    <div class="panel-head coll-head"><div><span class="panel-title font-display">DOCUMENTATION</span><span class="panel-hint">The full MAC documentation — README, architecture deep-dive, and demo guide. Same docs as the GitHub repo; loaded on first open.</span></div><span class="coll-chev">▾</span></div>
+    <div class="coll-body">
+      <div class="doc-tabs" role="tablist" aria-label="Documentation">
+        <button type="button" class="doc-tab active" data-doc="readme" role="tab" aria-selected="true">README</button>
+        <button type="button" class="doc-tab" data-doc="architecture" role="tab" aria-selected="false">ARCHITECTURE</button>
+        <button type="button" class="doc-tab" data-doc="demo-guide" role="tab" aria-selected="false">DEMO GUIDE</button>
+      </div>
+      <div class="doc-body" id="docBody"><div class="doc-loading">Loading documentation…</div></div>
+    </div>
+  </section>
 
   <footer class="foot font-mono2">METATRON CUBE · PRIVATE BY DESIGN.
   </footer>
@@ -2737,6 +2781,53 @@ function maybeExpand(panel,count,fromRun){
   const prev=panel._count;panel._count=count;
   if(fromRun&&prev!==undefined&&count>prev)setPanelOpen(panel,true);
 }
+/* ---------- documentation panel (lazy-loaded static docs) ---------- */
+/* The three MAC documents are pre-rendered HTML fragments served
+   from /docs/ (build_docs_html.py). Nothing loads until the panel
+   is first opened; each tab is fetched once and cached. Static
+   content — deliberately NOT wired into maybeExpand, so run
+   refreshes never auto-expand this panel. */
+const docCache={};let docTab="readme";
+function scrollDocAnchor(root,anchor){
+  if(!anchor)return;
+  const el=root.querySelector("#"+CSS.escape(anchor));
+  if(el)root.scrollTop=Math.max(0,el.offsetTop-8);
+}
+function fixDocMedia(root){
+  /* Screenshot tags carry data-doc-img; resolve against /assets/
+     with the apex-door BASE prefix (same pattern as heroFace).
+     In-doc anchors scroll the doc container only (no page jump);
+     cross-doc links switch tabs. */
+  root.querySelectorAll("img[data-doc-img]").forEach(im=>{im.src=BASE+"/assets/"+im.dataset.docImg;});
+  root.querySelectorAll("a[data-doc-tab]").forEach(a=>{a.onclick=e=>{e.preventDefault();loadDoc(a.dataset.docTab,a.dataset.docAnchor||"");};});
+  root.querySelectorAll('a[href^="#"]').forEach(a=>{
+    if(a.dataset.docTab)return;
+    a.onclick=e=>{const id=a.getAttribute("href").slice(1);const el=id&&root.querySelector("#"+CSS.escape(id));if(el){e.preventDefault();root.scrollTop=Math.max(0,el.offsetTop-8);}};
+  });
+}
+async function loadDoc(name,anchor){
+  docTab=name;
+  document.querySelectorAll(".doc-tab").forEach(b=>{const on=b.dataset.doc===name;b.classList.toggle("active",on);b.setAttribute("aria-selected",String(on));});
+  const body=$("docBody");if(!body)return;
+  if(docCache[name]){body.innerHTML=docCache[name];fixDocMedia(body);scrollDocAnchor(body,anchor);return;}
+  body.innerHTML='<div class="doc-loading">Loading documentation…</div>';
+  try{
+    const r=await fetch(BASE+"/docs/"+name+".html");
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    const html=await r.text();docCache[name]=html;
+    if(docTab!==name)return;
+    body.innerHTML=html;fixDocMedia(body);scrollDocAnchor(body,anchor);
+  }catch(e){
+    body.innerHTML='<div class="doc-error">Could not load the documentation here. Read it on <a href="https://github.com/rsiquijor/ember-orchestrator" target="_blank" rel="noopener">GitHub</a>.</div>';
+  }
+}
+function wireDocs(){
+  const panel=$("docPanel");if(!panel)return;
+  const h=panel.querySelector(".coll-head");
+  const kick=()=>{if(!docCache[docTab])loadDoc(docTab);};
+  if(h){h.addEventListener("click",kick);h.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" ")kick();});}
+  document.querySelectorAll(".doc-tab").forEach(b=>{b.onclick=()=>loadDoc(b.dataset.doc);});
+}
 async function refreshSuggestions(fromRun){
   const panel=$("sugPanel"),list=$("sugList");if(!panel)return;
   let sugs=[];
@@ -3097,7 +3188,8 @@ $("casesToggle").addEventListener("click",()=>{
 $("brainSelect").addEventListener("change",e=>{e.target.value="ember";});
 
 (async()=>{
-  ["sugPanel","goalPanel","afPanel","exPanel","howWrap"].forEach(id=>wireCollapsible($(id)));
+  ["sugPanel","goalPanel","afPanel","exPanel","howWrap","docPanel"].forEach(id=>wireCollapsible($(id)));
+  wireDocs();
   await refreshStatus();
   try{RECORDED=await (await fetch(BASE+"/api/demos")).json();}catch(e){RECORDED={demos:[]};}
   buildGallery();

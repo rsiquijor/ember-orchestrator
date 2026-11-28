@@ -8,6 +8,7 @@ source fetches. No network, no real Activepieces writes.
 import os
 import sys
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(
     os.path.abspath(__file__))))
@@ -80,6 +81,66 @@ class TestVerification(AgenticCase):
         bad = [c for c in checks if not c["ok"]]
         self.assertTrue(bad)
         self.assertIn("fix", bad[0])
+
+
+class TestRunStatusTruth(unittest.TestCase):
+    """run_workflow reports the REAL Activepieces run status —
+    never an assumed SUCCEEDED from the webhook POST (review
+    fix, Nov 28, 2026). Offline: AP reads are stubbed."""
+
+    def setUp(self):
+        self._old = os.environ.get("MCP_DISCOVERY_TTL_S")
+        os.environ["MCP_DISCOVERY_TTL_S"] = "0"  # no network in init
+
+    def tearDown(self):
+        if self._old is None:
+            os.environ.pop("MCP_DISCOVERY_TTL_S", None)
+        else:
+            os.environ["MCP_DISCOVERY_TTL_S"] = self._old
+
+    def _tools(self, ap_runs):
+        from orchestrator.cube_tools import (ApprovalTokens,
+                                             HttpCubeTools)
+        tools = HttpCubeTools(ApprovalTokens())
+        tools._flow_ids = {"watcher-status-whatsapp": "flowX"}
+        tools._post_json = lambda url, body: {"ok": True}
+        seq = iter(ap_runs)
+        tools._ap_latest_run = lambda flow_id: next(seq, None)
+        return tools
+
+    def _execute(self, tools):
+        with mock.patch("orchestrator.cube_tools.time.sleep",
+                        lambda s: None):
+            return tools._execute("watcher-status-whatsapp", {})
+
+    def test_failed_run_reports_failed(self):
+        tools = self._tools([None, {"id": "r1", "status": "FAILED",
+                                    "failedStep": "step_2"}])
+        out = self._execute(tools)
+        self.assertEqual(out["status"], "FAILED")
+        self.assertIn("error", out)
+        checks = verify_trace(
+            [{"tool": "run_workflow", "result": out}], tools)
+        self.assertFalse(checks[0]["ok"])
+
+    def test_unconfirmed_run_never_claims_success(self):
+        tools = self._tools([None])
+        out = self._execute(tools)
+        self.assertEqual(out["status"], "UNCONFIRMED")
+        self.assertIn("error", out)
+        checks = verify_trace(
+            [{"tool": "run_workflow", "result": out}], tools)
+        self.assertFalse(checks[0]["ok"])
+
+    def test_succeeded_run_reports_succeeded(self):
+        tools = self._tools([None, {"id": "r2",
+                                    "status": "SUCCEEDED"}])
+        out = self._execute(tools)
+        self.assertEqual(out["status"], "SUCCEEDED")
+        self.assertNotIn("error", out)
+        checks = verify_trace(
+            [{"tool": "run_workflow", "result": out}], tools)
+        self.assertTrue(checks[0]["ok"])
 
 
 # ------------------------------------------------ 2. chains

@@ -1808,8 +1808,11 @@ class HttpCubeTools(CubeTools):
         """(Re)discover eligible bus tools. On failure the previous
         state is kept (None at first -> static fallback)."""
         from .mcp_discovery import discover_bus_tools
+        # Fail-closed: only human-classified read tools (READ_TOOLS)
+        # are exposed; a new bus tool stays hidden until classified
+        # (review fix, Nov 28, 2026).
         found = discover_bus_tools(self.mcp_url, self._mcp_key(),
-                                   timeout=5)
+                                   timeout=5, allowlist=READ_TOOLS)
         if found is not None:
             self._discovered = found
             self._discovered_at = time.time()
@@ -1943,19 +1946,77 @@ class HttpCubeTools(CubeTools):
                 "open_incidents": open_inc, "recent_incidents": incidents,
                 "host": host, "sampled_at": str(data.get("sampled_at") or "")[:30]}
 
+    def _ap_latest_run(self, flow_id: str) -> dict | None:
+        """Newest Activepieces run for a flow, or None when the RPA
+        API cannot confirm (unreachable, bad payload). Read-only.
+        Used to report a workflow run's REAL status instead of
+        assuming the webhook POST meant success (review fix,
+        Nov 28, 2026)."""
+        try:
+            from .agent_builder import _ap_call
+            out = _ap_call(
+                self.ap_api_base, self._ap_token(), "GET",
+                f"/flow-runs?flowId={flow_id}"
+                f"&projectId={self.ap_project}&limit=1")
+            runs = out.get("data") or []
+            return runs[0] if runs else None
+        except Exception:  # noqa: BLE001 — unconfirmed, never fake it
+            return None
+
     def _execute(self, workflow_id: str, inputs: dict) -> dict:
         flow_id = self._flow_ids.get(workflow_id)
         if not flow_id:
             raise ValueError(f"workflow {workflow_id} has no production flow yet")
+        before = self._ap_latest_run(flow_id)
+        before_id = (before or {}).get("id")
         out = self._post_json(f"{self.webhook_base}/{flow_id}/sync", inputs)
-        run_id = out.get("run_id") or flow_id
-        result = {"run_id": run_id, "workflow_id": workflow_id,
-                  "status": "SUCCEEDED", "result": out}
+        # The sync webhook waits for the flow, but its HTTP success
+        # is not the flow's success: read the run's real status
+        # back from Activepieces. Poll briefly for the new run to
+        # appear and finish.
+        run = None
+        for _ in range(6):
+            cand = self._ap_latest_run(flow_id)
+            if cand and cand.get("id") != before_id:
+                run = cand
+                if str(run.get("status") or "").upper() != "RUNNING":
+                    break
+            time.sleep(1)
+        if run is not None:
+            run_id = str(run.get("id") or out.get("run_id") or flow_id)
+            status = str(run.get("status") or "UNKNOWN").upper()
+            result = {"run_id": run_id, "workflow_id": workflow_id,
+                      "status": status, "result": out}
+            if status != "SUCCEEDED":
+                failed = run.get("failedStep") or ""
+                result["error"] = (
+                    f"flow run {run_id} finished {status}"
+                    + (f" (failed step: {failed})" if failed else "")
+                    + " — see the RPA console")
+        else:
+            run_id = str(out.get("run_id") or flow_id)
+            result = {"run_id": run_id, "workflow_id": workflow_id,
+                      "status": "UNCONFIRMED", "result": out,
+                      "error": "flow run status could not be confirmed "
+                               "via the RPA API — check the RPA console"}
         self.runs[run_id] = result
         return result
 
     def get_run_status(self, run_id: str) -> dict:
-        return self.runs.get(run_id, {"run_id": run_id, "status": "UNKNOWN"})
+        if run_id in self.runs:
+            return self.runs[run_id]
+        try:
+            from .agent_builder import _ap_call
+            run = _ap_call(self.ap_api_base, self._ap_token(), "GET",
+                           f"/flow-runs/{run_id}")
+            if run and run.get("id"):
+                return {"run_id": run_id,
+                        "status": str(run.get("status")
+                                      or "UNKNOWN").upper(),
+                        "flow_id": run.get("flowId")}
+        except Exception:  # noqa: BLE001 — fall through to UNKNOWN
+            pass
+        return {"run_id": run_id, "status": "UNKNOWN"}
 
     # ------------------------------------------------- Agent Builder
     def _ap_token(self) -> str:

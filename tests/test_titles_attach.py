@@ -13,8 +13,13 @@ Paste Anything, and Analyze' directly under the chat box."
   .af-head; the 4 chip-group titles via .grp-name (already accent).
 - The attach controls (Attach anything / Paste Anything / Analyze +
   doc zone + filename hint) sit directly under the chat box, before
-  the USE CASES title and chip groups — layout-only move, same ids
-  and the shared intakeFile(f) path untouched.
+  the DEMO panel — layout-only move, same ids and the shared
+  intakeFile(f) path untouched.
+- Nov 27 swap (Rom): the DEMO panel (casesPanel) and the USE CASES
+  chip section traded places — DEMO now sits in the composer zone
+  under the attach row; the USE CASES title + chip groups now sit
+  below the MODEL strip, before HOW IT WORKS. Pure DOM-order swap:
+  ids, classes, handlers, and collapse behavior unchanged.
 """
 import os
 import re
@@ -98,13 +103,13 @@ class TestAttachRowPosition(unittest.TestCase):
             'id="docText"',
             'id="docGo"',
             'id="attachHint"',
-            'class="chips-sec-title"',
-            'id="chips"',
+            'id="casesPanel"',     # DEMO panel swapped up (Nov 27)
             'id="errBox"',
         ]
         positions = [page.index(m) for m in order]
         self.assertEqual(positions, sorted(positions),
-                         "attach row must sit between chat box and chips")
+                         "attach row must sit between chat box and "
+                         "DEMO panel")
 
     def test_attach_labels_and_intake_path_intact(self):
         page = read_page()
@@ -119,6 +124,25 @@ class TestAttachRowPosition(unittest.TestCase):
                        '$("docText").addEventListener("paste"',
                        'document.addEventListener("paste"'):
             self.assertIn(marker, page, marker)
+
+    def test_demo_and_use_cases_swapped(self):
+        page = read_page()
+        # DEMO panel now sits in the composer zone: under the attach
+        # row, before the error box and the chat scroll.
+        self.assertLess(page.index('id="attachZone"'),
+                        page.index('id="casesPanel"'))
+        self.assertLess(page.index('id="casesPanel"'),
+                        page.index('id="errBox"'))
+        self.assertLess(page.index('id="casesPanel"'),
+                        page.index('id="chatScroll"'))
+        # USE CASES chips now sit where DEMO was: after the MODEL
+        # strip, before HOW IT WORKS (title still above the chips).
+        self.assertLess(page.index('class="model-strip"'),
+                        page.index('class="chips-sec-title"'))
+        self.assertLess(page.index('class="chips-sec-title"'),
+                        page.index('id="chips"'))
+        self.assertLess(page.index('id="chips"'),
+                        page.index('id="howWrap"'))
 
 
 if __name__ == "__main__":

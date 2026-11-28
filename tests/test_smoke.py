@@ -21,6 +21,16 @@ def make_orchestrator(meter=None):
                         meter or SpendMeter(), tokens)
 
 
+class FailingComposeStub(StubEmberClient):
+    """Plans normally; the compose/summary call blows up."""
+
+    def chat(self, messages, tools, tool_choice="auto",
+             max_tokens=None):
+        if any(m.get("role") == "tool" for m in messages):
+            raise RuntimeError("compose boom")
+        return super().chat(messages, tools, tool_choice, max_tokens)
+
+
 class TestApprovalGate(unittest.TestCase):
     def test_propose_executes_nothing(self):
         orch = make_orchestrator()
@@ -36,6 +46,26 @@ class TestApprovalGate(unittest.TestCase):
         run = [t for t in done["trace"] if t["tool"] == "run_workflow"][0]
         self.assertEqual(run["result"]["status"], "SUCCEEDED")
         self.assertIn("12/12 components up", done["final_text"])
+
+    def test_summary_failure_keeps_execution_record(self):
+        # Review fix (Nov 28, 2026): if Ember's summary call fails
+        # AFTER the approved steps ran, the record of the run must
+        # survive — the plan returns executed with its trace, so
+        # nobody re-issues the command and double-sends.
+        tokens = ApprovalTokens()
+        orch = Orchestrator(FailingComposeStub(),
+                            FixtureCubeTools(tokens),
+                            SpendMeter(), tokens)
+        plan = orch.propose("Send the Watcher status to WhatsApp")
+        done = orch.approve(plan["id"])
+        self.assertEqual(done["status"], "executed")
+        self.assertEqual(len(orch.tools.runs), 1)
+        run = [t for t in done["trace"]
+               if t["tool"] == "run_workflow"][0]
+        self.assertEqual(run["result"]["status"], "SUCCEEDED")
+        self.assertIn("summary_error", done)
+        self.assertIn("execution record", done["final_text"])
+        self.assertTrue(done["verification"])
 
     def test_run_workflow_without_token_refused(self):
         tools = FixtureCubeTools(ApprovalTokens())

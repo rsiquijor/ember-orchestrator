@@ -4,6 +4,8 @@
 Public surface:
   GET  /                the demo page (demo_page.html, self-contained)
   GET  /assets/<file>   whitelisted static assets (face artwork)
+  GET  /docs/<file>     rendered documentation fragments for the
+                        page's DOCUMENTATION panel (whitelisted)
   GET  /api/status      service + spend meter summary (watchdog probe)
   GET  /api/demos       recorded live-run replays ($0, public)
   GET  /api/whoami      Cube login state for the page UI
@@ -220,6 +222,11 @@ ASSETS_DIR = os.path.join(ROOT, "assets")
 ASSET_TYPES = {".jpg": "image/jpeg", ".jpeg": "image/jpeg",
                ".png": "image/png", ".svg": "image/svg+xml",
                ".ico": "image/x-icon"}
+# Rendered documentation fragments for the page's DOCUMENTATION
+# panel (built by build_docs_html.py from the markdown docs;
+# lazy-loaded by the page on first expand). Whitelisted names only.
+DOCS_HTML_DIR = os.path.join(ROOT, "docs_html")
+DOCS_HTML_FILES = {"readme.html", "architecture.html", "demo-guide.html"}
 CAP_USD = 10.0
 INTAKE_MEDIA_TYPES = {"image/png", "image/jpeg", "image/webp", "image/gif"}
 INTAKE_MAX_BYTES = 5_000_000          # decoded image cap (5 MB)
@@ -1981,6 +1988,9 @@ class DemoService:
                        "result": t["result"]} for t in done.get("trace", [])],
             "verification": done.get("verification", []),
             "verification_summary": done.get("verification_summary", ""),
+            # Set when Ember's summary call failed AFTER the steps
+            # ran: the trace above is still the full record.
+            "summary_error": done.get("summary_error", ""),
             "goal_progress": self._open_goals_progress(),
             "status": done["status"],
             "run": delta,
@@ -2455,6 +2465,7 @@ class DemoService:
                       for t in done.get("trace", [])],
             "verification": done.get("verification", []),
             "verification_summary": done.get("verification_summary", ""),
+            "summary_error": done.get("summary_error", ""),
             "goal_progress": self._open_goals_progress(),
             "status": done["status"],
             "run": delta,
@@ -3031,6 +3042,23 @@ def make_handler(service: DemoService):
                 self.send_header("Content-Type", ctype)
                 self.send_header("Content-Length", str(len(body)))
                 self.send_header("Cache-Control", "public, max-age=86400")
+                self.end_headers()
+                self.wfile.write(body)
+            elif path.startswith("/docs/"):
+                # Rendered documentation fragments (DOCUMENTATION
+                # panel, lazy-loaded). Whitelisted names only.
+                name = os.path.basename(path)
+                fpath = os.path.join(DOCS_HTML_DIR, name)
+                if name not in DOCS_HTML_FILES or not os.path.isfile(fpath):
+                    self._json(404, {"error": "not found"})
+                    return
+                with open(fpath, "rb") as f:
+                    body = f.read()
+                self.send_response(200)
+                self.send_header("Content-Type",
+                                 "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(body)))
+                self.send_header("Cache-Control", "public, max-age=3600")
                 self.end_headers()
                 self.wfile.write(body)
             elif path == "/api/status":

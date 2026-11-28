@@ -82,20 +82,29 @@ def failing_fetch(url, key, timeout):
 class TestDiscoveryFiltering(unittest.TestCase):
     def test_exclusions_and_self_tools_filtered(self):
         schemas = discover_bus_tools("http://bus/mcp", "k",
-                                     fetch_fn=fake_fetch)
+                                     fetch_fn=fake_fetch,
+                                     allowlist=READ_TOOLS)
         names = {s["name"] for s in schemas}
         self.assertFalse(names & EXCLUDED_BUS_TOOLS)
         self.assertFalse(any(n.startswith("ember_") for n in names))
         self.assertIn("capacity_report", names)
-        self.assertIn("future_bus_tool", names)
+        # Fail-closed allowlist (Nov 28, 2026): a bus tool nobody
+        # has classified as read stays hidden.
+        self.assertNotIn("future_bus_tool", names)
+
+    def test_no_allowlist_fails_closed(self):
+        self.assertIsNone(discover_bus_tools("http://bus/mcp", "k",
+                                             fetch_fn=fake_fetch))
 
     def test_failure_returns_none(self):
         self.assertIsNone(discover_bus_tools("http://bus/mcp", "k",
-                                             fetch_fn=failing_fetch))
+                                             fetch_fn=failing_fetch,
+                                             allowlist=READ_TOOLS))
 
     def test_schema_shape(self):
         schemas = discover_bus_tools("http://bus/mcp", "k",
-                                     fetch_fn=fake_fetch)
+                                     fetch_fn=fake_fetch,
+                                     allowlist=READ_TOOLS)
         by_name = {s["name"]: s for s in schemas}
         self.assertEqual(by_name["get_asset"]["parameters"]["required"],
                          ["ref"])
@@ -110,18 +119,21 @@ class TestMerge(unittest.TestCase):
                 for t in load_catalog()["tools"]]
 
     def test_merge_keeps_local_and_adds_discovered(self):
-        discovered = discover_bus_tools("u", "k", fetch_fn=fake_fetch)
+        discovered = discover_bus_tools("u", "k", fetch_fn=fake_fetch,
+                                        allowlist=READ_TOOLS)
         merged = merge_schemas(self._local(), discovered,
                                LOCAL_ONLY_TOOLS)
         names = [s["name"] for s in merged]
-        # All 29 catalog tools still present, plus the future tool.
+        # All catalog tools still present; the unclassified future
+        # tool stays hidden (fail-closed allowlist, Nov 28, 2026).
         catalog_names = {t["name"] for t in load_catalog()["tools"]}
         self.assertTrue(catalog_names <= set(names))
-        self.assertIn("future_bus_tool", names)
+        self.assertNotIn("future_bus_tool", names)
         self.assertEqual(len(names), len(set(names)))  # no dupes
 
     def test_merge_unions_required(self):
-        discovered = discover_bus_tools("u", "k", fetch_fn=fake_fetch)
+        discovered = discover_bus_tools("u", "k", fetch_fn=fake_fetch,
+                                        allowlist=READ_TOOLS)
         merged = merge_schemas(self._local(), discovered,
                                LOCAL_ONLY_TOOLS)
         graph = next(s for s in merged if s["name"] == "graph_search")
@@ -129,7 +141,8 @@ class TestMerge(unittest.TestCase):
         self.assertIn("q", graph["parameters"]["required"])
 
     def test_local_only_tools_keep_catalog_schema(self):
-        discovered = discover_bus_tools("u", "k", fetch_fn=fake_fetch)
+        discovered = discover_bus_tools("u", "k", fetch_fn=fake_fetch,
+                                        allowlist=READ_TOOLS)
         merged = merge_schemas(self._local(), discovered,
                                LOCAL_ONLY_TOOLS)
         local = {t["name"]: t for t in self._local()}
@@ -155,7 +168,7 @@ class TestHttpToolsDiscovery(unittest.TestCase):
         # Inject a discovery result without network.
         import orchestrator.mcp_discovery as md
         tools._discovered = md.discover_bus_tools(
-            "u", "k", fetch_fn=fake_fetch)
+            "u", "k", fetch_fn=fake_fetch, allowlist=READ_TOOLS)
         tools._extra_read_tools = {s["name"] for s in tools._discovered} \
             - READ_TOOLS
         return tools
@@ -165,7 +178,7 @@ class TestHttpToolsDiscovery(unittest.TestCase):
         names = {s["name"] for s in tools.tool_schemas()}
         self.assertFalse(names & EXCLUDED_BUS_TOOLS)
         self.assertFalse(any(n.startswith("ember_") for n in names))
-        self.assertIn("future_bus_tool", names)
+        self.assertNotIn("future_bus_tool", names)
         # Gated local tools still there.
         self.assertIn("create_agent_flow", names)
         self.assertIn("export_file", names)
@@ -200,16 +213,17 @@ class TestHttpToolsDiscovery(unittest.TestCase):
         out = tools.call("get_asset", {"ref": "CI-0001"})
         self.assertEqual(calls[-1][0], "get_asset")
         self.assertEqual(out["asset"]["ref"], "CI-0001")
-        # A discovered-only tool dispatches through the bus too.
-        tools.call("future_bus_tool", {"x": 1})
-        self.assertEqual(calls[-1][0], "future_bus_tool")
+        # An unclassified bus tool is not dispatchable at all:
+        # hidden by the allowlist, unknown to the tools layer.
+        with self.assertRaises(ValueError):
+            tools.call("future_bus_tool", {"x": 1})
 
     def test_orchestrator_uses_effective_schemas(self):
         tools = self._tools_with_discovery()
         orch = Orchestrator(StubEmberClient(), tools, SpendMeter(),
                             tools.tokens)
         names = {s["name"] for s in orch.tool_schemas}
-        self.assertIn("future_bus_tool", names)
+        self.assertNotIn("future_bus_tool", names)
         self.assertFalse(names & EXCLUDED_BUS_TOOLS)
 
 
@@ -276,7 +290,8 @@ class TestServiceSurface(UiTestCase):
         self.assertEqual(code, 401)
 
     def test_capabilities_reflect_discovered_set(self):
-        discovered = discover_bus_tools("u", "k", fetch_fn=fake_fetch)
+        discovered = discover_bus_tools("u", "k", fetch_fn=fake_fetch,
+                                        allowlist=READ_TOOLS)
         local = [{"name": t["name"], "description": t["description"],
                   "parameters": t["parameters"]}
                  for t in load_catalog()["tools"]]
@@ -284,7 +299,7 @@ class TestServiceSurface(UiTestCase):
         payload = serve.capabilities_payload(merged)
         names = {t["name"] for g in payload["groups"]
                  for t in g["tools"]}
-        self.assertIn("future_bus_tool", names)
+        self.assertNotIn("future_bus_tool", names)
         self.assertFalse(names & EXCLUDED_BUS_TOOLS)
         self.assertFalse(any(n.startswith("ember_") for n in names))
         self.assertEqual(payload["tool_count"], len(merged))
