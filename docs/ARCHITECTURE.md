@@ -147,7 +147,7 @@ Not retrieval — **long-context injection**: `load_manual_context()` assembles 
 `orchestrator/ember_client.py`:
 
 - `MetaEmberClient` — OpenAI-compatible Chat Completions against `https://api.meta.ai/v1`, model `muse-ember-1.0`, `reasoning_effort: "minimal"` (the API rejects `"none"` — Ember always reasons), 120 s timeout in the live service. Multimodal content parts probed live Nov 26: PDF = `file` part, audio = `input_audio`, video = `video_url` object.
-- `StubEmberClient` — deterministic scripted responses for tests/offline runs; the entire 502-test suite runs against it at $0.
+- `StubEmberClient` — deterministic scripted responses for tests/offline runs; the entire 517-test suite runs against it at $0.
 - Truncation surfacing: responses carry `finish_reason` and per-call `args_truncated`, which drives the orchestrator's budget-escalating retry.
 
 ## Failure modes and honest limits
@@ -168,7 +168,7 @@ Not retrieval — **long-context injection**: `load_manual_context()` assembles 
 Known limits (stated plainly):
 
 - **Plans are in-memory** in the orchestrator process; a service restart drops un-approved plans (tokens too — by design).
-- **The approval gate is per-plan, not per-step**: a human approves the whole plan (with per-step edits), not each step individually mid-execution.
+- **Approval gates are per-stage, not per-step** (Nov 29, 2026): Plan → Do → Check → Modify → Done, each ending at a human gate (Approve / Modify / Done). Execution itself is never interrupted mid-plan. Auto-approve mode collapses this to the original single per-plan approval; tokens are minted at execution time in both modes, and a superseded (modified-away) plan can never execute.
 - **Retrieval is keyword-based**: BM25/FTS5 miss purely semantic matches an embedding model would catch — the deliberate trade for Ember-only-AI eligibility and determinism.
 - **The meter trusts API-reported token counts**; rates are config, set from Meta's published pricing.
 - **Phone-width layout** is verified by CSS fit math + tests; the cloud browser viewport is fixed at desktop width (see [DEMO-GUIDE.md](DEMO-GUIDE.md)).

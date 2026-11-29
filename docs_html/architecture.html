@@ -147,7 +147,7 @@
 <p><code>orchestrator/ember_client.py</code>:</p>
 <ul>
 <li><code>MetaEmberClient</code> — OpenAI-compatible Chat Completions against <code>https://api.meta.ai/v1</code>, model <code>muse-ember-1.0</code>, <code>reasoning_effort: "minimal"</code> (the API rejects <code>"none"</code> — Ember always reasons), 120 s timeout in the live service. Multimodal content parts probed live Nov 26: PDF = <code>file</code> part, audio = <code>input_audio</code>, video = <code>video_url</code> object.</li>
-<li><code>StubEmberClient</code> — deterministic scripted responses for tests/offline runs; the entire 502-test suite runs against it at $0.</li>
+<li><code>StubEmberClient</code> — deterministic scripted responses for tests/offline runs; the entire 517-test suite runs against it at $0.</li>
 <li>Truncation surfacing: responses carry <code>finish_reason</code> and per-call <code>args_truncated</code>, which drives the orchestrator's budget-escalating retry.</li>
 </ul>
 <h2 id="arch-failure-modes-and-honest-limits">Failure modes and honest limits</h2>
@@ -204,7 +204,7 @@
 <p>Known limits (stated plainly):</p>
 <ul>
 <li><strong>Plans are in-memory</strong> in the orchestrator process; a service restart drops un-approved plans (tokens too — by design).</li>
-<li><strong>The approval gate is per-plan, not per-step</strong>: a human approves the whole plan (with per-step edits), not each step individually mid-execution.</li>
+<li><strong>Approval gates are per-stage, not per-step</strong> (Nov 29, 2026): Plan → Do → Check → Modify → Done, each ending at a human gate (Approve / Modify / Done). Execution itself is never interrupted mid-plan. Auto-approve mode collapses this to the original single per-plan approval; tokens are minted at execution time in both modes, and a superseded (modified-away) plan can never execute.</li>
 <li><strong>Retrieval is keyword-based</strong>: BM25/FTS5 miss purely semantic matches an embedding model would catch — the deliberate trade for Ember-only-AI eligibility and determinism.</li>
 <li><strong>The meter trusts API-reported token counts</strong>; rates are config, set from Meta's published pricing.</li>
 <li><strong>Phone-width layout</strong> is verified by CSS fit math + tests; the cloud browser viewport is fixed at desktop width (see <a href="#" data-doc-tab="demo-guide">DEMO-GUIDE.md</a>).</li>

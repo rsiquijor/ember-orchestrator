@@ -4,7 +4,7 @@
 <blockquote>
 <p><strong>You prompt. MAC checks. You approve. Metatron Cube executes.</strong></p>
 </blockquote>
-<p><img loading="lazy" alt="Tests" src="https://img.shields.io/badge/tests-502%20passing-brightgreen" />
+<p><img loading="lazy" alt="Tests" src="https://img.shields.io/badge/tests-517%20passing-brightgreen" />
 <img loading="lazy" alt="Tools" src="https://img.shields.io/badge/tools-33-blue" />
 <img loading="lazy" alt="Demos" src="https://img.shields.io/badge/demos-19-blue" />
 <img loading="lazy" alt="Python" src="https://img.shields.io/badge/python-3.11%2B%20stdlib%20only-yellow" />
@@ -90,14 +90,14 @@
 <p><strong>Why deterministic execution?</strong> Because an LLM should never be the thing that sends the WhatsApp, files the ticket, or converts the PLC program unsupervised. Ember <em>proposes</em>; deterministic Cube workflows <em>execute</em>; a human <em>decides</em>. That pattern is what makes MAC safe to point at real operations.</p>
 <hr />
 <h2 id="readme-how-it-works-in-30-seconds">How it works in 30 seconds</h2>
-<p>Every interaction follows the six-stage rail at the top of the page:</p>
+<p>Every interaction follows the staged lifecycle on the rail at the top of the page — <strong>Plan → approve → Do → approve → Check → approve → Modify → approve → Done</strong> (Nov 29, 2026). Each stage ends at a human gate; nothing moves forward until you approve it, unless you turn on <strong>Auto-approve</strong> mode, which collapses the gates into the original single approval:</p>
 <ol>
 <li><strong>HUMAN</strong> — you type (or tap a suggestion chip, or attach a file). Nothing has run yet.</li>
-<li><strong>EMBER orchestrates</strong> — Ember reads your request and proposes a plan: a list of tool calls with arguments. The plan is shown to you in plain words. Still nothing has run.</li>
-<li><strong>APPROVE</strong> — you review, edit if needed, and approve (or reject). Approval mints a <strong>single-use token</strong> for each step that changes something.</li>
-<li><strong>METATRON executes</strong> — the Cube runs the approved steps deterministically: RPA flows, data reads, file generation. No AI in this path.</li>
-<li><strong>EMBER summarizes</strong> — Ember writes the answer from the actual tool results, and deterministic code <strong>verifies</strong> each step against reality (✓/✗ with a fix if something's off).</li>
-<li><strong>NEXT</strong> — three buttons: <strong>Take action</strong> (a follow-up you can edit first), <strong>Automate</strong> (turn this into a recurring automation via the <a href="#readme-agent-builder-wizard">Agent Builder Wizard</a>), or <strong>Done</strong>.</li>
+<li><strong>PLAN</strong> — Ember reads your request and proposes a plan: a list of tool calls with arguments, shown in plain words. Gate: <strong>Approve plan</strong> (mints a <strong>single-use token</strong> for each step that changes something), <strong>Modify</strong> (your feedback → Ember re-plans), <strong>Done</strong> (close, nothing runs), or <strong>Reject</strong>.</li>
+<li><strong>DO</strong> — the Cube runs the approved steps deterministically: RPA flows, data reads, file generation. No AI in this path. Gate: <strong>Approve results</strong>, <strong>Modify</strong>, or <strong>Done</strong>.</li>
+<li><strong>CHECK</strong> — deterministic code <strong>verifies</strong> each step against reality (✓/✗ with a fix if something's off) — $0, no model. Gate: <strong>Approve &amp; finish</strong> or <strong>Modify</strong>.</li>
+<li><strong>MODIFY</strong> — at any gate, type what should change; Ember re-plans with the previous plan and results as context, and the loop returns to the Plan gate. The superseded plan can never execute.</li>
+<li><strong>DONE</strong> — Ember summarizes from the actual tool results (verification always runs first, even if you jump straight to Done), then three buttons: <strong>Take action</strong> (a follow-up you can edit first), <strong>Automate</strong> (turn this into a recurring automation via the <a href="#readme-agent-builder-wizard">Agent Builder Wizard</a>), or <strong>Done</strong>.</li>
 </ol>
 <p><img loading="lazy" alt="USE CASES — the four demo groups with prompt chips" data-doc-img="mac-use-cases.png" />
 <em>The USE CASES section: 19 prompt chips in 4 groups — AIOps, Process Automation, Business Use Cases, Grounding. Tapping a chip loads it into the composer (editable); it never auto-runs. Attach / Analyze / Paste Anything sit directly under the chat box.</em></p>
@@ -242,6 +242,7 @@
 <li>The trace records both Ember's proposed arguments and the final (possibly human-edited) arguments, so <em>what was approved</em> is auditable.</li>
 </ol>
 <p>Plans are capped at <strong>8 steps</strong> (<code>STEP_CAP</code>). Rejection is always available and runs nothing.</p>
+<p><strong>Staged gates (Nov 29, 2026).</strong> The approval above is the <em>Plan</em> gate. After execution, the human approves the <em>results</em> before verification runs (the <em>Check</em> gate), then approves the verification before Ember summarizes (<em>Done</em>). At any gate, <strong>Modify</strong> sends feedback to Ember, which re-plans with the prior plan and trace as context; the old plan is superseded and can no longer execute, and tokens are minted fresh at each execution. <strong>Auto-approve mode</strong> (a persisted page toggle) restores the original one-shot flow: one approval, then execute → verify → summarize. The staged endpoints are <code>POST /api/stage/{do,check,modify,done}</code>; <code>/api/approve</code> remains as the one-shot wrapper used by auto-approve mode, the wizard, and the demo recorders. All 21 demo replays were re-recorded through the staged lifecycle and play back every gate.</p>
 <h3 id="readme-deterministic-execution">Deterministic execution</h3>
 <p>Once approved, steps execute in order through <code>orchestrator/cube_tools.py</code> — plain HTTP calls to Cube services and RPA webhooks. No model runs in this path, so execution costs <strong>$0</strong> and is reproducible. Read payloads are <strong>trimmed deterministically</strong> before Ember sees them (lists capped, strings truncated, depth limited), which keeps Ember's context — and the bill — small. Tool errors are fed back into the trace as data, not crashes: Ember reports them honestly in the summary.</p>
 <h3 id="readme-the-verification-loop">The verification loop</h3>
@@ -824,7 +825,7 @@
 <h3 id="readme-run-it-offline-0-no-api-key">Run it offline ($0, no API key)</h3>
 <pre><code class="language-bash">git clone https://github.com/rsiquijor/ember-orchestrator.git
 cd ember-orchestrator
-python3 -m unittest discover -s tests      # 502 tests, stub client, $0
+python3 -m unittest discover -s tests      # 517 tests, stub client, $0
 python3 run_demo.py                        # two scripted demos in the terminal
 python3 serve.py                           # demo UI (recorded-only mode without a key)
 </code></pre>
@@ -971,7 +972,7 @@ python3 serve.py                            # http://127.0.0.1:8023
 </tr>
 <tr>
 <td><code>tests/</code></td>
-<td>502 unit/integration tests (stub-backed, $0)</td>
+<td>517 unit/integration tests (stub-backed, $0)</td>
 </tr>
 <tr>
 <td><code>docs/</code></td>

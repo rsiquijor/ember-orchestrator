@@ -198,7 +198,9 @@ class TestCollapse(unittest.TestCase):
         # Content stays selectable: the property appears only in the
         # two control rules above (prefixed + standard, twice) — no
         # global/body opt-out.
-        self.assertEqual(page.count("user-select"), 4)
+        # 4 on the collapse toggles + 1 on the auto-approve label
+        # (Nov 29, 2026 staged lifecycle).
+        self.assertEqual(page.count("user-select"), 5)
         # Pointer press on the div toggles can't start a selection
         # or focus-scroll; keyboard activation untouched.
         self.assertGreaterEqual(

@@ -1941,6 +1941,39 @@ class DemoService:
                 for g in self.orch.tools.goals.list()
                 if g.get("status") == "open"]
 
+    def _approve_payload(self, done: dict, delta: dict) -> dict:
+        """The final-run response shared by one-shot approve() and
+        the staged Done endpoint: summary (disclaimers appended
+        server-side), trace, verification, next steps."""
+        return {
+            "id": done["id"],
+            # Medical/legal answers carry the deterministic
+            # disclaimers (appended here, never left to the model).
+            "final_text": _with_disclaimers(done),
+            # Ember's next-step suggestions from the compose-final call
+            # ([] when absent/malformed — page falls back to the
+            # deterministic Automate prefill below + Done).
+            "next_steps": done.get("next_steps", []),
+            "automate_command": derive_automate_command(
+                done.get("trace", [])),
+            # Deterministic one-time follow-up for the "Take action"
+            # primary when Ember proposed no action suggestion
+            # (None when nothing sensible follows).
+            "default_action": derive_default_action(
+                done.get("trace", [])),
+            "trace": [{"tool": t["tool"], "arguments": t["arguments"],
+                       "result": t["result"]} for t in done.get("trace", [])],
+            "verification": done.get("verification", []),
+            "verification_summary": done.get("verification_summary", ""),
+            # Set when Ember's summary call failed AFTER the steps
+            # ran: the trace above is still the full record.
+            "summary_error": done.get("summary_error", ""),
+            "goal_progress": self._open_goals_progress(),
+            "status": done["status"],
+            "run": delta,
+            "meter": self.status()["meter"],
+        }
+
     def approve(self, plan_id: str, cookie: str) -> tuple[int, dict]:
         user, err = self._require_live(cookie)
         if err:
@@ -1971,34 +2004,7 @@ class DemoService:
             finally:
                 self.orch.tools._plc_context_stats = None
             delta = self._run_delta(before_calls, before_cost)
-        return 200, {
-            "id": done["id"],
-            # Medical/legal answers carry the deterministic
-            # disclaimers (appended here, never left to the model).
-            "final_text": _with_disclaimers(done),
-            # Ember's next-step suggestions from the compose-final call
-            # ([] when absent/malformed — page falls back to the
-            # deterministic Automate prefill below + Done).
-            "next_steps": done.get("next_steps", []),
-            "automate_command": derive_automate_command(
-                done.get("trace", [])),
-            # Deterministic one-time follow-up for the "Take action"
-            # primary when Ember proposed no action suggestion
-            # (None when nothing sensible follows).
-            "default_action": derive_default_action(
-                done.get("trace", [])),
-            "trace": [{"tool": t["tool"], "arguments": t["arguments"],
-                       "result": t["result"]} for t in done.get("trace", [])],
-            "verification": done.get("verification", []),
-            "verification_summary": done.get("verification_summary", ""),
-            # Set when Ember's summary call failed AFTER the steps
-            # ran: the trace above is still the full record.
-            "summary_error": done.get("summary_error", ""),
-            "goal_progress": self._open_goals_progress(),
-            "status": done["status"],
-            "run": delta,
-            "meter": self.status()["meter"],
-        }
+        return 200, self._approve_payload(done, delta)
 
     def reject(self, plan_id: str, cookie: str) -> tuple[int, dict]:
         user, err = self._require_live(cookie)
@@ -2010,6 +2016,193 @@ class DemoService:
                 return 404, {"error": f"unknown plan: {plan_id}"}
             self.orch.reject(plan_id)
         return 200, {"ok": True, "status": "rejected"}
+
+    # -- staged lifecycle (Rom, Nov 29, 2026) -------------------------
+    # Plan -> approve -> Do -> approve -> Check -> approve -> Modify
+    # -> approve, looping until the user selects Done. Each stage is
+    # its own endpoint so the UI stops at every gate; the one-shot
+    # approve() above remains for auto-approve mode and legacy
+    # callers. All stages require the same live session as propose.
+
+    def stage_do(self, plan_id: str, cookie: str) -> tuple[int, dict]:
+        """Do stage: execute the approved plan's steps. Returns the
+        trace only — verification (Check) and the summary (Done) are
+        separate stages."""
+        user, err = self._require_live(cookie)
+        if err:
+            return err
+        plan_id = str(plan_id or "")
+        with self.lock:
+            plan = self.orch.plans.get(plan_id)
+            if plan is None:
+                return 404, {"error": f"unknown plan: {plan_id}"}
+            if plan["status"] != "proposed":
+                return 409, {"error": f"plan is {plan['status']}, not proposed"}
+            if not plan["steps"]:
+                return 400, {"error": "nothing to run — Ember proposed "
+                                      "no steps (refusal)"}
+            before_calls = len(self.meter.ledger)
+            before_cost = self.meter.spent_usd
+            self.orch.tools._plc_context_stats = plan.get(
+                "plc_manual_stats")
+            try:
+                done = self.orch.execute_plan(plan_id,
+                                              note_suffix="ui-live")
+            except (BudgetHalt, BudgetStop) as e:
+                return 429, {"error": str(e)}
+            except Exception as e:  # noqa: BLE001
+                return 502, {"error": f"execution failed: {type(e).__name__}: {e}"}
+            finally:
+                self.orch.tools._plc_context_stats = None
+            delta = self._run_delta(before_calls, before_cost)
+        return 200, {
+            "id": done["id"],
+            "stage": "do",
+            "status": done["status"],
+            "trace": [{"tool": t["tool"], "arguments": t["arguments"],
+                       "result": t["result"]} for t in done.get("trace", [])],
+            "run": delta,
+            "meter": self.status()["meter"],
+        }
+
+    def stage_check(self, plan_id: str, cookie: str) -> tuple[int, dict]:
+        """Check stage: deterministic verification of the executed
+        trace ($0, no Ember call)."""
+        user, err = self._require_live(cookie)
+        if err:
+            return err
+        plan_id = str(plan_id or "")
+        with self.lock:
+            plan = self.orch.plans.get(plan_id)
+            if plan is None:
+                return 404, {"error": f"unknown plan: {plan_id}"}
+            if plan["status"] != "executed":
+                return 409, {"error": f"plan is {plan['status']}, not executed"}
+            done = self.orch.check_plan(plan_id)
+        return 200, {
+            "id": done["id"],
+            "stage": "check",
+            "status": done["status"],
+            "verification": done.get("verification", []),
+            "verification_summary": done.get("verification_summary", ""),
+            "meter": self.status()["meter"],
+        }
+
+    def stage_modify(self, plan_id: str, feedback: str,
+                     cookie: str) -> tuple[int, dict]:
+        """Modify stage: Ember re-plans from the user's feedback.
+        Returns a NEW proposed plan (parent-linked); the old plan is
+        superseded. Counts against the daily cap like any propose,
+        and the deterministic dashboard/PLC validator gates apply to
+        the revised plan (no repair retry here — the user can modify
+        again with the validator's message in view)."""
+        user, err = self._require_live(cookie)
+        if err:
+            return err
+        plan_id = str(plan_id or "")
+        feedback = str(feedback or "").strip()
+        if not feedback:
+            return 400, {"error": "modification feedback is required"}
+        if len(feedback) > 4000:
+            return 400, {"error": "feedback too long (max 4000 chars)"}
+        cap = load_cap_state(self.cap_path)
+        if int(cap.get("count") or 0) >= self.daily_cap:
+            return 429, {"error": f"daily live-run cap reached "
+                                  f"({self.daily_cap}/day) — recorded "
+                                  f"replays remain available"}
+        with self.lock:
+            old = self.orch.plans.get(plan_id)
+            if old is None:
+                return 404, {"error": f"unknown plan: {plan_id}"}
+            if old["status"] not in ("proposed", "executed") \
+                    or old.get("summarized"):
+                return 409, {"error": f"plan is {old['status']}, cannot modify"}
+            before_calls = len(self.meter.ledger)
+            before_cost = self.meter.spent_usd
+            try:
+                plan = self.orch.modify_plan(plan_id, feedback,
+                                             note_suffix="ui-live")
+            except (BudgetHalt, BudgetStop) as e:
+                return 429, {"error": str(e)}
+            except Exception as e:  # noqa: BLE001
+                return 502, {"error": f"Ember call failed: {type(e).__name__}: {e}"}
+            bump_cap(self.cap_path)
+            dash_err = self._dashboard_plan_error(plan)
+            if dash_err:
+                self.orch.reject(plan["id"])
+                return 422, {"error":
+                             "Ember's revised dashboard spec did not "
+                             "pass the deterministic validator: "
+                             + dash_err + " Nothing was created — "
+                             "modify again with the data source named."}
+            plc_err = self._plc_plan_error(plan)
+            if plc_err:
+                self.orch.reject(plan["id"])
+                return 422, {"error":
+                             "Ember's revised PLC conversion did not "
+                             "pass the deterministic coverage "
+                             "validator: " + plc_err
+                             + " Nothing was stored — modify again."}
+            delta = self._run_delta(before_calls, before_cost)
+        return 200, {
+            "id": plan["id"],
+            "parent_id": plan_id,
+            "stage": "plan",
+            "rationale": plan["rationale"],
+            "steps": [{"name": s["name"], "arguments": s["arguments"]}
+                      for s in plan["steps"]],
+            "status": plan["status"],
+            "executed": False,
+            "via": "ui-live",
+            "refusal": len(plan["steps"]) == 0,
+            "confidence": plan.get("confidence", "high"),
+            "clarifying_question": plan.get("clarifying_question"),
+            "plc_context": plan.get("plc_manual_stats"),
+            "run": delta,
+            "meter": self.status()["meter"],
+        }
+
+    def stage_done(self, plan_id: str, cookie: str) -> tuple[int, dict]:
+        """Done stage: the user selected Done. Before Do, the plan
+        closes with nothing run. After Do, Ember composes the final
+        summary + next steps (verification runs first if Check was
+        skipped) and the run is marked done."""
+        user, err = self._require_live(cookie)
+        if err:
+            return err
+        plan_id = str(plan_id or "")
+        with self.lock:
+            plan = self.orch.plans.get(plan_id)
+            if plan is None:
+                return 404, {"error": f"unknown plan: {plan_id}"}
+            if plan["status"] == "proposed":
+                self.orch.close_plan(plan_id)
+                return 200, {"id": plan_id, "stage": "done",
+                             "status": "closed", "executed": False,
+                             "final_text": "",
+                             "meter": self.status()["meter"]}
+            if plan["status"] == "done":
+                zero = {"tokens_in": 0, "tokens_out": 0, "calls": 0,
+                        "cost_usd": 0.0}
+                payload = self._approve_payload(plan, zero)
+                payload["stage"] = "done"
+                return 200, payload
+            if plan["status"] != "executed":
+                return 409, {"error": f"plan is {plan['status']}, cannot finish"}
+            before_calls = len(self.meter.ledger)
+            before_cost = self.meter.spent_usd
+            try:
+                done = self.orch.summarize_plan(plan_id,
+                                                note_suffix="ui-live")
+            except (BudgetHalt, BudgetStop) as e:
+                return 429, {"error": str(e)}
+            except Exception as e:  # noqa: BLE001
+                return 502, {"error": f"summary failed: {type(e).__name__}: {e}"}
+            done["status"] = "done"
+            delta = self._run_delta(before_calls, before_cost)
+        payload = self._approve_payload(done, delta)
+        payload["stage"] = "done"
+        return 200, payload
 
     # -- Ember-native Agent Builder Wizard ----------------------------
     # Ember designs (proposes params), the human customizes in the
@@ -3189,6 +3382,23 @@ def make_handler(service: DemoService):
             elif path == "/api/reject":
                 code, obj = service.reject(data.get("plan_id", ""),
                                            self._cookie())
+                self._json(code, obj)
+            elif path == "/api/stage/do":
+                code, obj = service.stage_do(data.get("plan_id", ""),
+                                             self._cookie())
+                self._json(code, obj)
+            elif path == "/api/stage/check":
+                code, obj = service.stage_check(data.get("plan_id", ""),
+                                                self._cookie())
+                self._json(code, obj)
+            elif path == "/api/stage/modify":
+                code, obj = service.stage_modify(
+                    data.get("plan_id", ""), data.get("feedback", ""),
+                    self._cookie())
+                self._json(code, obj)
+            elif path == "/api/stage/done":
+                code, obj = service.stage_done(data.get("plan_id", ""),
+                                               self._cookie())
                 self._json(code, obj)
             elif path == "/api/agent-flows/test":
                 code, obj = service.agent_flow_test(

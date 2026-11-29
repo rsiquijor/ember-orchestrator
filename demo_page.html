@@ -235,6 +235,13 @@ try{if(localStorage.getItem("ember-theme")==="light")document.documentElement.da
   button.approve { background: linear-gradient(90deg, #00b37e, #2ee6a8); color: #02130c; border: none; border-radius: 10px; padding: 10px 18px; font-size: 14px; font-weight: 700; }
   button.reject { background: var(--surface2); border: 1px solid #5a2b3a; color: #ffb3c2; border-radius: 10px; padding: 10px 18px; font-size: 14px; font-weight: 650; }
   button.approve:disabled, button.reject:disabled { opacity: .45; cursor: not-allowed; }
+  button.modify { background: var(--surface2); border: 1px solid #8a6d2f; color: #ffd98a; border-radius: 10px; padding: 10px 18px; font-size: 14px; font-weight: 650; }
+  button.donebtn { background: var(--surface2); border: 1px solid var(--border); color: var(--text); border-radius: 10px; padding: 10px 18px; font-size: 14px; font-weight: 650; }
+  button.modify:disabled, button.donebtn:disabled { opacity: .45; cursor: not-allowed; }
+  .modify-editor { width: 100%; max-width: 560px; margin: 0 auto; }
+  .modify-editor .gate-btns { margin-top: 8px; }
+  .autoapprove { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); cursor: pointer; user-select: none; }
+  .autoapprove input { accent-color: #00b37e; width: 15px; height: 15px; cursor: pointer; }
 
   /* enablement card + built-automations panel */
   .enable-card { border: 1px solid #0d6e52; background: #06382a; border-radius: 12px; padding: 12px 14px; text-align: center; }
@@ -685,6 +692,8 @@ try{if(localStorage.getItem("ember-theme")==="light")document.documentElement.da
   html[data-theme="light"] .gate-pill { background: #d1fae5; color: #065f46; border-color: #6ee7b7; }
   html[data-theme="light"] .gate-pill.rejected { background: #fef2f2; color: #b91c1c; border-color: #fca5a5; }
   html[data-theme="light"] button.reject { border-color: #fca5a5; color: #b91c1c; }
+  html[data-theme="light"] button.modify { border-color: #d9a441; color: #92600a; }
+  html[data-theme="light"] button.donebtn { color: #101828; }
   html[data-theme="light"] .stepchip { background: #f4f4f1; color: #0e7490; }
   html[data-theme="light"] .trow .tool { color: #0e7490; }
   html[data-theme="light"] .trow pre { background: #f7f7f5; color: #1f2937; }
@@ -724,20 +733,21 @@ try{if(localStorage.getItem("ember-theme")==="light")document.documentElement.da
     <div class="chat-head">
       <span class="chat-title font-mono2">ORCHESTRATION STAGE</span>
       <span id="modeSlot"></span>
+      <label class="autoapprove" title="When on, every stage approves itself — Plan → Do → Check → Done runs straight through without stopping at each gate."><input type="checkbox" id="autoApprove"> Auto-approve</label>
       <button class="reset-mode" id="clearBtn" type="button">Clear</button>
     </div>
     <div class="rail" id="rail" aria-hidden="true">
       <div class="rnode" data-stage="0"><span class="ric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg></span><span class="rlab">HUMAN</span><span class="rsub">command</span></div>
       <div class="rconn" data-conn="0"></div>
-      <div class="rnode ember" data-stage="1"><span class="ric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5c.8 3.2-1.2 5-2.6 6.6C8.1 10.6 7 12 7 14a5 5 0 0 0 10 0c0-1.7-.7-3-1.6-4.2-.3 1-1 1.8-2 2.2.4-2.9.2-6.2-1.4-9.5z"/></svg></span><span class="rlab">EMBER</span><span class="rsub">orchestrates</span></div>
+      <div class="rnode ember" data-stage="1"><span class="ric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5c.8 3.2-1.2 5-2.6 6.6C8.1 10.6 7 12 7 14a5 5 0 0 0 10 0c0-1.7-.7-3-1.6-4.2-.3 1-1 1.8-2 2.2.4-2.9.2-6.2-1.4-9.5z"/></svg></span><span class="rlab">PLAN</span><span class="rsub">Ember proposes</span></div>
       <div class="rconn" data-conn="1"></div>
-      <div class="rnode" data-stage="2"><span class="ric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5.5"/></svg></span><span class="rlab">APPROVE</span><span class="rsub">human gate</span></div>
+      <div class="rnode" data-stage="2"><span class="ric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.24.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg></span><span class="rlab">DO</span><span class="rsub">Metatron executes</span></div>
       <div class="rconn" data-conn="2"></div>
-      <div class="rnode" data-stage="3"><span class="ric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.24.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg></span><span class="rlab">METATRON</span><span class="rsub">executes</span></div>
+      <div class="rnode" data-stage="3"><span class="ric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5.5"/></svg></span><span class="rlab">CHECK</span><span class="rsub">verified</span></div>
       <div class="rconn" data-conn="3"></div>
-      <div class="rnode ember" data-stage="4"><span class="ric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5c.8 3.2-1.2 5-2.6 6.6C8.1 10.6 7 12 7 14a5 5 0 0 0 10 0c0-1.7-.7-3-1.6-4.2-.3 1-1 1.8-2 2.2.4-2.9.2-6.2-1.4-9.5z"/></svg></span><span class="rlab">EMBER</span><span class="rsub">summarizes</span></div>
+      <div class="rnode ember" data-stage="4"><span class="ric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5c.8 3.2-1.2 5-2.6 6.6C8.1 10.6 7 12 7 14a5 5 0 0 0 10 0c0-1.7-.7-3-1.6-4.2-.3 1-1 1.8-2 2.2.4-2.9.2-6.2-1.4-9.5z"/></svg></span><span class="rlab">MODIFY</span><span class="rsub">your feedback</span></div>
       <div class="rconn" data-conn="4"></div>
-      <div class="rnode" data-stage="5"><span class="ric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-1.8 5.2-5.2 1.8 1.8-5.2z"/></svg></span><span class="rlab">NEXT</span><span class="rsub">next steps</span></div>
+      <div class="rnode" data-stage="5"><span class="ric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-1.8 5.2-5.2 1.8 1.8-5.2z"/></svg></span><span class="rlab">DONE</span><span class="rsub">wrap up</span></div>
     </div>
     <div class="composer-zone">
       <div class="auth-banner" id="authBanner" role="status"><span class="ab-text" id="authText"></span><button class="ab-link" id="authLink" type="button">Sign in to run live</button></div>
@@ -915,6 +925,12 @@ const fmtBytes=n=>{n=Number(n||0);if(n<1024)return n+" B";if(n<1048576)return (n
 let WHO={user:null,rank:0,can_run_live:false};
 let RECORDED={demos:[]};
 let busy=false;
+/* Auto-approve (Rom, Nov 29, 2026): when ON, every stage approves
+   itself and the run goes straight through; when OFF (default),
+   the run stops at every Plan/Do/Check gate for Approve / Modify /
+   Done. Persisted per browser. */
+let autoApprove=false;
+try{autoApprove=localStorage.getItem("mac-auto-approve")==="1";}catch(e){}
 
 /* face artwork — served by the demo service so both doors work */
 $("heroFace").src=BASE+"/assets/metatron-face.jpg";
@@ -1150,11 +1166,11 @@ function beat(cls,icon,who){
   li.scrollIntoView({behavior:"smooth",block:"nearest"});
   return li;
 }
-function gateBeat(kind){
+function gateBeat(kind,label){
   const li=document.createElement("li");
   li.className="beat gate";
-  if(kind==="approved")li.innerHTML='<span class="gate-pill">'+IC.check+' HUMAN APPROVED</span>';
-  else li.innerHTML='<span class="gate-pill rejected">PLAN REJECTED — NOTHING RAN</span>';
+  if(kind==="approved")li.innerHTML='<span class="gate-pill">'+IC.check+' '+esc(label||"HUMAN APPROVED")+'</span>';
+  else li.innerHTML='<span class="gate-pill rejected">'+esc(label||"PLAN REJECTED — NOTHING RAN")+'</span>';
   $("log").appendChild(li);
   li.scrollIntoView({behavior:"smooth",block:"nearest"});
   return li;
@@ -1258,7 +1274,7 @@ async function playRecorded(key){
   const p=beat(refuse?"refuse":"ember",IC.flame,refuse?"EMBER · NO TOOL FITS":"EMBER · ORCHESTRATES");
   p.querySelector(".txt").innerHTML=mdBold(d.rationale||"");
   if(refuse){
-    setStage(4);
+    setStage(5);
     const c=document.createElement("div");
     c.innerHTML=costStrip({tokens_in:d.tokens_in,tokens_out:d.tokens_out,calls:d.calls,cost_usd:d.cost_usd});
     p.querySelector(".bub").appendChild(c);
@@ -1267,15 +1283,33 @@ async function playRecorded(key){
   const stepsHost=document.createElement("div");stepsHost.className="steps";
   p.querySelector(".bub").appendChild(stepsHost);
   renderSteps(stepsHost,d.steps||[]);
-  await wait(900);setStage(2);
-  gateBeat("approved");
-  await wait(750);setStage(3);
-  const cb=beat("cube",IC.gear,"METATRON · EXECUTES");
-  cb.querySelector(".txt").remove();
-  const traceHost=document.createElement("div");cb.querySelector(".bub").appendChild(traceHost);
-  for(const t of (d.trace||[])){traceHost.innerHTML+=traceRow(t);await wait(650);}
-  setStage(4);
-  const f=beat("final",IC.flame,"EMBER · SUMMARIZES");
+  await wait(900);
+  if(d.staged){
+    /* Staged recording (Nov 29, 2026): replay every gate — Plan
+       approved, Do, results approved, Check (verification), check
+       approved, Done. */
+    gateBeat("approved","PLAN APPROVED");
+    await wait(750);setStage(2);
+    const cb=beat("cube",IC.gear,"METATRON · DO — EXECUTES");
+    cb.querySelector(".txt").remove();
+    const traceHost=document.createElement("div");cb.querySelector(".bub").appendChild(traceHost);
+    for(const t of (d.trace||[])){traceHost.innerHTML+=traceRow(t);await wait(650);}
+    gateBeat("approved","RESULTS APPROVED");
+    await wait(650);setStage(3);
+    renderVerification({verification:d.verification||[],verification_summary:d.verification_summary||"",trace:d.trace||[]});
+    await wait(650);
+    gateBeat("approved","CHECK APPROVED");
+    await wait(650);
+  }else{
+    gateBeat("approved");
+    await wait(750);setStage(2);
+    const cb=beat("cube",IC.gear,"METATRON · EXECUTES");
+    cb.querySelector(".txt").remove();
+    const traceHost=document.createElement("div");cb.querySelector(".bub").appendChild(traceHost);
+    for(const t of (d.trace||[])){traceHost.innerHTML+=traceRow(t);await wait(650);}
+  }
+  setStage(5);
+  const f=beat("final",IC.flame,"EMBER · DONE — SUMMARIZES");
   f.querySelector(".txt").innerHTML=mdBold(d.final_text||"");
   const c=document.createElement("div");
   c.innerHTML=costStrip({tokens_in:d.tokens_in,tokens_out:d.tokens_out,calls:d.calls,cost_usd:d.cost_usd});
@@ -1350,7 +1384,7 @@ async function runLive(humanText,getPlan,reset){
   try{
     r=await getPlan();
   }catch(e){p.querySelector(".txt").textContent="";showErr(e.message);clearStages();busy=false;refreshStatus();if(/login|Operator/i.test(e.message)){await refreshWho();flashAuth();}return;}
-  if(r.type==="capabilities"){renderCapabilities(p,r);setStage(4);busy=false;refreshStatus();return;}
+  if(r.type==="capabilities"){renderCapabilities(p,r);setStage(5);busy=false;refreshStatus();return;}
   if(r.clarifying_question){renderClarifying(p,r,humanText);busy=false;refreshStatus();return;}
   const refuse=r.refusal||!(r.steps||[]).length;
   if(refuse){p.className="beat refuse";p.querySelector(".who").textContent="EMBER · NO TOOL FITS";}
@@ -1366,8 +1400,16 @@ async function runLive(humanText,getPlan,reset){
   const c1=document.createElement("div");c1.innerHTML=costStrip(r.run,r.meter&&r.meter.spent_usd);
   p.querySelector(".bub").appendChild(c1);
   refreshStatus();
-  if(refuse){setStage(4);busy=false;return;}
-  setStage(2);
+  if(refuse){setStage(5);busy=false;return;}
+  if(autoApprove)autoGate(r);
+  else stageGate(r.id,"plan",false);
+  busy=false;
+}
+
+/* Auto-approve mode: the original one-gate flow — approve once and
+   Plan -> Do -> Check -> Done runs straight through (POST
+   /api/approve executes, verifies, and summarizes in one call). */
+function autoGate(r){
   const gateLi=document.createElement("li");gateLi.className="beat gate";
   gateLi.innerHTML='<div class="gate-btns"><button class="approve">✓ Approve &amp; run</button><button class="reject">Reject</button></div>';
   $("log").appendChild(gateLi);
@@ -1382,8 +1424,8 @@ async function runLive(humanText,getPlan,reset){
   btns.querySelector(".approve").onclick=async()=>{
     btns.querySelectorAll("button").forEach(b=>b.disabled=true);
     gateLi.innerHTML='<span class="gate-pill">'+IC.check+' HUMAN APPROVED</span>';
-    setStage(3);
-    const cb=beat("cube",IC.gear,"METATRON · EXECUTES");
+    setStage(2);
+    const cb=beat("cube",IC.gear,"METATRON · DO — EXECUTES");
     cb.querySelector(".txt").innerHTML='<span class="thinking-bubble" style="border:none;background:none;padding:0"><span>EXECUTING ON THE CUBE</span><span class="thinking-dots"><i></i><i></i><i></i></span></span>';
     try{
       const resp=await fetch(BASE+"/api/approve",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({plan_id:r.id})});
@@ -1392,15 +1434,15 @@ async function runLive(humanText,getPlan,reset){
       cb.querySelector(".txt").remove();
       const traceHost=document.createElement("div");cb.querySelector(".bub").appendChild(traceHost);
       traceHost.innerHTML=(out.trace||[]).map(traceRow).join("");
-      setStage(4);
-      const f=beat("final",IC.flame,"EMBER · SUMMARIZES");
+      setStage(3);
+      afterRunCards(out.trace||[]);
+      renderVerification(out);
+      setStage(5);
+      const f=beat("final",IC.flame,"EMBER · DONE — SUMMARIZES");
       f.querySelector(".txt").innerHTML=mdBold(out.final_text||"");
       const c2=document.createElement("div");c2.innerHTML=costStrip(out.run,out.meter&&out.meter.spent_usd);
       f.querySelector(".bub").appendChild(c2);
-      afterRunCards(out.trace||[]);
-      renderVerification(out);
       renderGoalProgress(out.goal_progress||[]);
-      setStage(5);
       renderNextSteps(out.next_steps||[],out.automate_command||"",out.default_action||null,(out.trace||[]).map(t=>t.tool));
       refreshAgentFlows(true);
       refreshExports(true);
@@ -1408,7 +1450,135 @@ async function runLive(humanText,getPlan,reset){
     }catch(e){cb.querySelector(".txt").textContent="";showErr(e.message);clearStages();}
     busy=false;refreshStatus();
   };
-  busy=false;
+}
+
+/* ---------- staged lifecycle (Rom, Nov 29, 2026) ----------
+   Plan -> approve -> Do -> approve -> Check -> approve -> Modify
+   -> approve, looping until the user selects Done. Every gate is
+   Approve (proceed) / Modify (Ember re-plans from feedback) /
+   Done (finish now). Stage calls hit /api/stage/*; a failed call
+   re-arms the same gate so the user can retry. */
+function stagePill(gateLi,text){
+  gateLi.innerHTML='<span class="gate-pill">'+IC.check+' '+esc(text)+'</span>';
+}
+function stageGate(planId,stage,verifiedShown){
+  const gateLi=document.createElement("li");gateLi.className="beat gate";
+  let btnsHtml;
+  if(stage==="plan")btnsHtml='<button class="approve">✓ Approve plan</button><button class="modify">✎ Modify</button><button class="donebtn">Done</button><button class="reject">Reject</button>';
+  else if(stage==="do")btnsHtml='<button class="approve">✓ Approve results</button><button class="modify">✎ Modify</button><button class="donebtn">Done</button>';
+  else btnsHtml='<button class="approve">✓ Approve &amp; finish</button><button class="modify">✎ Modify</button>';
+  gateLi.innerHTML='<div class="gate-btns">'+btnsHtml+'</div>';
+  $("log").appendChild(gateLi);
+  gateLi.scrollIntoView({behavior:"smooth",block:"nearest"});
+  const btns=gateLi.querySelector(".gate-btns");
+  const lock=()=>btns.querySelectorAll("button").forEach(b=>b.disabled=true);
+  const unlock=()=>btns.querySelectorAll("button").forEach(b=>b.disabled=false);
+  btns.querySelector(".approve").onclick=async()=>{
+    lock();busy=true;
+    try{
+      if(stage==="plan"){await stageDo(planId);stagePill(gateLi,"PLAN APPROVED");}
+      else if(stage==="do"){await stageCheck(planId);stagePill(gateLi,"RESULTS APPROVED");}
+      else{await stageDone(planId,verifiedShown);stagePill(gateLi,"CHECK APPROVED");}
+    }catch(e){showErr(e.message);unlock();}
+    busy=false;refreshStatus();
+  };
+  const modBtn=btns.querySelector(".modify");
+  if(modBtn)modBtn.onclick=()=>stageModifyEditor(planId,gateLi,stage,verifiedShown);
+  const doneBtn=btns.querySelector(".donebtn");
+  if(doneBtn)doneBtn.onclick=async()=>{
+    lock();busy=true;
+    try{await stageDone(planId,verifiedShown);stagePill(gateLi,"DONE — WRAPPING UP");}
+    catch(e){showErr(e.message);unlock();}
+    busy=false;refreshStatus();
+  };
+  const rejBtn=btns.querySelector(".reject");
+  if(rejBtn)rejBtn.onclick=async()=>{
+    lock();
+    await fetch(BASE+"/api/reject",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({plan_id:planId})});
+    gateLi.innerHTML='<span class="gate-pill rejected">PLAN REJECTED — NOTHING RAN</span>';
+    clearStages();busy=false;
+  };
+}
+async function stageDo(planId){
+  setStage(2);
+  const cb=beat("cube",IC.gear,"METATRON · DO — EXECUTES");
+  cb.querySelector(".txt").innerHTML='<span class="thinking-bubble" style="border:none;background:none;padding:0"><span>EXECUTING ON THE CUBE</span><span class="thinking-dots"><i></i><i></i><i></i></span></span>';
+  try{
+    const out=await postPlan("/api/stage/do",{plan_id:planId});
+    cb.querySelector(".txt").remove();
+    const traceHost=document.createElement("div");cb.querySelector(".bub").appendChild(traceHost);
+    traceHost.innerHTML=(out.trace||[]).map(traceRow).join("");
+  }catch(e){cb.querySelector(".txt").textContent="";throw e;}
+  stageGate(planId,"do",false);
+}
+async function stageCheck(planId){
+  setStage(3);
+  const out=await postPlan("/api/stage/check",{plan_id:planId});
+  renderVerification(out);
+  stageGate(planId,"check",true);
+}
+async function stageDone(planId,verifiedShown){
+  const out=await postPlan("/api/stage/done",{plan_id:planId});
+  setStage(5);
+  if(out.status==="closed"){
+    const c=beat("final",IC.flame,"EMBER · DONE");
+    c.querySelector(".txt").textContent="Wrapped up — nothing ran. Ask for something else whenever you're ready.";
+    return;
+  }
+  const f=beat("final",IC.flame,"EMBER · DONE — SUMMARIZES");
+  f.querySelector(".txt").innerHTML=mdBold(out.final_text||"");
+  const c2=document.createElement("div");c2.innerHTML=costStrip(out.run,out.meter&&out.meter.spent_usd);
+  f.querySelector(".bub").appendChild(c2);
+  afterRunCards(out.trace||[]);
+  if(!verifiedShown)renderVerification(out);
+  renderGoalProgress(out.goal_progress||[]);
+  renderNextSteps(out.next_steps||[],out.automate_command||"",out.default_action||null,(out.trace||[]).map(t=>t.tool));
+  refreshAgentFlows(true);
+  refreshExports(true);
+  refreshSuggestions(true);
+}
+function stageModifyEditor(planId,gateLi,stage,verifiedShown){
+  setStage(4);
+  const host=document.createElement("div");host.className="modify-editor";
+  host.innerHTML='<textarea class="ns-edit-box" rows="3" maxlength="4000" placeholder="What should change? Ember re-plans with your feedback — nothing runs until you approve the revised plan."></textarea><div class="gate-btns"><button class="approve">Send modification</button><button class="donebtn">Cancel</button></div>';
+  gateLi.innerHTML="";gateLi.appendChild(host);
+  gateLi.scrollIntoView({behavior:"smooth",block:"nearest"});
+  const ta=host.querySelector("textarea");ta.focus();
+  host.querySelector(".donebtn").onclick=()=>{
+    gateLi.remove();
+    setStage(stage==="plan"?1:stage==="do"?2:3);
+    stageGate(planId,stage,verifiedShown);
+  };
+  host.querySelector(".approve").onclick=async()=>{
+    const feedback=ta.value.trim();
+    if(!feedback){showErr("Type what should change first.");ta.focus();return;}
+    host.querySelectorAll("button").forEach(b=>b.disabled=true);ta.disabled=true;
+    busy=true;
+    try{
+      const r=await postPlan("/api/stage/modify",{plan_id:planId,feedback});
+      stagePill(gateLi,"MODIFICATION SENT — EMBER RE-PLANNED");
+      setStage(1);
+      if(r.clarifying_question){
+        const p2=beat("ember",IC.flame,"EMBER · ONE QUESTION");
+        renderClarifying(p2,r,feedback);
+        busy=false;refreshStatus();return;
+      }
+      const refuse=r.refusal||!(r.steps||[]).length;
+      const p2=beat(refuse?"refuse":"ember",IC.flame,refuse?"EMBER · NO TOOL FITS":"EMBER · REVISED PLAN");
+      p2.querySelector(".txt").innerHTML=mdBold(r.rationale||"")+(r.confidence?(' <span class="conf-chip conf-'+esc(r.confidence)+'">confidence: '+esc(r.confidence)+'</span>'):"");
+      const stepsHost=document.createElement("div");stepsHost.className="steps";
+      p2.querySelector(".bub").appendChild(stepsHost);
+      renderSteps(stepsHost,r.steps||[]);
+      const c1=document.createElement("div");c1.innerHTML=costStrip(r.run,r.meter&&r.meter.spent_usd);
+      p2.querySelector(".bub").appendChild(c1);
+      if(refuse)setStage(5);
+      else stageGate(r.id,"plan",false);
+    }catch(e){
+      showErr(e.message);
+      host.querySelectorAll("button").forEach(b=>b.disabled=false);ta.disabled=false;
+    }
+    busy=false;refreshStatus();
+  };
 }
 
 async function postPlan(url,payload){
@@ -3185,6 +3355,15 @@ $("clearBtn").addEventListener("click",()=>{
   if(busy)return;
   $("log").innerHTML="";$("emptyState").style.display="";clearStages();setMode("");showErr("");
 });
+(function(){
+  const t=$("autoApprove");
+  if(!t)return;
+  t.checked=autoApprove;
+  t.addEventListener("change",()=>{
+    autoApprove=!!t.checked;
+    try{localStorage.setItem("mac-auto-approve",autoApprove?"1":"0");}catch(e){}
+  });
+})();
 $("casesToggle").addEventListener("mousedown",e=>e.preventDefault()); /* no focus-scroll / selection start on pointer press */
 $("casesToggle").addEventListener("click",()=>{
   clearSel();

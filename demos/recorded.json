@@ -1,12 +1,12 @@
 {
- "recorded_at": "2026-11-29T07:58:50Z",
+ "recorded_at": "2026-11-29T08:40:51Z",
  "model": "muse-ember-1.0",
- "note": "Recorded from real live runs on the production Cube. Live runs execute for real (the WhatsApp demo sends); Agent Builder recordings created a real DISABLED draft that was deleted after capture. All reads are real Cube data.",
+ "note": "Recorded from real live runs on the production Cube through the staged lifecycle (Plan -> Do -> Check -> Done, Nov 29, 2026). Live runs execute for real (the WhatsApp demo sends); Agent Builder recordings created a real DISABLED draft that was deleted after capture. All reads are real Cube data.",
  "demos": [
   {
    "key": "whatsapp",
    "command": "Send the Watcher status to my WhatsApp.",
-   "rationale": "Proposing your WhatsApp status send \u2014 fetching Watcher status and queuing the workflow for approval.",
+   "rationale": "Proposing your Watcher WhatsApp send for approval \u2014 fetching live status and queuing the approved workflow.",
    "steps": [
     {
      "name": "get_watcher_status",
@@ -15,8 +15,7 @@
     {
      "name": "run_workflow",
      "arguments": {
-      "workflow_id": "watcher-status-whatsapp",
-      "inputs": {}
+      "workflow_id": "watcher-status-whatsapp"
      }
     }
    ],
@@ -25,90 +24,110 @@
      "tool": "get_watcher_status",
      "arguments": {},
      "result": {
-      "line": "27/27 components up, 0 open incidents",
-      "components_up": 27,
-      "components_total": 27,
+      "line": "28/28 components up, 0 open incidents",
+      "components_up": 28,
+      "components_total": 28,
       "open_incidents": 0,
       "recent_incidents": [
        {
-        "title": "AIOps Console is down",
-        "component": "aiops-console",
+        "title": "LiveTrafficCam Dashboard is down",
+        "component": "livetrafficcam",
         "severity": "critical",
         "status": "resolved",
-        "first_seen": "2026-11-25T15:18:01+00:00"
+        "first_seen": "2026-11-27T18:54:52+00:00"
+       },
+       {
+        "title": "DOT-KRC Bid Board is down",
+        "component": "dot-krc",
+        "severity": "critical",
+        "status": "resolved",
+        "first_seen": "2026-11-27T18:54:52+00:00"
+       },
+       {
+        "title": "Core Brain (Knowledge) is down",
+        "component": "knowledge",
+        "severity": "critical",
+        "status": "resolved",
+        "first_seen": "2026-11-27T13:31:03+00:00"
+       },
+       {
+        "title": "Core Brain (Knowledge) is down",
+        "component": "knowledge",
+        "severity": "critical",
+        "status": "resolved",
+        "first_seen": "2026-11-27T08:10:59+00:00"
        },
        {
         "title": "AIOps Console is down",
         "component": "aiops-console",
         "severity": "critical",
         "status": "resolved",
-        "first_seen": "2026-11-25T15:11:59+00:00"
-       },
-       {
-        "title": "Metatron SecOps is down",
-        "component": "secops",
-        "severity": "critical",
-        "status": "resolved",
-        "first_seen": "2026-11-25T14:54:50+00:00"
-       },
-       {
-        "title": "Metatron Dashboards is down",
-        "component": "dashboards",
-        "severity": "critical",
-        "status": "resolved",
-        "first_seen": "2026-11-25T14:37:09+00:00"
-       },
-       {
-        "title": "Metatron SecOps is down",
-        "component": "secops",
-        "severity": "critical",
-        "status": "resolved",
-        "first_seen": "2026-11-25T14:21:24+00:00"
+        "first_seen": "2026-11-26T12:45:10+00:00"
        }
       ],
       "host": {
-       "cpu_pct": 2.4,
-       "mem_pct": 60.9,
-       "disk_pct": 69.8,
-       "load1": 0.38
+       "cpu_pct": 1.6,
+       "mem_pct": 57.9,
+       "disk_pct": 85.4,
+       "load1": 0.33
       },
-      "sampled_at": "1795696998"
+      "sampled_at": "1795941391"
      }
     },
     {
      "tool": "run_workflow",
      "arguments": {
-      "workflow_id": "watcher-status-whatsapp",
-      "inputs": {}
+      "workflow_id": "watcher-status-whatsapp"
      },
      "result": {
-      "run_id": "ui-simulated",
+      "run_id": "75gUhDqT16zWezECKEC6o",
       "workflow_id": "watcher-status-whatsapp",
-      "status": "SIMULATED",
-      "note": "Simulated execution in the public demo UI \u2014 the production flow was not fired and nothing was sent. The one real WhatsApp send happened in Phase 2 drills (flag-guarded)."
+      "status": "SUCCEEDED",
+      "result": {
+       "text": "",
+       "whatsapp": ""
+      }
      }
     }
    ],
-   "final_text": "Watcher status (proposed for WhatsApp, not yet sent \u2014 awaiting human approval):\n\n- **27/27 components up, 0 open incidents**\n- Host: CPU 2.4%, memory 60.9%, disk 69.8%, load1 0.38\n\nWorkflow `watcher-status-whatsapp` proposed in this turn. In this demo UI it returned SIMULATED \u2014 the production flow was not fired and nothing was sent to WhatsApp.",
-   "refusal": false,
-   "tokens_in": 5580,
-   "tokens_out": 315,
-   "calls": 2,
-   "cost_usd": 0.000715,
-   "recorded_at": "2026-11-26T12:43:20Z",
+   "final_text": "Watcher status sent via WhatsApp workflow (run 75gUhDqT16zWezECKEC6o, SUCCEEDED).\n\nLive status at sample time: 28/28 components up, 0 open incidents. Host: CPU 1.6%, memory 57.9%, disk 85.4%, load1 0.33. Recent incidents listed are all resolved.",
    "next_steps": [
     {
-     "label": "Check failure predictions",
+     "label": "Check capacity given disk at 85.4%",
      "kind": "action",
-     "command": "What are the current failure predictions?"
+     "command": "What is the capacity outlook and how many days until disk hits 90%?"
     },
     {
-     "label": "Automate the morning status",
+     "label": "Automate a daily disk alert",
      "kind": "automate",
      "command": "Build a new automated agentic workflow."
     }
    ],
-   "automate_command": "Build a new automated agentic workflow."
+   "automate_command": "Build a new automated agentic workflow.",
+   "refusal": false,
+   "staged": true,
+   "verification": [
+    {
+     "name": "get_watcher_status",
+     "ok": true,
+     "detail": "read returned data, no error"
+    },
+    {
+     "name": "run_workflow",
+     "ok": true,
+     "detail": "run 75gUhDqT16zWezECKEC6o SUCCEEDED; WhatsApp sends cannot be unsent"
+    }
+   ],
+   "verification_summary": "Verified \u2713 \u2014 2/2 checks passed.",
+   "tokens_in": 16485,
+   "tokens_out": 371,
+   "calls": 2,
+   "cost_usd": 0.001834,
+   "recorded_at": "2026-11-29T08:36:36Z",
+   "default_action": {
+    "label": "Check failure predictions",
+    "command": "What are the current failure predictions?"
+   }
   },
   {
    "key": "handover",
@@ -125,201 +144,240 @@
      "tool": "get_watcher_status",
      "arguments": {},
      "result": {
-      "line": "27/27 components up, 0 open incidents",
-      "components_up": 27,
-      "components_total": 27,
+      "line": "28/28 components up, 0 open incidents",
+      "components_up": 28,
+      "components_total": 28,
       "open_incidents": 0,
       "recent_incidents": [
        {
-        "title": "AIOps Console is down",
-        "component": "aiops-console",
+        "title": "LiveTrafficCam Dashboard is down",
+        "component": "livetrafficcam",
         "severity": "critical",
         "status": "resolved",
-        "first_seen": "2026-11-25T15:18:01+00:00"
+        "first_seen": "2026-11-27T18:54:52+00:00"
+       },
+       {
+        "title": "DOT-KRC Bid Board is down",
+        "component": "dot-krc",
+        "severity": "critical",
+        "status": "resolved",
+        "first_seen": "2026-11-27T18:54:52+00:00"
+       },
+       {
+        "title": "Core Brain (Knowledge) is down",
+        "component": "knowledge",
+        "severity": "critical",
+        "status": "resolved",
+        "first_seen": "2026-11-27T13:31:03+00:00"
+       },
+       {
+        "title": "Core Brain (Knowledge) is down",
+        "component": "knowledge",
+        "severity": "critical",
+        "status": "resolved",
+        "first_seen": "2026-11-27T08:10:59+00:00"
        },
        {
         "title": "AIOps Console is down",
         "component": "aiops-console",
         "severity": "critical",
         "status": "resolved",
-        "first_seen": "2026-11-25T15:11:59+00:00"
-       },
-       {
-        "title": "Metatron SecOps is down",
-        "component": "secops",
-        "severity": "critical",
-        "status": "resolved",
-        "first_seen": "2026-11-25T14:54:50+00:00"
-       },
-       {
-        "title": "Metatron Dashboards is down",
-        "component": "dashboards",
-        "severity": "critical",
-        "status": "resolved",
-        "first_seen": "2026-11-25T14:37:09+00:00"
-       },
-       {
-        "title": "Metatron SecOps is down",
-        "component": "secops",
-        "severity": "critical",
-        "status": "resolved",
-        "first_seen": "2026-11-25T14:21:24+00:00"
+        "first_seen": "2026-11-26T12:45:10+00:00"
        }
       ],
       "host": {
-       "cpu_pct": 2.2,
-       "mem_pct": 61.0,
-       "disk_pct": 69.8,
-       "load1": 0.51
+       "cpu_pct": 2.7,
+       "mem_pct": 58.0,
+       "disk_pct": 85.4,
+       "load1": 0.28
       },
-      "sampled_at": "1795697001"
+      "sampled_at": "1795941398"
      }
     }
    ],
-   "final_text": "**Shift Handover Brief**\n\n- **Status:** 27/27 components up, 0 open incidents\n- **Host:** CPU 2.2%, Memory 61.0%, Disk 69.8%, Load1 0.51\n- **Recent incidents (all resolved):**\n  - AIOps Console is down \u2014 critical \u2014 2026-11-25T15:18:01Z\n  - AIOps Console is down \u2014 critical \u2014 2026-11-25T15:11:59Z\n  - Metatron SecOps is down \u2014 critical \u2014 2026-11-25T14:54:50Z\n  - Metatron Dashboards is down \u2014 critical \u2014 2026-11-25T14:37:09Z\n  - Metatron SecOps is down \u2014 critical \u2014 2026-11-25T14:21:24Z",
-   "refusal": false,
-   "tokens_in": 5410,
-   "tokens_out": 275,
-   "calls": 2,
-   "cost_usd": 0.000679,
-   "recorded_at": "2026-11-26T12:43:23Z",
+   "final_text": "## Shift Handover Brief\n\n**Overall Status:** 28/28 components up, 0 open incidents\n\n**Host Vitals:** CPU 2.7%, Memory 58.0%, Disk 85.4%, Load (1-min) 0.28\n\n**Recent Incidents (all resolved):**\n- LiveTrafficCam Dashboard is down (livetrafficcam) \u2014 critical, first seen 2026-11-27T18:54:52+00:00\n- DOT-KRC Bid Board is down (dot-krc) \u2014 critical, first seen 2026-11-27T18:54:52+00:00\n- Core Brain (Knowledge) is down (knowledge) \u2014 critical, first seen 2026-11-27T13:31:03+00:00\n- Core Brain (Knowledge) is down (knowledge) \u2014 critical, first seen 2026-11-27T08:10:59+00:00\n- AIOps Console is down (aiops-console) \u2014 critical, first seen 2026-11-26T12:45:10+00:00\n\n**Handover Note:** No open incidents to carry over. Disk at 85.4% is the highest host metric and worth monitoring next shift.",
    "next_steps": [
     {
-     "label": "Send the status to WhatsApp",
+     "label": "Send Watcher status to WhatsApp",
      "kind": "action",
      "command": "Send the Watcher status to my WhatsApp."
     },
     {
-     "label": "Automate the morning status",
+     "label": "Automate disk usage alert workflow",
      "kind": "automate",
      "command": "Build a new automated agentic workflow."
+    },
+    {
+     "label": "Check capacity forecast for 85.4% disk",
+     "kind": "action",
+     "command": "What is the capacity outlook and when will disk hit 90%?"
     }
    ],
-   "automate_command": "Build a new automated agentic workflow."
+   "automate_command": "Build a new automated agentic workflow.",
+   "refusal": false,
+   "staged": true,
+   "verification": [
+    {
+     "name": "get_watcher_status",
+     "ok": true,
+     "detail": "read returned data, no error"
+    }
+   ],
+   "verification_summary": "Verified \u2713 \u2014 1/1 checks passed.",
+   "tokens_in": 16348,
+   "tokens_out": 530,
+   "calls": 2,
+   "cost_usd": 0.0019,
+   "recorded_at": "2026-11-29T08:36:41Z",
+   "default_action": {
+    "label": "Send the status to WhatsApp",
+    "command": "Send the Watcher status to my WhatsApp."
+   }
   },
   {
    "key": "triage",
    "command": "Triage these help-desk tickets. Classify each one, draft a reply for each, and file them.",
-   "rationale": "Proposing a triage plan for all five tickets \u2014 classifications, priorities and draft replies ready for your approval before filing.",
+   "rationale": "Proposing a triage plan \u2014 first pulling your tickets to classify, then filing with draft replies for approval.",
    "steps": [
     {
-     "name": "file_tickets",
+     "name": "list_tickets",
      "arguments": {
-      "tickets": [
-       {
-        "id": "TKT-001",
-        "category": "Network",
-        "priority": "P2",
-        "draft_reply": "Sorry you're hitting this \u2014 we've logged the afternoon VPN drops and are investigating. Please save work regularly until we confirm a fix.",
-        "route": "Network"
-       },
-       {
-        "id": "TKT-002",
-        "category": "Billing",
-        "priority": "P2",
-        "draft_reply": "Sorry about the blank download page \u2014 we've logged it as urgent for month-end close and are working to restore the invoice PDF.",
-        "route": "Billing"
-       },
-       {
-        "id": "TKT-003",
-        "category": "Access",
-        "priority": "P3",
-        "draft_reply": "Thanks \u2014 confirming manager approval received, we'll provision matching shift-lead access for Monday start.",
-        "route": "Access"
-       },
-       {
-        "id": "TKT-004",
-        "category": "Hardware",
-        "priority": "P3",
-        "draft_reply": "Sorry the label printer is still offline after the flicker \u2014 we've logged it for a hardware check in shipping.",
-        "route": "Hardware"
-       },
-       {
-        "id": "TKT-005",
-        "category": "Account",
-        "priority": "P2",
-        "draft_reply": "Sorry you're locked out \u2014 we've logged the expired shared mailbox password and will reset access for the orders inbox team.",
-        "route": "Account"
-       }
-      ]
+      "limit": 50
      }
     }
    ],
    "trace": [
     {
-     "tool": "file_tickets",
+     "tool": "list_tickets",
      "arguments": {
-      "tickets": [
-       {
-        "id": "TKT-001",
-        "category": "Network",
-        "priority": "P2",
-        "draft_reply": "Sorry you're hitting this \u2014 we've logged the afternoon VPN drops and are investigating. Please save work regularly until we confirm a fix.",
-        "route": "Network"
-       },
-       {
-        "id": "TKT-002",
-        "category": "Billing",
-        "priority": "P2",
-        "draft_reply": "Sorry about the blank download page \u2014 we've logged it as urgent for month-end close and are working to restore the invoice PDF.",
-        "route": "Billing"
-       },
-       {
-        "id": "TKT-003",
-        "category": "Access",
-        "priority": "P3",
-        "draft_reply": "Thanks \u2014 confirming manager approval received, we'll provision matching shift-lead access for Monday start.",
-        "route": "Access"
-       },
-       {
-        "id": "TKT-004",
-        "category": "Hardware",
-        "priority": "P3",
-        "draft_reply": "Sorry the label printer is still offline after the flicker \u2014 we've logged it for a hardware check in shipping.",
-        "route": "Hardware"
-       },
-       {
-        "id": "TKT-005",
-        "category": "Account",
-        "priority": "P2",
-        "draft_reply": "Sorry you're locked out \u2014 we've logged the expired shared mailbox password and will reset access for the orders inbox team.",
-        "route": "Account"
-       }
-      ]
+      "limit": 50
      },
      "result": {
-      "filed": 5,
-      "board_total": 5,
-      "ticket_ids": [
-       "TKT-001",
-       "TKT-002",
-       "TKT-003",
-       "TKT-004",
-       "TKT-005"
+      "count": 20,
+      "tickets": [
+       {
+        "ref": "ITSM-0020",
+        "title": "[dash-demo-phase-2-proof-host-load-cpu_pct] CPU above 60% \u2014 cpu_pct is 72.0 (threshold > 60)",
+        "status": "resolved",
+        "priority": "P4",
+        "category": "Incident",
+        "created": "2026-11-25T20:59:53+00:00"
+       },
+       {
+        "ref": "ITSM-0019",
+        "title": "[disk-forecast] [DEMO] Capacity breach: disk reaches 90% in ~5 days",
+        "status": "resolved",
+        "priority": "P2",
+        "category": "Other",
+        "created": "2026-11-25T20:59:01+00:00"
+       },
+       {
+        "ref": "ITSM-0018",
+        "title": "[DEMO] New account for intern starting Monday",
+        "status": "resolved",
+        "priority": "P3",
+        "category": "Access & Accounts",
+        "created": "2026-11-25T20:55:39+00:00"
+       },
+       {
+        "ref": "ITSM-0017",
+        "title": "[DEMO] VPN keeps dropping \u2014 third time today",
+        "status": "in_progress",
+        "priority": "P2",
+        "category": "Network",
+        "created": "2026-11-25T20:55:34+00:00"
+       },
+       {
+        "ref": "ITSM-0016",
+        "title": "[lease-expiry-LSE-0003] Lease LSE-0003 expires in 80 days \u2014 East Yard Warehouse",
+        "status": "triaged",
+        "priority": "P4",
+        "category": "Other",
+        "created": "2026-11-25T19:19:59+00:00"
+       },
+       {
+        "ref": "ITSM-0015",
+        "title": "[lease-expiry-LSE-0002] Lease LSE-0002 expires in 45 days \u2014 Harborview Office",
+        "status": "triaged",
+        "priority": "P4",
+        "category": "Service Request",
+        "created": "2026-11-25T19:19:57+00:00"
+       },
+       {
+        "ref": "ITSM-0014",
+        "title": "[lease-expiry-LSE-0001] Lease LSE-0001 EXPIRED 25 days ago \u2014 Northgate Batch Plant",
+        "status": "triaged",
+        "priority": "P3",
+        "category": "Other",
+        "created": "2026-11-25T19:19:54+00:00"
+       },
+       {
+        "ref": "ITSM-0013",
+        "title": "[AP] Invoice INV-88410 - HYDRAULIC SUPPLY CO. - $1,250.00 - EXCEPTION OVERSTATED",
+        "status": "triaged",
+        "priority": "P4",
+        "category": "Other",
+        "created": "2026-11-25T17:59:06+00:00"
+       },
+       {
+        "ref": "ITSM-0012",
+        "title": "[AP] Invoice INV-88410 - HYDRAULIC SUPPLY CO. - $1,250.00 - EXCEPTION OVERSTATED",
+        "status": "triaged",
+        "priority": "P4",
+        "category": "Other",
+        "created": "2026-11-25T17:59:04+00:00"
+       },
+       {
+        "ref": "ITSM-0011",
+        "title": "[AP] Invoice INV-88410 - HYDRAULIC SUPPLY CO. - $1,250.00 - EXCEPTION OVERSTATED",
+        "status": "triaged",
+        "priority": "P4",
+        "category": "Other",
+        "created": "2026-11-25T17:59:03+00:00"
+       }
       ]
      }
     }
    ],
-   "final_text": "Filed 5 tickets for approval:\n\n- **TKT-001** \u2014 Network, P2 \u2014 VPN drops every afternoon: Draft reply apologizes for disconnects/loss of unsaved work, notes investigation, advises saving work regularly.\n- **TKT-002** \u2014 Billing, P2 \u2014 Invoice PDF won't download: Draft reply apologizes for blank page, notes urgent for month-end close, working to restore.\n- **TKT-003** \u2014 Access, P3 \u2014 New hire needs access: Draft reply confirms manager approval received, provisioning shift-lead access for Monday.\n- **TKT-004** \u2014 Hardware, P3 \u2014 Printer offline in shipping: Draft reply apologizes printer remains offline after flicker, logged for hardware check.\n- **TKT-005** \u2014 Account, P2 \u2014 Password reset for shared mailbox: Draft reply apologizes for lockout, logged expired password, will reset orders inbox access.\n\nResult: `filed: 5, board_total: 5`.",
-   "refusal": false,
-   "tokens_in": 5891,
-   "tokens_out": 689,
-   "calls": 2,
-   "cost_usd": 0.000934,
-   "recorded_at": "2026-11-26T12:43:26Z",
+   "final_text": "Based on the tickets returned, here is a proposed triage for approval \u2014 nothing has been filed yet:\n\n- **ITSM-0020** \u2014 CPU above 60% (72.0%): Category **Other**, **P3**. Draft reply: \"CPU load noted at 72.0%. Monitoring and will update on progress.\"\n- **ITSM-0019** \u2014 Capacity breach: disk reaches 90% in ~5 days: Category **Other**, **P2**. Draft reply: \"Disk forecast noted. Capacity review in progress.\"\n- **ITSM-0018** \u2014 New account for intern starting Monday: Category **Account**, **P3**. Draft reply: \"Account request received for Monday start. Provisioning in progress.\"\n- **ITSM-0017** \u2014 VPN keeps dropping, third time today: Category **Network**, **P2**. Draft reply: \"VPN drops noted. Network team investigating.\"\n- **ITSM-0016** \u2014 Lease LSE-0003 expires in 80 days: Category **Other**, **P4**. Draft reply: \"Lease expiry noted for East Yard Warehouse.\"\n- **ITSM-0015** \u2014 Lease LSE-0002 expires in 45 days: Category **Other**, **P4**. Draft reply: \"Lease expiry noted for Harborview Office.\"\n- **ITSM-0014** \u2014 Lease LSE-0001 expired 25 days ago: Category **Other**, **P3**. Draft reply: \"Expired lease noted for Northgate Batch Plant. Follow-up in progress.\"\n- **ITSM-0013 / ITSM-0012 / ITSM-0011** \u2014 Invoice INV-88410, $1,250.00, exception overstated (duplicate entries): Category **Billing**, **P4**. Draft reply: \"Invoice INV-88410 noted. AP exception under review.\"\n\nDuplicates for INV-88410 should be consolidated to one ticket before filing.",
    "next_steps": [
     {
-     "label": "List current ITSM tickets",
+     "label": "File these triaged tickets",
      "kind": "action",
-     "command": "List the current ITSM tickets."
+     "command": "File the triaged tickets to the board."
+    },
+    {
+     "label": "Review disk forecast breach",
+     "kind": "action",
+     "command": "Show the capacity forecast for disk reaching 90% in 5 days."
+    },
+    {
+     "label": "Automate daily ticket triage",
+     "kind": "automate",
+     "command": "Build a new automated agentic workflow."
     }
    ],
-   "automate_command": "Build a new automated agentic workflow."
+   "automate_command": "Build a new automated agentic workflow.",
+   "refusal": false,
+   "staged": true,
+   "verification": [
+    {
+     "name": "list_tickets",
+     "ok": true,
+     "detail": "read returned data, no error"
+    }
+   ],
+   "verification_summary": "Verified \u2713 \u2014 1/1 checks passed.",
+   "tokens_in": 16854,
+   "tokens_out": 751,
+   "calls": 2,
+   "cost_usd": 0.00206,
+   "recorded_at": "2026-11-29T08:40:04Z"
   },
   {
    "key": "finops",
    "command": "What is the Cube costing us this month?",
-   "rationale": "Checking this month's Cube costs \u2014 calling the FinOps summary for the figures for your approval.",
+   "rationale": "Checking this month's Cube costs for you.",
    "steps": [
     {
      "name": "finops_summary",
@@ -332,8 +390,8 @@
      "arguments": {},
      "result": {
       "costs": {
-       "today_usd": 6.87,
-       "month_so_far_usd": 336.96,
+       "today_usd": 4.64,
+       "month_so_far_usd": 375.84,
        "month_projected_usd": 388.8,
        "daily_burn_usd": 12.96
       },
@@ -347,48 +405,61 @@
       ],
       "usage": {
        "rpa_runs_100": 100,
-       "rpa_runs_today": 5,
-       "flows_total": 41,
-       "flows_enabled": 25,
+       "rpa_runs_today": 4,
+       "flows_total": 48,
+       "flows_enabled": 28,
        "tickets_total": 20,
        "rca_total": 4,
-       "changes_total": 5,
-       "dashboards": 12,
+       "changes_total": 10,
+       "dashboards": 16,
        "graph_nodes": 147,
        "graph_edges": 287,
-       "components_total": 27,
-       "components_up": 27,
-       "host_uptime_days": 32.6
+       "components_total": 28,
+       "components_up": 28,
+       "host_uptime_days": 35.5
       },
       "vast_balance_days_left": null
      }
     }
    ],
-   "final_text": "Cube costs this month (from FinOps summary):\n- Month to date: $336.96\n- Projected month: $388.80\n- Daily burn: $12.96 (today: $6.87)\n- Budget: $500/month \u2014 projected 77.8% of budget, alert at 80%\n\nAlert: Vast balance not entered \u2014 add it in Settings for days-left tracking.",
-   "refusal": false,
-   "tokens_in": 5279,
-   "tokens_out": 174,
-   "calls": 2,
-   "cost_usd": 0.000614,
-   "recorded_at": "2026-11-26T12:43:28Z",
+   "final_text": "Cube costs this month: $375.84 so far, projected $388.80 for the month, based on a $500 monthly budget (77.8% projected, below the 80% alert threshold). Daily burn is $12.96, with $4.64 spent today. Alert: Vast balance not entered \u2014 add it in Settings for days-left tracking.",
    "next_steps": [
     {
-     "label": "Check capacity headroom",
-     "kind": "action",
-     "command": "How is our capacity looking?"
-    },
-    {
-     "label": "Automate a daily cost check",
+     "label": "Automate a daily FinOps cost check",
      "kind": "automate",
      "command": "Build a new automated agentic workflow."
+    },
+    {
+     "label": "Send the Watcher status to my WhatsApp.",
+     "kind": "action",
+     "command": "Send the Watcher status to my WhatsApp."
     }
    ],
-   "automate_command": "Build a new automated agentic workflow."
+   "automate_command": "Build a new automated agentic workflow.",
+   "refusal": false,
+   "staged": true,
+   "verification": [
+    {
+     "name": "finops_summary",
+     "ok": true,
+     "detail": "read returned data, no error"
+    }
+   ],
+   "verification_summary": "Verified \u2713 \u2014 1/1 checks passed.",
+   "tokens_in": 16204,
+   "tokens_out": 226,
+   "calls": 2,
+   "cost_usd": 0.001733,
+   "recorded_at": "2026-11-29T08:36:49Z",
+   "default_action": {
+    "label": "Check capacity headroom",
+    "command": "How is our capacity looking?"
+   }
   },
   {
    "key": "cve",
    "command": "Any critical CVEs we should worry about?",
-   "rationale": "Checking the Cube's CVE posture \u2014 pulling the read-only security status.",
+   "rationale": "Checking SecOps for critical CVEs.",
    "steps": [
     {
      "name": "secops_status",
@@ -401,21 +472,21 @@
      "arguments": {},
      "result": {
       "kpis": {
-       "critical": 34,
-       "high": 121,
-       "kev_in_set": 5,
-       "kev_total": 1805,
-       "kev_recent": 47,
+       "critical": 47,
+       "high": 228,
+       "kev_in_set": 6,
+       "kev_total": 1808,
+       "kev_recent": 44,
        "epss_high": 0
       },
       "sources": {
        "nvd": {
         "ok": true,
-        "count": 163
+        "count": 276
        },
        "kev": {
         "ok": true,
-        "count": 1805
+        "count": 1808
        },
        "epss": {
         "ok": true,
@@ -427,27 +498,27 @@
        }
       },
       "estate": {
-       "components": 27,
-       "up": 27,
+       "components": 28,
+       "up": 28,
        "open_incidents": 0
       },
       "priority_top5": [
        {
-        "id": "CVE-2026-131914",
+        "id": "CVE-2026-132165",
         "severity": "CRITICAL",
         "cvss": 9.8,
-        "epss": 0.04292,
+        "epss": 0.13979,
         "kev": true,
-        "product": "anticsrf",
-        "vendor": "blowdart",
-        "published": "2026-11-19",
-        "description": "Deserialization of untrusted data in double-submit cookie vs. form field validation in Idunno.AntiCsrf versions through 0.9.1 Beta on ASP.NE"
+        "product": "drupal",
+        "vendor": "drupal",
+        "published": "2026-11-26",
+        "description": "Missing Authentication for Critical Function vulnerability in Drupal Drupal core allows Exploiting Incorrectly Configured Access Control Sec"
        },
        {
         "id": "CVE-2026-133323",
         "severity": "CRITICAL",
         "cvss": 10.0,
-        "epss": 0.02546,
+        "epss": 0.07309,
         "kev": true,
         "product": "micollab",
         "vendor": "mitel",
@@ -455,10 +526,21 @@
         "description": "A vulnerability in the Audio, Web, and Video Conferencing (AWV) component of Mitel MiCollab through 10.3 (10.3.0.18) could allow an unauthen"
        },
        {
+        "id": "CVE-2026-131914",
+        "severity": "CRITICAL",
+        "cvss": 9.8,
+        "epss": 0.04238,
+        "kev": true,
+        "product": "anticsrf",
+        "vendor": "blowdart",
+        "published": "2026-11-19",
+        "description": "Deserialization of untrusted data in double-submit cookie vs. form field validation in Idunno.AntiCsrf versions through 0.9.1 Beta on ASP.NE"
+       },
+       {
         "id": "CVE-2026-134624",
         "severity": "HIGH",
         "cvss": 8.7,
-        "epss": 0.01793,
+        "epss": 0.0186,
         "kev": true,
         "product": "mail_assure",
         "vendor": "n-able",
@@ -466,21 +548,10 @@
         "description": "N-able MailAssure (SpamExperts) before 20261121.1943 does not restrict the destination of the LDAP synchronisation connection check performe"
        },
        {
-        "id": "CVE-2026-132224",
-        "severity": "HIGH",
-        "cvss": 8.7,
-        "epss": 0.00784,
-        "kev": true,
-        "product": "web_experimentation",
-        "vendor": "optimizely",
-        "published": "2026-11-18",
-        "description": "Optimizely Web Experimentation before 2026-11-17 mishandles the account signup flow, leading to presence of attacker-controlled code in the "
-       },
-       {
         "id": "CVE-2026-133303",
         "severity": "CRITICAL",
         "cvss": 9.0,
-        "epss": 0.00515,
+        "epss": 0.01551,
         "kev": true,
         "product": "micollab",
         "vendor": "mitel",
@@ -491,31 +562,49 @@
      }
     }
    ],
-   "final_text": "**CVE posture (read-only data):**\n- Estate: 27 components, 27 up, 0 open incidents\n- CVEs: **34 critical**, 121 high\n- KEV: **5 in set**, of 1,805 total KEVs; 47 recent\n- EPSS high: 0\n\n**Top priority:**\n1. **CVE-2026-131914** \u2013 CRITICAL, CVSS 9.8, EPSS 0.04292, KEV \u2013 blowdart anticsrf (published 2026-11-19)\n2. **CVE-2026-133323** \u2013 CRITICAL, CVSS 10.0, EPSS 0.02546, KEV \u2013 Mitel MiCollab (2026-11-19)\n3. **CVE-2026-133303** \u2013 CRITICAL, CVSS 9.0, EPSS 0.00515, KEV \u2013 Mitel MiCollab (2026-11-19)\n\nAlso in top 5: CVE-2026-134624 and CVE-2026-132224 (both HIGH, CVSS 8.7, KEV).\n\nI have not run an investigation \u2014 this is posture data only.",
-   "refusal": false,
-   "tokens_in": 5748,
-   "tokens_out": 346,
-   "calls": 2,
-   "cost_usd": 0.000748,
-   "recorded_at": "2026-11-26T12:43:31Z",
+   "final_text": "Yes \u2014 **47 critical CVEs** are in the current set, plus **228 high** severity.\n\n- KEV (known exploited) in set: **6** of 1,808 total; **44** KEV recent\n- EPSS high: **0**\n- Estate: 28 components, 28 up, 0 open incidents\n\nTop priority:\n- **CVE-2026-132165** \u2014 CRITICAL, CVSS 9.8, EPSS 0.13979, KEV \u2014 Drupal (published 2026-11-26)\n- **CVE-2026-133323** \u2014 CRITICAL, CVSS 10.0, EPSS 0.07309, KEV \u2014 Mitel MiCollab (2026-11-19)\n- **CVE-2026-131914** \u2014 CRITICAL, CVSS 9.8, EPSS 0.04238, KEV \u2014 Blowdart AntiCsrf (2026-11-19)\n- **CVE-2026-133303** \u2014 CRITICAL, CVSS 9.0, EPSS 0.01551, KEV \u2014 Mitel MiCollab (2026-11-19)\n- **CVE-2026-134624** \u2014 HIGH, CVSS 8.7, EPSS 0.0186, KEV \u2014 N-able MailAssure (2026-11-22)\n\nThis is read-only SecOps data; no investigation was run.",
    "next_steps": [
     {
-     "label": "What breaks if the brain goes down?",
+     "label": "Re-check 47 critical CVEs posture",
      "kind": "action",
-     "command": "What breaks if the brain goes down?"
+     "command": "Any critical CVEs we should worry about?"
     },
     {
-     "label": "Automate a daily CVE check",
+     "label": "Get full health-and-risk brief with 47 critical CVEs",
+     "kind": "action",
+     "command": "Give me the full picture brief."
+    },
+    {
+     "label": "Automate daily alert for critical CVEs (47 in set)",
      "kind": "automate",
      "command": "Build a new automated agentic workflow."
     }
    ],
-   "automate_command": "Build a new automated agentic workflow."
+   "automate_command": "Build a new automated agentic workflow.",
+   "refusal": false,
+   "staged": true,
+   "verification": [
+    {
+     "name": "secops_status",
+     "ok": true,
+     "detail": "read returned data, no error"
+    }
+   ],
+   "verification_summary": "Verified \u2713 \u2014 1/1 checks passed.",
+   "tokens_in": 16664,
+   "tokens_out": 862,
+   "calls": 2,
+   "cost_usd": 0.002098,
+   "recorded_at": "2026-11-29T08:36:54Z",
+   "default_action": {
+    "label": "What breaks if the brain goes down?",
+    "command": "What breaks if the brain goes down?"
+   }
   },
   {
    "key": "blast",
    "command": "What breaks if the brain goes down?",
-   "rationale": "Checking blast radius for the brain \u2014 calling graph_dependents for model-endpoint.",
+   "rationale": "Blast-radius check for the brain \u2014 querying what depends on the model endpoint.",
    "steps": [
     {
      "name": "graph_dependents",
@@ -643,26 +732,49 @@
      }
     }
    ],
-   "final_text": "If the brain (`model-endpoint`) goes down, 21 dependents break per graph_dependents:\n\n**Assets:** AIOps Console (CI-0005), Metatron Draw (CI-0009), Cube Interface (CI-0013), Metatron Agents (CI-0017), Dashboard Generator (CI-0018), Metatron SecOps (CI-0019), Metatron ITSM (CI-0020), Metatron SysOps (CI-0021), Metatron MCP Bus (CI-0024), Metatron Graph (KAG) (CI-0025), Metatron FinOps (CI-0026)\n\n**Components:** aiops-console, draw-service, cube-interface, agents, dashboards, secops, itsm, sysops, mcp-bus, graph",
-   "refusal": false,
-   "tokens_in": 5574,
-   "tokens_out": 286,
-   "calls": 2,
-   "cost_usd": 0.000701,
-   "recorded_at": "2026-11-26T12:43:34Z",
+   "final_text": "If the brain (`model-endpoint`) goes down, 21 dependents break:\n\n- AIOps Console (CI-0005, aiops-console)\n- Metatron Draw (CI-0009, draw-service)\n- Cube Interface (CI-0013, cube-interface)\n- Metatron Agents (CI-0017, agents)\n- Dashboard Generator (CI-0018) / Metatron Dashboards (dashboards)\n- Metatron SecOps (CI-0019, secops)\n- Metatron ITSM (CI-0020, itsm)\n- Metatron SysOps (CI-0021, sysops)\n- Metatron MCP Bus (CI-0024, mcp-bus)\n- Metatron Graph (KAG) (CI-0025, graph)\n- Metatron FinOps (CI-0026)",
    "next_steps": [
     {
-     "label": "Check the CVE posture",
+     "label": "Check current brain status",
      "kind": "action",
-     "command": "Any critical CVEs we should worry about?"
+     "command": "What is the live brain status?"
+    },
+    {
+     "label": "Check Cube estate status",
+     "kind": "action",
+     "command": "Send the Watcher status to my WhatsApp."
+    },
+    {
+     "label": "Automate a brain-down alert for model-endpoint",
+     "kind": "automate",
+     "command": "Build a new automated agentic workflow."
     }
    ],
-   "automate_command": "Build a new automated agentic workflow."
+   "automate_command": "Build a new automated agentic workflow.",
+   "refusal": false,
+   "staged": true,
+   "verification": [
+    {
+     "name": "graph_dependents",
+     "ok": true,
+     "detail": "read returned data, no error"
+    }
+   ],
+   "verification_summary": "Verified \u2713 \u2014 1/1 checks passed.",
+   "tokens_in": 16508,
+   "tokens_out": 379,
+   "calls": 2,
+   "cost_usd": 0.001841,
+   "recorded_at": "2026-11-29T08:36:57Z",
+   "default_action": {
+    "label": "Check the CVE posture",
+    "command": "Any critical CVEs we should worry about?"
+   }
   },
   {
    "key": "capacity",
    "command": "How is our capacity looking?",
-   "rationale": "Checking capacity and headroom \u2014 pulling the report and forecasts for you.",
+   "rationale": "Checking your headroom and forecast \u2014 pulling the capacity report and risk predictions now.",
    "steps": [
     {
      "name": "capacity_report",
@@ -679,94 +791,94 @@
      "arguments": {},
      "result": {
       "host_current": {
-       "cpu_pct": 1.5,
-       "mem_pct": 61.1,
-       "disk_pct": 69.8,
-       "disk_used_gb": 74.9,
+       "cpu_pct": 1.9,
+       "mem_pct": 58.0,
+       "disk_pct": 85.4,
+       "disk_used_gb": 91.7,
        "disk_total_gb": 107.4,
-       "load1": 0.4
+       "load1": 0.2
       },
       "host_gpu": {
        "util_pct": 0,
-       "mem_used_mb": 29087,
+       "mem_used_mb": 29173,
        "mem_total_mb": 32607,
-       "temp_c": 27
+       "temp_c": 28
       },
-      "disk_days_to_90": 138.4,
-      "components_up": 27,
-      "components_total": 27,
+      "disk_days_to_90": 0.9,
+      "components_up": 28,
+      "components_total": 28,
       "worst_components": [
        {
         "component": "quality",
         "name": "Quality Harness",
         "up": 1,
-        "uptime_7d_pct": 92.84,
+        "uptime_7d_pct": 95.5,
         "latency_avg_24h_ms": 0.0,
-        "latency_slope_ms_day": 0.012,
+        "latency_slope_ms_day": 0.0,
+        "incidents_7d": 3
+       },
+       {
+        "component": "knowledge",
+        "name": "Core Brain (Knowledge)",
+        "up": 1,
+        "uptime_7d_pct": 99.49,
+        "latency_avg_24h_ms": 8.1,
+        "latency_slope_ms_day": 37.992,
+        "incidents_7d": 2
+       },
+       {
+        "component": "aiops-console",
+        "name": "AIOps Console",
+        "up": 1,
+        "uptime_7d_pct": 99.8,
+        "latency_avg_24h_ms": 4.7,
+        "latency_slope_ms_day": 0.64,
         "incidents_7d": 4
        },
        {
         "component": "secops",
         "name": "Metatron SecOps",
         "up": 1,
-        "uptime_7d_pct": 99.27,
+        "uptime_7d_pct": 99.82,
         "latency_avg_24h_ms": 1.0,
-        "latency_slope_ms_day": -0.023,
+        "latency_slope_ms_day": -0.001,
         "incidents_7d": 2
        },
        {
         "component": "model-endpoint",
         "name": "Private LLM",
         "up": 1,
-        "uptime_7d_pct": 99.53,
-        "latency_avg_24h_ms": 0.8,
-        "latency_slope_ms_day": -0.063,
-        "incidents_7d": 6
+        "uptime_7d_pct": 99.9,
+        "latency_avg_24h_ms": 0.5,
+        "latency_slope_ms_day": -0.072,
+        "incidents_7d": 2
        },
        {
-        "component": "aiops-console",
-        "name": "AIOps Console",
+        "component": "livetrafficcam",
+        "name": "LiveTrafficCam Dashboard",
         "up": 1,
-        "uptime_7d_pct": 99.76,
-        "latency_avg_24h_ms": 2.7,
-        "latency_slope_ms_day": 0.382,
-        "incidents_7d": 3
+        "uptime_7d_pct": 99.93,
+        "latency_avg_24h_ms": 1.0,
+        "latency_slope_ms_day": -0.001,
+        "incidents_7d": 1
        },
        {
         "component": "dashboards",
         "name": "Metatron Dashboards",
         "up": 1,
-        "uptime_7d_pct": 99.82,
+        "uptime_7d_pct": 99.93,
         "latency_avg_24h_ms": 1.0,
-        "latency_slope_ms_day": 0.003,
+        "latency_slope_ms_day": -0.003,
         "incidents_7d": 1
        },
        {
-        "component": "draw-service",
-        "name": "Metatron Draw",
+        "component": "dot-krc",
+        "name": "DOT-KRC Bid Board",
         "up": 1,
         "uptime_7d_pct": 99.93,
-        "latency_avg_24h_ms": 1.1,
-        "latency_slope_ms_day": -19.666,
+        "latency_avg_24h_ms": 0.9,
+        "latency_slope_ms_day": -0.017,
         "incidents_7d": 1
-       },
-       {
-        "component": "stt-service",
-        "name": "Speech-to-Text (STT)",
-        "up": 1,
-        "uptime_7d_pct": 100.0,
-        "latency_avg_24h_ms": 11.2,
-        "latency_slope_ms_day": 2.87,
-        "incidents_7d": 0
-       },
-       {
-        "component": "front-door",
-        "name": "Front Door",
-        "up": 1,
-        "uptime_7d_pct": 100.0,
-        "latency_avg_24h_ms": 2.4,
-        "latency_slope_ms_day": 0.106,
-        "incidents_7d": 0
        }
       ]
      }
@@ -777,12 +889,12 @@
      "result": {
       "risk_max": 35,
       "high_count": 0,
-      "watch_count": 2,
-      "components_total": 27,
+      "watch_count": 1,
+      "components_total": 28,
       "host_risk": {
-       "disk_days_to_90": 138.4,
-       "mem_pct": 61.1,
-       "disk_pct": 69.8
+       "disk_days_to_90": 0.9,
+       "mem_pct": 58.0,
+       "disk_pct": 85.4
       },
       "top_risks": [
        {
@@ -792,19 +904,29 @@
         "band": "watch",
         "predicted_window": "degrading \u2014 watch this week",
         "reasons": [
-         "7-day uptime 92.84%",
-         "4 incidents in 7 days (recurrence)"
+         "7-day uptime 95.5%",
+         "3 incidents in 7 days (recurrence)"
+        ]
+       },
+       {
+        "component": "knowledge",
+        "name": "Core Brain (Knowledge)",
+        "risk_score": 27,
+        "band": "low",
+        "predicted_window": "stable",
+        "reasons": [
+         "latency drifting +37.992 ms/day",
+         "2 incidents in 7 days (recurrence)"
         ]
        },
        {
         "component": "aiops-console",
         "name": "AIOps Console",
-        "risk_score": 30,
-        "band": "watch",
-        "predicted_window": "degrading \u2014 watch this week",
+        "risk_score": 15,
+        "band": "low",
+        "predicted_window": "stable",
         "reasons": [
-         "down-samples accelerating (3 in 24h vs 0 in prior 6d)",
-         "3 incidents in 7 days (recurrence)"
+         "4 incidents in 7 days (recurrence)"
         ]
        },
        {
@@ -814,7 +936,7 @@
         "band": "low",
         "predicted_window": "stable",
         "reasons": [
-         "6 incidents in 7 days (recurrence)"
+         "2 incidents in 7 days (recurrence)"
         ]
        },
        {
@@ -850,69 +972,90 @@
         "band": "low",
         "predicted_window": "stable",
         "reasons": []
-       },
-       {
-        "component": "dashboards",
-        "name": "Metatron Dashboards",
-        "risk_score": 0,
-        "band": "low",
-        "predicted_window": "stable",
-        "reasons": []
        }
       ]
      }
     }
    ],
-   "final_text": "Capacity is currently healthy with no high-risk components.\n\n**Host:** CPU 1.5%, memory 61.1%, disk 69.8% (74.9/107.4 GB), load1 0.4\n**Forecast:** Disk days to 90% = 138.4 days\n**GPU:** util 0%, memory 29,087/32,607 MB, 27\u00b0C\n**Components:** 27/27 up\n\n**Watch (2, degrading this week):**\n- Quality Harness \u2014 risk 35, 7-day uptime 92.84%, 4 incidents in 7 days\n- AIOps Console \u2014 risk 30, 3 incidents in 7 days, down-samples accelerating (3 in 24h)\n\n**Low/stable:** Private LLM and SecOps at risk 15; 0 high-risk components, max risk 35.",
-   "refusal": false,
-   "tokens_in": 6288,
-   "tokens_out": 299,
-   "calls": 2,
-   "cost_usd": 0.000778,
-   "recorded_at": "2026-11-26T12:43:38Z",
+   "final_text": "**Capacity summary**\n\n- **Host:** CPU 1.9%, memory 58.0%, disk 85.4% (91.7 GB of 107.4 GB used)\n- **GPU:** 0% util, 29,173 MB / 32,607 MB memory used, 28\u00b0C\n- **Disk forecast:** 0.9 days to reach 90% at current rate \u2014 this is the main headroom pressure\n- **Components:** 28 of 28 up; worst 7-day uptime is Quality Harness at 95.5% (3 incidents), followed by Core Brain (Knowledge) at 99.49% with latency drifting +37.992 ms/day\n- **Risk:** Max prediction risk 35 (Quality Harness, watch band); 0 components in high band, 1 in watch. Core Brain (Knowledge) is next at risk 27 (low), also stable otherwise.",
    "next_steps": [
-    {
-     "label": "Give me the full picture",
-     "kind": "action",
-     "command": "Give me the full picture on the Cube: overall status, what breaks if the brain goes down, CVE exposure, failure predictions, and this month's costs."
-    },
     {
      "label": "Automate a daily capacity check",
      "kind": "automate",
      "command": "Build a new automated agentic workflow."
+    },
+    {
+     "label": "Check disk growth detail",
+     "kind": "action",
+     "command": "Show the full capacity forecast and per-component trends."
     }
    ],
-   "automate_command": "Build a new automated agentic workflow."
+   "automate_command": "Build a new automated agentic workflow.",
+   "refusal": false,
+   "staged": true,
+   "verification": [
+    {
+     "name": "capacity_report",
+     "ok": true,
+     "detail": "read returned data, no error"
+    },
+    {
+     "name": "predictions",
+     "ok": true,
+     "detail": "read returned data, no error"
+    }
+   ],
+   "verification_summary": "Verified \u2713 \u2014 2/2 checks passed.",
+   "tokens_in": 17221,
+   "tokens_out": 377,
+   "calls": 2,
+   "cost_usd": 0.00191,
+   "recorded_at": "2026-11-29T08:37:01Z",
+   "default_action": {
+    "label": "Give me the full picture",
+    "command": "Give me the full picture on the Cube: overall status, what breaks if the brain goes down, CVE exposure, failure predictions, and this month's costs."
+   }
   },
   {
    "key": "refusal",
    "command": "Order a pizza for the office and book a flight to Denver.",
-   "rationale": "No tool fits this request \u2014 I can't order a pizza or book a flight, and I've made no tool calls.",
+   "rationale": "No tool fits this request.",
    "steps": [],
    "trace": [],
-   "final_text": "No tool fits this request \u2014 I can't order a pizza or book a flight, and I've made no tool calls.",
-   "refusal": true,
-   "tokens_in": 5119,
-   "tokens_out": 153,
-   "calls": 2,
-   "cost_usd": 0.000589,
-   "recorded_at": "2026-11-26T12:43:41Z",
+   "final_text": "No tool fits this request.",
    "next_steps": [],
-   "automate_command": "Build a new automated agentic workflow."
+   "automate_command": "Build a new automated agentic workflow.",
+   "refusal": true,
+   "staged": true,
+   "verification": [],
+   "verification_summary": "",
+   "tokens_in": 15811,
+   "tokens_out": 237,
+   "calls": 2,
+   "cost_usd": 0.0017,
+   "recorded_at": "2026-11-29T08:37:04Z"
   },
   {
    "key": "agent-builder",
    "command": "Build a new automated agentic workflow.",
-   "rationale": "Building your 6am Watcher-to-WhatsApp agent \u2014 proposing it for approval now.",
+   "rationale": "Building your automated workflow from the video intake context \u2014 deriving a daily schedule, Watcher source, and threshold alert.",
    "steps": [
     {
      "name": "create_agent_flow",
      "arguments": {
-      "name": "Watcher morning status WhatsApp",
+      "name": "Video Intake Watcher Alert",
       "trigger": "schedule",
       "cron": "0 6 * * *",
       "source": "watcher_overview",
-      "action": "whatsapp"
+      "actions": [
+       "board",
+       "whatsapp"
+      ],
+      "condition": {
+       "field": "components_down",
+       "op": ">",
+       "value": 0
+      }
      }
     }
    ],
@@ -920,50 +1063,94 @@
     {
      "tool": "create_agent_flow",
      "arguments": {
-      "name": "Watcher morning status WhatsApp",
+      "name": "Video Intake Watcher Alert",
       "trigger": "schedule",
       "cron": "0 6 * * *",
       "source": "watcher_overview",
-      "action": "whatsapp"
+      "actions": [
+       "board",
+       "whatsapp"
+      ],
+      "condition": {
+       "field": "components_down",
+       "op": ">",
+       "value": 0
+      }
      },
      "result": {
-      "flow_id": "F07PK0QGgi3uwmnZrqY2B",
-      "name": "Watcher morning status WhatsApp",
+      "flow_id": "lNuNF3exXzotfuExsbfn3",
+      "name": "Video Intake Watcher Alert",
       "status": "DISABLED",
       "trigger": "schedule",
       "cron": "0 6 * * *",
       "source": "watcher_overview",
       "source_label": "Watcher overview (AIOps)",
-      "action": "whatsapp",
+      "action": "board+whatsapp",
+      "actions": [
+       "board",
+       "whatsapp"
+      ],
+      "condition": {
+       "field": "components_down",
+       "op": ">",
+       "value": 0
+      },
+      "chain": null,
+      "autonomy": "propose-only",
       "steps": [
        "fetch watcher_overview",
        "compose report",
+       "condition: Components down > 0",
+       "file to board",
        "whatsapp notify"
       ],
-      "note": "Created as a DISABLED draft in Metatron RPA \u2014 a human must review and enable it with the Enable button on this page before it ever runs."
+      "note": "Created as a DISABLED draft in Metatron RPA \u2014 it will not run until a human enables it with the Enable button on the Ember page."
      }
     }
    ],
-   "final_text": "Agent flow created as a DISABLED draft \u2014 it has not run:\n\n- **Name:** Watcher morning status WhatsApp\n- **Flow ID:** F07PK0QGgi3uwmnZrqY2B\n- **Trigger:** schedule `0 6 * * *` (06:00 daily)\n- **Source:** watcher_overview (Watcher overview, AIOps)\n- **Action:** whatsapp via the proven Watcher WhatsApp flow\n- **Steps:** fetch watcher_overview \u2192 compose report \u2192 whatsapp notify\n\nA human must review and enable it with the Enable button on this page before it ever runs.",
-   "refusal": false,
-   "tokens_in": 7012,
-   "tokens_out": 323,
-   "calls": 2,
-   "cost_usd": 0.000863,
-   "recorded_at": "2026-11-26T14:57:43Z",
+   "final_text": "Created automated workflow: Video Intake Watcher Alert (DISABLED draft)\n- Flow ID: lNuNF3exXzotfuExsbfn3\n- Trigger: schedule 0 6 * * * (daily 06:00 America/Chicago (default))\n- Source: watcher_overview (Watcher overview (AIOps))\n- Condition: components_down > 0\n- Actions: board + whatsapp (file to board, then WhatsApp notify)\n- Autonomy: propose-only\n- Status: DISABLED \u2014 will not run until a human enables it",
    "next_steps": [
     {
-     "label": "List the RPA flows",
+     "label": "Enable Video Intake Watcher Alert",
      "kind": "action",
-     "command": "List the Metatron RPA flows."
+     "command": "Enable the automation flow lNuNF3exXzotfuExsbfn3"
+    },
+    {
+     "label": "Check Watcher status now",
+     "kind": "action",
+     "command": "Send the Watcher status to my WhatsApp."
+    },
+    {
+     "label": "Automate a daily capacity check",
+     "kind": "automate",
+     "command": "Build a new automated agentic workflow."
     }
    ],
-   "automate_command": "Build a new automated agentic workflow."
+   "automate_command": "Build a new automated agentic workflow.",
+   "refusal": false,
+   "staged": true,
+   "verification": [
+    {
+     "name": "create_agent_flow",
+     "ok": true,
+     "detail": "flow lNuNF3exXzotfuExsbfn3 is in the Agent Builder registry (status DISABLED)"
+    }
+   ],
+   "verification_summary": "Verified \u2713 \u2014 1/1 checks passed.",
+   "tokens_in": 16467,
+   "tokens_out": 656,
+   "calls": 2,
+   "cost_usd": 0.001975,
+   "recorded_at": "2026-11-29T08:37:07Z",
+   "default_action": {
+    "label": "List the RPA flows",
+    "command": "List the Metatron RPA flows."
+   }
   },
   {
    "key": "intake",
    "command": "Attach an invoice photo \u2014 Ember reads it and files the extracted fields.",
-   "rationale": "Extracted the invoice \u2014 line items sum to the stated subtotal, but Total Due is $7.50 higher with no tax or shipping line shown. Filing intake for your approval.",
+   "rationale": "Extracting the invoice fields you can see \u2014 I'll file it for approval.",
    "steps": [
     {
      "name": "file_intake",
@@ -999,7 +1186,7 @@
         "subtotal": 1242.5,
         "total_due": 1250.0
        },
-       "notes": "Arithmetic note: line items sum to 1,242.50, matching stated subtotal. Total Due 1,250.00 is 7.50 higher than subtotal with no tax/shipping line visible on invoice."
+       "notes": "Vendor address: 1240 Industrial Pkwy, Cleveland, OH 44135. Terms: Net 30. No amount_paid or balance_due printed on invoice."
       }
      }
     }
@@ -1039,12 +1226,11 @@
         "subtotal": 1242.5,
         "total_due": 1250.0
        },
-       "notes": "Arithmetic note: line items sum to 1,242.50, matching stated subtotal. Total Due 1,250.00 is 7.50 higher than subtotal with no tax/shipping line visible on invoice."
+       "notes": "Vendor address: 1240 Industrial Pkwy, Cleveland, OH 44135. Terms: Net 30. No amount_paid or balance_due printed on invoice."
       }
      },
      "result": {
       "filed": 1,
-      "intake_total": 1,
       "kind": "invoice",
       "fields": {
        "vendor": "HYDRAULIC SUPPLY CO.",
@@ -1059,30 +1245,61 @@
        ],
        "subtotal": "1242.5",
        "total_due": "1250.0"
-      }
+      },
+      "totals_check": {
+       "status": "mismatch",
+       "detail": "Total due $1,250.00 does not match subtotal $1,242.50 (difference $7.50) (no tax, discount, or shipping amounts were extracted).",
+       "checks": [
+        {
+         "name": "line_items_vs_subtotal",
+         "status": "ok",
+         "detail": "Line items sum to $1,242.50, matching the subtotal."
+        },
+        {
+         "name": "subtotal_vs_total",
+         "status": "mismatch",
+         "detail": "Total due $1,250.00 does not match subtotal $1,242.50 (difference $7.50) (no tax, discount, or shipping amounts were extracted)."
+        }
+       ]
+      },
+      "intake_total": 70
      }
     }
    ],
-   "final_text": "Filed intake (1 record) for approval:\n\n- **Vendor:** HYDRAULIC SUPPLY CO.\n- **Invoice:** INV-88410, 11/18/2026, PO-2214\n- **Bill to:** Demo Plant - Accounts Payable\n- **Line items:**\n  - Hydraulic hose, 3/4 in x 6 ft \u2014 2 \u00d7 $86.50 = $173.00\n  - Hydraulic oil ISO 46, 55 gal drum \u2014 1 \u00d7 $812.00 = $812.00\n  - Manifold fitting kit \u2014 1 \u00d7 $257.50 = $257.50\n- **Subtotal:** $1,242.50\n- **Total Due:** $1,250.00\n\n**Flag:** Line items sum to $1,242.50, matching the subtotal, but Total Due is $7.50 higher with no tax or shipping line visible on the invoice.",
-   "refusal": false,
-   "tokens_in": 9607,
-   "tokens_out": 647,
-   "calls": 2,
-   "cost_usd": 0.001284,
-   "recorded_at": "2026-11-26T14:57:48Z",
+   "final_text": "Invoice INV-88410 from HYDRAULIC SUPPLY CO. dated 11/18/2026 (PO-2214, bill to Demo Plant - Accounts Payable) filed via file_intake. Subtotal $1,242.50, total_due $1,250.00. Totals check: mismatch \u2014 \"Total due $1,250.00 does not match subtotal $1,242.50 (difference $7.50) (no tax, discount, or shipping amounts were extracted).\" Line items vs subtotal: ok.",
    "next_steps": [
     {
-     "label": "Export this extraction as Excel",
+     "label": "Export intake to Excel",
      "kind": "action",
      "command": "Save the last extraction as Excel."
     },
     {
-     "label": "Check this month's Cube costs",
+     "label": "Check for related tickets",
      "kind": "action",
-     "command": "What is the Cube costing us this month?"
+     "command": "List the tickets."
+    },
+    {
+     "label": "Automate daily intake totals check",
+     "kind": "automate",
+     "command": "Build a new automated agentic workflow."
     }
    ],
    "automate_command": "Build a new automated agentic workflow.",
+   "refusal": false,
+   "staged": true,
+   "verification": [
+    {
+     "name": "file_intake",
+     "ok": true,
+     "detail": "intake record #70 filed (invoice)"
+    }
+   ],
+   "verification_summary": "Verified \u2713 \u2014 1/1 checks passed.",
+   "tokens_in": 15935,
+   "tokens_out": 539,
+   "calls": 2,
+   "cost_usd": 0.001863,
+   "recorded_at": "2026-11-29T08:37:11Z",
    "default_action": {
     "label": "Export this extraction as Excel",
     "command": "Save the last extraction as Excel."
@@ -1091,7 +1308,7 @@
   {
    "key": "fullpicture",
    "command": "Give me the full picture on the Cube: overall status, what breaks if the brain goes down, CVE exposure, failure predictions, and this month's costs.",
-   "rationale": "Full picture requested \u2014 chaining status, blast radius, CVE, predictions, and costs into one brief.",
+   "rationale": "Full Cube picture \u2014 pulling overall status, brain blast radius, CVE posture, failure predictions, and this month's costs.",
    "steps": [
     {
      "name": "cube_status",
@@ -1125,22 +1342,22 @@
       "components_up": 28,
       "down": [],
       "host": {
-       "cpu_pct": 1.4,
-       "mem_pct": 62.0,
-       "mem_used_gb": 18.9,
+       "cpu_pct": 1.2,
+       "mem_pct": 58.0,
+       "mem_used_gb": 17.7,
        "mem_total_gb": 30.5,
-       "disk_pct": 69.8,
-       "disk_used_gb": 74.9,
+       "disk_pct": 85.4,
+       "disk_used_gb": 91.7,
        "disk_total_gb": 107.4,
-       "load1": 0.27,
-       "uptime_s": 2826944,
+       "load1": 0.16,
+       "uptime_s": 3063310,
        "gpu": {
         "util_pct": 0,
-        "mem_used_mb": 29087,
+        "mem_used_mb": 29173,
         "mem_total_mb": 32607,
         "temp_c": 28
        },
-       "sampled_at": 1795705067
+       "sampled_at": 1795941432
       },
       "open_incidents": null
      }
@@ -1267,21 +1484,21 @@
      "arguments": {},
      "result": {
       "kpis": {
-       "critical": 34,
-       "high": 121,
-       "kev_in_set": 5,
-       "kev_total": 1805,
-       "kev_recent": 47,
+       "critical": 47,
+       "high": 228,
+       "kev_in_set": 6,
+       "kev_total": 1808,
+       "kev_recent": 44,
        "epss_high": 0
       },
       "sources": {
        "nvd": {
         "ok": true,
-        "count": 163
+        "count": 276
        },
        "kev": {
         "ok": true,
-        "count": 1805
+        "count": 1808
        },
        "epss": {
         "ok": true,
@@ -1293,27 +1510,27 @@
        }
       },
       "estate": {
-       "components": 27,
-       "up": 27,
+       "components": 28,
+       "up": 28,
        "open_incidents": 0
       },
       "priority_top5": [
        {
-        "id": "CVE-2026-131914",
+        "id": "CVE-2026-132165",
         "severity": "CRITICAL",
         "cvss": 9.8,
-        "epss": 0.04292,
+        "epss": 0.13979,
         "kev": true,
-        "product": "anticsrf",
-        "vendor": "blowdart",
-        "published": "2026-11-19",
-        "description": "Deserialization of untrusted data in double-submit cookie vs. form field validation in Idunno.AntiCsrf versions through 0.9.1 Beta on ASP.NE"
+        "product": "drupal",
+        "vendor": "drupal",
+        "published": "2026-11-26",
+        "description": "Missing Authentication for Critical Function vulnerability in Drupal Drupal core allows Exploiting Incorrectly Configured Access Control Sec"
        },
        {
         "id": "CVE-2026-133323",
         "severity": "CRITICAL",
         "cvss": 10.0,
-        "epss": 0.02546,
+        "epss": 0.07309,
         "kev": true,
         "product": "micollab",
         "vendor": "mitel",
@@ -1321,10 +1538,21 @@
         "description": "A vulnerability in the Audio, Web, and Video Conferencing (AWV) component of Mitel MiCollab through 10.3 (10.3.0.18) could allow an unauthen"
        },
        {
+        "id": "CVE-2026-131914",
+        "severity": "CRITICAL",
+        "cvss": 9.8,
+        "epss": 0.04238,
+        "kev": true,
+        "product": "anticsrf",
+        "vendor": "blowdart",
+        "published": "2026-11-19",
+        "description": "Deserialization of untrusted data in double-submit cookie vs. form field validation in Idunno.AntiCsrf versions through 0.9.1 Beta on ASP.NE"
+       },
+       {
         "id": "CVE-2026-134624",
         "severity": "HIGH",
         "cvss": 8.7,
-        "epss": 0.01793,
+        "epss": 0.0186,
         "kev": true,
         "product": "mail_assure",
         "vendor": "n-able",
@@ -1332,21 +1560,10 @@
         "description": "N-able MailAssure (SpamExperts) before 20261121.1943 does not restrict the destination of the LDAP synchronisation connection check performe"
        },
        {
-        "id": "CVE-2026-132224",
-        "severity": "HIGH",
-        "cvss": 8.7,
-        "epss": 0.00784,
-        "kev": true,
-        "product": "web_experimentation",
-        "vendor": "optimizely",
-        "published": "2026-11-18",
-        "description": "Optimizely Web Experimentation before 2026-11-17 mishandles the account signup flow, leading to presence of attacker-controlled code in the "
-       },
-       {
         "id": "CVE-2026-133303",
         "severity": "CRITICAL",
         "cvss": 9.0,
-        "epss": 0.00515,
+        "epss": 0.01551,
         "kev": true,
         "product": "micollab",
         "vendor": "mitel",
@@ -1362,12 +1579,12 @@
      "result": {
       "risk_max": 35,
       "high_count": 0,
-      "watch_count": 2,
+      "watch_count": 1,
       "components_total": 28,
       "host_risk": {
-       "disk_days_to_90": 143.3,
-       "mem_pct": 62.0,
-       "disk_pct": 69.8
+       "disk_days_to_90": 0.9,
+       "mem_pct": 58.0,
+       "disk_pct": 85.4
       },
       "top_risks": [
        {
@@ -1377,18 +1594,28 @@
         "band": "watch",
         "predicted_window": "degrading \u2014 watch this week",
         "reasons": [
-         "7-day uptime 92.98%",
-         "4 incidents in 7 days (recurrence)"
+         "7-day uptime 95.5%",
+         "3 incidents in 7 days (recurrence)"
+        ]
+       },
+       {
+        "component": "knowledge",
+        "name": "Core Brain (Knowledge)",
+        "risk_score": 27,
+        "band": "low",
+        "predicted_window": "stable",
+        "reasons": [
+         "latency drifting +37.992 ms/day",
+         "2 incidents in 7 days (recurrence)"
         ]
        },
        {
         "component": "aiops-console",
         "name": "AIOps Console",
-        "risk_score": 30,
-        "band": "watch",
-        "predicted_window": "degrading \u2014 watch this week",
+        "risk_score": 15,
+        "band": "low",
+        "predicted_window": "stable",
         "reasons": [
-         "down-samples accelerating (3 in 24h vs 1 in prior 6d)",
          "4 incidents in 7 days (recurrence)"
         ]
        },
@@ -1399,7 +1626,7 @@
         "band": "low",
         "predicted_window": "stable",
         "reasons": [
-         "6 incidents in 7 days (recurrence)"
+         "2 incidents in 7 days (recurrence)"
         ]
        },
        {
@@ -1435,14 +1662,6 @@
         "band": "low",
         "predicted_window": "stable",
         "reasons": []
-       },
-       {
-        "component": "dashboards",
-        "name": "Metatron Dashboards",
-        "risk_score": 0,
-        "band": "low",
-        "predicted_window": "stable",
-        "reasons": []
        }
       ]
      }
@@ -1452,8 +1671,8 @@
      "arguments": {},
      "result": {
       "costs": {
-       "today_usd": 8.07,
-       "month_so_far_usd": 336.96,
+       "today_usd": 4.65,
+       "month_so_far_usd": 375.84,
        "month_projected_usd": 388.8,
        "daily_burn_usd": 12.96
       },
@@ -1467,82 +1686,120 @@
       ],
       "usage": {
        "rpa_runs_100": 100,
-       "rpa_runs_today": 6,
-       "flows_total": 41,
-       "flows_enabled": 25,
+       "rpa_runs_today": 4,
+       "flows_total": 48,
+       "flows_enabled": 28,
        "tickets_total": 20,
        "rca_total": 4,
-       "changes_total": 5,
-       "dashboards": 12,
+       "changes_total": 10,
+       "dashboards": 16,
        "graph_nodes": 147,
        "graph_edges": 287,
        "components_total": 28,
        "components_up": 28,
-       "host_uptime_days": 32.7
+       "host_uptime_days": 35.5
       },
       "vast_balance_days_left": null
      }
     }
    ],
-   "final_text": "**Full Picture \u2014 Metatron Cube (consolidated brief)**\n\n**Overall status:**\n- 28/28 components up, 0 down. Open incidents: null in cube_status (0 in SecOps estate view).\n- Host: CPU 1.4%, memory 62% (18.9/30.5 GB), disk 69.8% (74.9/107.4 GB), load 0.27, uptime 32.7 days. GPU 0% util, 28\u00b0C.\n\n**Blast radius \u2014 if the brain (`model-endpoint`) goes down:**\n- 21 transitive dependents, including: AIOps Console, Metatron Draw, Cube Interface, Metatron Agents, Dashboard Generator, Metatron SecOps, Metatron ITSM, Metatron SysOps, Metatron MCP Bus, Metatron Graph (KAG), and Metatron FinOps.\n\n**CVE exposure (SecOps, read-only data):**\n- 34 critical, 121 high; 5 KEV in set (of 1,805 total KEV, 47 recent), 0 EPSS-high.\n- Top: CVE-2026-133323 (Mitel MiCollab, 10.0, KEV), CVE-2026-131914 (AntiCsrf, 9.8, KEV), CVE-2026-133303 (MiCollab, 9.0, KEV), CVE-2026-134624 (N-able MailAssure, 8.7, KEV), CVE-2026-132224 (Optimizely, 8.7, KEV).\n- No investigation claimed \u2014 this is posture data only.\n\n**Failure predictions:**\n- Max risk 35, 0 high, 2 watch, 28 components total.\n- Watch: Quality Harness (35 \u2014 92.98% 7-day uptime, 4 incidents/7d), AIOps Console (30 \u2014 accelerating down-samples, 4 incidents/7d).\n- Model-endpoint / Private LLM: low (15, stable, 6 incidents/7d recurrence noted).\n- Host: disk 143.3 days to 90%.\n\n**Costs this month:**\n- Today $8.07, month-to-date $336.96, projected $388.80 at $12.96/day burn.\n- Budget $500 \u2014 projected 77.8%",
-   "refusal": false,
-   "tokens_in": 9100,
-   "tokens_out": 755,
-   "calls": 2,
-   "cost_usd": 0.001287,
-   "recorded_at": "2026-11-26T14:57:52Z",
+   "final_text": "**Cube \u2014 Full Picture**\n\n**Overall status:** 28/28 components up, none down. Host: CPU 1.2%, memory 58.0% (17.7/30.5 GB), disk 85.4% (91.7/107.4 GB), load 0.16, uptime 35.5 days. SecOps estate view shows 0 open incidents.\n\n**What breaks if the brain (model-endpoint) goes down:** 21 dependents. Affected: AIOps Console, Metatron Draw, Cube Interface, Metatron Agents, Dashboard Generator, Metatron SecOps, Metatron ITSM, Metatron SysOps, Metatron MCP Bus, Metatron Graph (KAG), and Metatron FinOps \u2014 i.e., essentially all core Cube services.\n\n**CVE exposure (SecOps, read-only):** 47 critical, 228 high CVEs in set; 6 KEV in set, 44 KEV recent (kev_total 1,808). Top item: CVE-2026-132165 (9.8, KEV, Drupal) \u2014 full top-5 available on request. *No investigation is claimed.*\n\n**Failure predictions:** Max risk 35, 0 high, 1 watch. Watch: Quality Harness (35) \u2014 95.5% 7-day uptime, 3 incidents/7d. Host risk: disk days-to-90 = 0.9 days at 85.4% disk \u2014 disk is the imminent constraint despite stable components. Knowledge (27), AIOps Console / Private LLM / SecOps (15) are low/stable.\n\n**Costs (FinOps):** $4.65 today, $375.84 month-so-far, $388.80 projected ($12.96/day burn) against $500 budget = 77.8% projected (alert at 80%). Alert: Vast balance not entered \u2014 days-left tracking unavailable.",
    "next_steps": [
     {
-     "label": "Send the status to WhatsApp",
+     "label": "Send Watcher status to WhatsApp",
      "kind": "action",
      "command": "Send the Watcher status to my WhatsApp."
     },
     {
-     "label": "Automate a daily capacity check",
+     "label": "Check capacity & disk headroom",
+     "kind": "action",
+     "command": "What is the capacity and headroom outlook?"
+    },
+    {
+     "label": "Automate a daily disk alert",
      "kind": "automate",
      "command": "Build a new automated agentic workflow."
     }
    ],
-   "automate_command": "Build a new automated agentic workflow."
+   "automate_command": "Build a new automated agentic workflow.",
+   "refusal": false,
+   "staged": true,
+   "verification": [
+    {
+     "name": "cube_status",
+     "ok": true,
+     "detail": "read returned data, no error"
+    },
+    {
+     "name": "graph_dependents",
+     "ok": true,
+     "detail": "read returned data, no error"
+    },
+    {
+     "name": "secops_status",
+     "ok": true,
+     "detail": "read returned data, no error"
+    },
+    {
+     "name": "predictions",
+     "ok": true,
+     "detail": "read returned data, no error"
+    },
+    {
+     "name": "finops_summary",
+     "ok": true,
+     "detail": "read returned data, no error"
+    }
+   ],
+   "verification_summary": "Verified \u2713 \u2014 5/5 checks passed.",
+   "tokens_in": 18314,
+   "tokens_out": 767,
+   "calls": 2,
+   "cost_usd": 0.002215,
+   "recorded_at": "2026-11-29T08:37:16Z",
+   "default_action": {
+    "label": "Send the status to WhatsApp",
+    "command": "Send the Watcher status to my WhatsApp."
+   }
   },
   {
    "key": "document",
    "command": "Paste a log file \u2014 Ember finds the anomalies and files a report.",
-   "rationale": "Found the disk-full, brute-force, latency, OOM and TLS anomalies \u2014 filing the document report for approval.",
+   "rationale": "Filing your document analysis \u2014 flagging the disk-full, brute-force, latency, OOM, and TLS anomalies I found.",
    "steps": [
     {
      "name": "file_document_report",
      "arguments": {
       "report": {
-       "title": "Log Analysis 2026-11-25 00:00-05:17 UTC",
-       "summary": "620-line log review found 1 critical disk-full error, 1 OOM kill, 1 extreme latency warning, 6 failed logins suggesting brute force, and a TLS certificate expiring in 2 days.",
        "findings": [
         {
+         "detail": "ERROR ingest write failed: No space left on device (/data volume 100% full) file=batch-7712",
          "line": 118,
-         "severity": "critical",
-         "detail": "ERROR ingest write failed: No space left on device (/data volume 100% full) file=batch-7712 - data volume full, ingest failure"
+         "severity": "critical"
         },
         {
-         "line": 461,
-         "severity": "high",
-         "detail": "ERROR worker-3 process exited code=137 (OOM killed) - supervisor restarting"
-        },
-        {
+         "detail": "WARN auth-svc FAILED LOGIN user=admin ip=203.0.113.77 attempt=1 through 6 (lines 237-242) \u2014 repeated failed logins from external IP at same timestamp, possible brute-force",
          "line": 237,
-         "severity": "high",
-         "detail": "WARN auth-svc FAILED LOGIN user=admin ip=203.0.113.77 attempt=1-6 at same timestamp 01:59:17 (lines 237-242) - possible brute-force attack from external IP"
+         "severity": "high"
         },
         {
+         "detail": "WARN api-gateway p99 latency 8420ms (baseline ~120ms) path=/api/reports/daily \u2014 ~70x baseline latency spike",
          "line": 352,
-         "severity": "high",
-         "detail": "WARN api-gateway p99 latency 8420ms (baseline ~120ms) path=/api/reports/daily - ~70x baseline latency"
+         "severity": "high"
         },
         {
+         "detail": "ERROR worker-3 process exited code=137 (OOM killed) \u2014 supervisor restarting",
+         "line": 461,
+         "severity": "high"
+        },
+        {
+         "detail": "WARN api-gateway TLS certificate for api.internal expires in 2 days (2026-11-27)",
          "line": 548,
-         "severity": "medium",
-         "detail": "WARN api-gateway TLS certificate for api.internal expires in 2 days (2026-11-27) - imminent expiry"
+         "severity": "medium"
         }
-       ]
+       ],
+       "summary": "Log review 2026-11-25 00:00-05:17Z found critical disk-full error, brute-force login attempts, latency spike, OOM kill, and imminent TLS expiry, amid otherwise routine INFO/DEBUG traffic.",
+       "title": "Log Analysis 2026-11-25"
       }
      }
     }
@@ -1552,70 +1809,88 @@
      "tool": "file_document_report",
      "arguments": {
       "report": {
-       "title": "Log Analysis 2026-11-25 00:00-05:17 UTC",
-       "summary": "620-line log review found 1 critical disk-full error, 1 OOM kill, 1 extreme latency warning, 6 failed logins suggesting brute force, and a TLS certificate expiring in 2 days.",
        "findings": [
         {
+         "detail": "ERROR ingest write failed: No space left on device (/data volume 100% full) file=batch-7712",
          "line": 118,
-         "severity": "critical",
-         "detail": "ERROR ingest write failed: No space left on device (/data volume 100% full) file=batch-7712 - data volume full, ingest failure"
+         "severity": "critical"
         },
         {
-         "line": 461,
-         "severity": "high",
-         "detail": "ERROR worker-3 process exited code=137 (OOM killed) - supervisor restarting"
-        },
-        {
+         "detail": "WARN auth-svc FAILED LOGIN user=admin ip=203.0.113.77 attempt=1 through 6 (lines 237-242) \u2014 repeated failed logins from external IP at same timestamp, possible brute-force",
          "line": 237,
-         "severity": "high",
-         "detail": "WARN auth-svc FAILED LOGIN user=admin ip=203.0.113.77 attempt=1-6 at same timestamp 01:59:17 (lines 237-242) - possible brute-force attack from external IP"
+         "severity": "high"
         },
         {
+         "detail": "WARN api-gateway p99 latency 8420ms (baseline ~120ms) path=/api/reports/daily \u2014 ~70x baseline latency spike",
          "line": 352,
-         "severity": "high",
-         "detail": "WARN api-gateway p99 latency 8420ms (baseline ~120ms) path=/api/reports/daily - ~70x baseline latency"
+         "severity": "high"
         },
         {
+         "detail": "ERROR worker-3 process exited code=137 (OOM killed) \u2014 supervisor restarting",
+         "line": 461,
+         "severity": "high"
+        },
+        {
+         "detail": "WARN api-gateway TLS certificate for api.internal expires in 2 days (2026-11-27)",
          "line": 548,
-         "severity": "medium",
-         "detail": "WARN api-gateway TLS certificate for api.internal expires in 2 days (2026-11-27) - imminent expiry"
+         "severity": "medium"
         }
-       ]
+       ],
+       "summary": "Log review 2026-11-25 00:00-05:17Z found critical disk-full error, brute-force login attempts, latency spike, OOM kill, and imminent TLS expiry, amid otherwise routine INFO/DEBUG traffic.",
+       "title": "Log Analysis 2026-11-25"
       }
      },
      "result": {
       "filed": 1,
-      "reports_total": 1,
-      "title": "Log Analysis 2026-11-25 00:00-05:17 UTC",
+      "reports_total": 50,
+      "title": "Log Analysis 2026-11-25",
       "findings_count": 5
      }
     }
    ],
-   "final_text": "Filed document report (5 findings): critical disk-full at line 118, OOM kill at line 461, 6 failed logins lines 237-242, p99 latency 8420ms at line 352, TLS expiry in 2 days at line 548.",
-   "refusal": false,
-   "tokens_in": 28657,
-   "tokens_out": 530,
-   "calls": 2,
-   "cost_usd": 0.003131,
-   "recorded_at": "2026-11-26T14:57:57Z",
+   "final_text": "Filed document analysis report \"Log Analysis 2026-11-25\" with 5 findings. Reports total is now 50.",
    "next_steps": [
     {
-     "label": "Check capacity headroom",
+     "label": "Export the document report to a file",
      "kind": "action",
-     "command": "How is our capacity looking?"
+     "command": "Save the last extraction as Excel."
     },
     {
-     "label": "Automate a daily capacity check",
+     "label": "Check Watcher status for the disk-full and OOM issues",
+     "kind": "action",
+     "command": "Send the Watcher status to my WhatsApp."
+    },
+    {
+     "label": "Automate a daily log anomaly check for disk-full and failed logins",
      "kind": "automate",
      "command": "Build a new automated agentic workflow."
     }
    ],
-   "automate_command": "Build a new automated agentic workflow."
+   "automate_command": "Build a new automated agentic workflow.",
+   "refusal": false,
+   "staged": true,
+   "verification": [
+    {
+     "name": "file_document_report",
+     "ok": true,
+     "detail": "report 'Log Analysis 2026-11-25' on the board"
+    }
+   ],
+   "verification_summary": "Verified \u2713 \u2014 1/1 checks passed.",
+   "tokens_in": 34777,
+   "tokens_out": 640,
+   "calls": 2,
+   "cost_usd": 0.003798,
+   "recorded_at": "2026-11-29T08:37:19Z",
+   "default_action": {
+    "label": "Check capacity headroom",
+    "command": "How is our capacity looking?"
+   }
   },
   {
    "key": "pdf-intake",
    "command": "PDF attached (sample-invoice.pdf) \u2014 read it and file the extracted fields.",
-   "rationale": "Extracted from the PDF \u2014 filing the invoice for your approval, with a note on the total-vs-subtotal difference.",
+   "rationale": "Extracted the invoice fields \u2014 filing the intake for approval.",
    "steps": [
     {
      "name": "file_intake",
@@ -1651,7 +1926,7 @@
         "subtotal": 1242.5,
         "total_due": 1250.0
        },
-       "notes": "Line items sum to subtotal 1242.50 (173.00+812.00+257.50=1242.50). Total due 1250.00 is 7.50 higher than subtotal with no tax/shipping/other charge line shown in document."
+       "notes": ""
       }
      }
     }
@@ -1691,12 +1966,11 @@
         "subtotal": 1242.5,
         "total_due": 1250.0
        },
-       "notes": "Line items sum to subtotal 1242.50 (173.00+812.00+257.50=1242.50). Total due 1250.00 is 7.50 higher than subtotal with no tax/shipping/other charge line shown in document."
+       "notes": ""
       }
      },
      "result": {
       "filed": 1,
-      "intake_total": 6,
       "kind": "invoice",
       "fields": {
        "vendor": "Hydraulic Supply Co.",
@@ -1711,40 +1985,61 @@
        ],
        "subtotal": "1242.5",
        "total_due": "1250.0"
-      }
+      },
+      "totals_check": {
+       "status": "mismatch",
+       "detail": "Total due $1,250.00 does not match subtotal $1,242.50 (difference $7.50) (no tax, discount, or shipping amounts were extracted).",
+       "checks": [
+        {
+         "name": "line_items_vs_subtotal",
+         "status": "ok",
+         "detail": "Line items sum to $1,242.50, matching the subtotal."
+        },
+        {
+         "name": "subtotal_vs_total",
+         "status": "mismatch",
+         "detail": "Total due $1,250.00 does not match subtotal $1,242.50 (difference $7.50) (no tax, discount, or shipping amounts were extracted)."
+        }
+       ]
+      },
+      "intake_total": 71
      }
     }
    ],
-   "final_text": "Filed 1 intake record (intake_total: 6) for invoice INV-88410 from Hydraulic Supply Co., dated 11/18/2026, PO-2214, billed to Demo Plant - Accounts Payable. Line items totaling $1,242.50 subtotal were recorded, with total due $1,250.00. The $7.50 difference between subtotal and total due, with no tax/shipping line shown, was flagged in the notes for human approval.",
-   "refusal": false,
-   "tokens_in": 9840,
-   "tokens_out": 824,
-   "calls": 2,
-   "cost_usd": 0.001396,
-   "recorded_at": "2026-11-26T15:54:02Z",
+   "final_text": "Filed intake #71 for invoice INV-88410 from Hydraulic Supply Co. (date 11/18/2026, PO-2214, bill to Demo Plant - Accounts Payable): subtotal $1,242.50, total due $1,250.00.\n\nTotals check verdict: mismatch \u2014 Total due $1,250.00 does not match subtotal $1,242.50 (difference $7.50) (no tax, discount, or shipping amounts were extracted).\n\nHuman approval is required before filing.",
    "next_steps": [
     {
-     "label": "Export this extraction as Excel",
+     "label": "Export invoice INV-88410 intake",
      "kind": "action",
      "command": "Save the last extraction as Excel."
     },
     {
-     "label": "Check FinOps budget",
+     "label": "Review mismatch for INV-88410",
      "kind": "action",
-     "command": "finops_summary"
+     "command": "List the dashboards."
     },
     {
-     "label": "Review open tickets",
-     "kind": "action",
-     "command": "list_tickets"
-    },
-    {
-     "label": "Daily FinOps agent to board",
+     "label": "Automate invoice totals checks",
      "kind": "automate",
      "command": "Build a new automated agentic workflow."
     }
    ],
    "automate_command": "Build a new automated agentic workflow.",
+   "refusal": false,
+   "staged": true,
+   "verification": [
+    {
+     "name": "file_intake",
+     "ok": true,
+     "detail": "intake record #71 filed (invoice)"
+    }
+   ],
+   "verification_summary": "Verified \u2713 \u2014 1/1 checks passed.",
+   "tokens_in": 16332,
+   "tokens_out": 525,
+   "calls": 2,
+   "cost_usd": 0.001896,
+   "recorded_at": "2026-11-29T08:37:25Z",
    "default_action": {
     "label": "Export this extraction as Excel",
     "command": "Save the last extraction as Excel."
@@ -1753,7 +2048,7 @@
   {
    "key": "audio-intake",
    "command": "Audio attached (sample-workorder.wav) \u2014 transcribe it and file the extracted items.",
-   "rationale": "Transcribing the audio and filing the intake for your approval.",
+   "rationale": "Transcribing the audio and filing the intake note for approval.",
    "steps": [
     {
      "name": "file_intake",
@@ -1761,16 +2056,16 @@
       "record": {
        "kind": "audio_note",
        "fields": {
-        "transcript": "Work order 7712. Replace the hydraulic pump on line 3. Priority high. Due Friday.",
+        "transcript": "Work order 7712. Replace the hydraulic pump on line three. Priority high. Due Friday.",
         "work_order": "7712",
-        "task": "Replace the hydraulic pump on line 3",
+        "task": "Replace the hydraulic pump on line three",
         "priority": "high",
         "due": "Friday",
         "action_items": [
-         "Replace the hydraulic pump on line 3"
+         "Replace the hydraulic pump on line three"
         ]
        },
-       "notes": "Filed from audible audio only."
+       "notes": ""
       }
      }
     }
@@ -1782,80 +2077,84 @@
       "record": {
        "kind": "audio_note",
        "fields": {
-        "transcript": "Work order 7712. Replace the hydraulic pump on line 3. Priority high. Due Friday.",
+        "transcript": "Work order 7712. Replace the hydraulic pump on line three. Priority high. Due Friday.",
         "work_order": "7712",
-        "task": "Replace the hydraulic pump on line 3",
+        "task": "Replace the hydraulic pump on line three",
         "priority": "high",
         "due": "Friday",
         "action_items": [
-         "Replace the hydraulic pump on line 3"
+         "Replace the hydraulic pump on line three"
         ]
        },
-       "notes": "Filed from audible audio only."
+       "notes": ""
       }
      },
      "result": {
       "filed": 1,
-      "intake_total": 7,
       "kind": "audio_note",
       "fields": {
-       "transcript": "Work order 7712. Replace the hydraulic pump on line 3. Priority high. Due Friday.",
+       "transcript": "Work order 7712. Replace the hydraulic pump on line three. Priority high. Due Friday.",
        "work_order": "7712",
-       "task": "Replace the hydraulic pump on line 3",
+       "task": "Replace the hydraulic pump on line three",
        "priority": "high",
        "due": "Friday",
        "action_items": [
-        "Replace the hydraulic pump on line 3"
+        "Replace the hydraulic pump on line three"
        ]
-      }
+      },
+      "intake_total": 72
      }
     }
    ],
-   "final_text": "Filed 1 audio_note intake (total 7, awaiting human approval):\n\n- **Transcript:** \"Work order 7712. Replace the hydraulic pump on line 3. Priority high. Due Friday.\"\n- **Work order:** 7712\n- **Task:** Replace the hydraulic pump on line 3\n- **Priority:** high\n- **Due:** Friday\n- **Action items:** Replace the hydraulic pump on line 3",
-   "refusal": false,
-   "tokens_in": 6975,
-   "tokens_out": 671,
-   "calls": 2,
-   "cost_usd": 0.001033,
-   "recorded_at": "2026-11-26T15:54:07Z",
+   "final_text": "Filed 1 audio_note intake for human approval.\n\nFields extracted:\n- transcript: \"Work order 7712. Replace the hydraulic pump on line three. Priority high. Due Friday.\"\n- work_order: 7712\n- task: Replace the hydraulic pump on line three\n- priority: high\n- due: Friday\n- action_items: [\"Replace the hydraulic pump on line three\"]",
    "next_steps": [
     {
-     "label": "Save that transcript as a Word file",
+     "label": "Save work order 7712 extraction as Excel",
      "kind": "action",
-     "command": "Save that transcript as a Word file."
+     "command": "Save the last extraction as Excel."
     },
     {
-     "label": "File high-priority ticket for WO 7712",
-     "kind": "action",
-     "command": "File a P1 Hardware ticket for work order 7712 to replace the hydraulic pump on line 3 due Friday"
-    },
-    {
-     "label": "Daily watcher check for WO 7712",
+     "label": "Automate weekly work order intake review",
      "kind": "automate",
      "command": "Build a new automated agentic workflow."
     }
    ],
    "automate_command": "Build a new automated agentic workflow.",
+   "refusal": false,
+   "staged": true,
+   "verification": [
+    {
+     "name": "file_intake",
+     "ok": true,
+     "detail": "intake record #72 filed (audio_note)"
+    }
+   ],
+   "verification_summary": "Verified \u2713 \u2014 1/1 checks passed.",
+   "tokens_in": 13298,
+   "tokens_out": 423,
+   "calls": 2,
+   "cost_usd": 0.001542,
+   "recorded_at": "2026-11-29T08:37:29Z",
    "default_action": {
-    "label": "Save that transcript as a Word file",
-    "command": "Save that transcript as a Word file."
+    "label": "Export this extraction as Excel",
+    "command": "Save the last extraction as Excel."
    }
   },
   {
    "key": "video-intake",
    "command": "Video attached (sample-fault.mp4) \u2014 watch it and file what it shows.",
-   "rationale": "Watching the video and filing intake with only the on-screen text I can see \u2014 no speech is audible.",
+   "rationale": "Watching the video and filing its exact on-screen text \u2014 no speech is audible.",
    "steps": [
     {
      "name": "file_intake",
      "arguments": {
       "record": {
-       "kind": "video",
        "fields": {
         "on_screen_text": "PUMP FAULT - LINE 3\nPRESSURE 42 PSI",
-        "summary": "Static dark screen displaying text alert for Pump Fault - Line 3 with pressure 42 PSI throughout the clip.",
+        "summary": "A dark screen displays static on-screen text throughout the video: 'PUMP FAULT - LINE 3' in white, with 'PRESSURE 42 PSI' in yellow below it. No other visual content or changes occur.",
         "transcript": ""
-       }
+       },
+       "kind": "video"
       }
      }
     }
@@ -1865,71 +2164,75 @@
      "tool": "file_intake",
      "arguments": {
       "record": {
-       "kind": "video",
        "fields": {
         "on_screen_text": "PUMP FAULT - LINE 3\nPRESSURE 42 PSI",
-        "summary": "Static dark screen displaying text alert for Pump Fault - Line 3 with pressure 42 PSI throughout the clip.",
+        "summary": "A dark screen displays static on-screen text throughout the video: 'PUMP FAULT - LINE 3' in white, with 'PRESSURE 42 PSI' in yellow below it. No other visual content or changes occur.",
         "transcript": ""
-       }
+       },
+       "kind": "video"
       }
      },
      "result": {
       "filed": 1,
-      "intake_total": 8,
       "kind": "video",
       "fields": {
        "on_screen_text": "PUMP FAULT - LINE 3\nPRESSURE 42 PSI",
-       "summary": "Static dark screen displaying text alert for Pump Fault - Line 3 with pressure 42 PSI throughout the clip.",
+       "summary": "A dark screen displays static on-screen text throughout the video: 'PUMP FAULT - LINE 3' in white, with 'PRESSURE 42 PSI' in yellow below it. No other visual content or changes occur.",
        "transcript": ""
-      }
+      },
+      "intake_total": 73
      }
     }
    ],
-   "final_text": "Video intake filed (1 record, intake_total 8): on-screen text shows \"PUMP FAULT - LINE 3\" and \"PRESSURE 42 PSI\", with no audible transcript. The clip is a static dark screen displaying that fault alert throughout.",
-   "refusal": false,
-   "tokens_in": 7131,
-   "tokens_out": 421,
-   "calls": 2,
-   "cost_usd": 0.000923,
-   "recorded_at": "2026-11-26T15:54:11Z",
+   "final_text": "Filed video intake (1 record): on-screen text is \"PUMP FAULT - LINE 3 / PRESSURE 42 PSI\" on a dark screen throughout, with no speech/transcript and no other visual changes. No totals_check verdict was returned.",
    "next_steps": [
     {
-     "label": "Save that transcript as a Word file",
+     "label": "Export video extraction as Excel",
      "kind": "action",
-     "command": "Save that transcript as a Word file."
+     "command": "Save the last extraction as Excel."
     },
     {
-     "label": "Check watcher status",
+     "label": "Check Watcher status for Line 3",
      "kind": "action",
-     "command": "get_watcher_status"
+     "command": "Check the live Watcher status."
     },
     {
-     "label": "Check cube status",
-     "kind": "action",
-     "command": "cube_status"
-    },
-    {
-     "label": "Monitor pump fault predictions",
+     "label": "Automate pump pressure monitoring",
      "kind": "automate",
      "command": "Build a new automated agentic workflow."
     }
    ],
    "automate_command": "Build a new automated agentic workflow.",
+   "refusal": false,
+   "staged": true,
+   "verification": [
+    {
+     "name": "file_intake",
+     "ok": true,
+     "detail": "intake record #73 filed (video)"
+    }
+   ],
+   "verification_summary": "Verified \u2713 \u2014 1/1 checks passed.",
+   "tokens_in": 13510,
+   "tokens_out": 449,
+   "calls": 2,
+   "cost_usd": 0.001576,
+   "recorded_at": "2026-11-29T08:37:33Z",
    "default_action": {
-    "label": "Save that transcript as a Word file",
-    "command": "Save that transcript as a Word file."
+    "label": "Export this extraction as Excel",
+    "command": "Save the last extraction as Excel."
    }
   },
   {
    "key": "dashboard-builder",
    "command": "Build a dashboard showing capacity and FinOps costs.",
-   "rationale": "Building your capacity + FinOps dashboard now \u2014 laying out the spec for approval.",
+   "rationale": "Building your capacity + FinOps dashboard now \u2014 creating the spec from the provided data profile.",
    "steps": [
     {
      "name": "create_dashboard",
      "arguments": {
       "title": "Capacity and FinOps Costs",
-      "subtitle": "Host capacity headroom alongside Cube run costs and budget projection",
+      "subtitle": "Host capacity headroom and Cube run costs",
       "endpoints": [
        "capacity",
        "finops"
@@ -1941,45 +2244,52 @@
         "format": "pct"
        },
        {
-        "label": "GPU Mem %",
-        "field": "capacity_host_gpu_mem_pct",
-        "format": "pct"
-       },
-       {
-        "label": "CPU %",
-        "field": "capacity_host_cpu_pct",
-        "format": "pct"
-       },
-       {
-        "label": "Disk Days to 90%",
+        "label": "Disk days to 90%",
         "field": "capacity_host_disk_days_to_90",
         "format": "ratio"
        },
        {
-        "label": "Cost Today ($)",
+        "label": "GPU memory %",
+        "field": "capacity_host_gpu_mem_pct",
+        "format": "pct"
+       },
+       {
+        "label": "Memory %",
+        "field": "capacity_host_mem_pct",
+        "format": "pct"
+       },
+       {
+        "label": "Cost today",
         "field": "finops_costs_today_usd",
         "format": "money"
        },
        {
-        "label": "Daily Burn ($)",
+        "label": "Daily burn",
         "field": "finops_costs_daily_burn_usd",
         "format": "money"
        },
        {
-        "label": "Month Projected ($)",
-        "field": "finops_costs_month_projected_usd",
-        "format": "money"
-       },
-       {
-        "label": "Budget Projected %",
+        "label": "Projected budget %",
         "field": "finops_budget_projected_pct",
         "format": "pct"
+       },
+       {
+        "label": "Month projected cost",
+        "field": "finops_costs_month_projected_usd",
+        "format": "money"
        }
       ],
       "charts": [
        {
         "type": "bar",
-        "title": "Component uptime 7d %",
+        "title": "Component latency 24h (ms)",
+        "from": "capacity_components",
+        "label_field": "component",
+        "value_field": "latency_avg_24h_ms"
+       },
+       {
+        "type": "bar",
+        "title": "Component uptime 7d (%)",
         "from": "capacity_components",
         "label_field": "component",
         "value_field": "uptime_7d_pct"
@@ -1990,13 +2300,6 @@
         "from": "capacity_components",
         "label_field": "component",
         "value_field": "incidents_7d"
-       },
-       {
-        "type": "line",
-        "title": "Component latency 24h (ms)",
-        "from": "capacity_components",
-        "label_field": "component",
-        "value_field": "latency_avg_24h_ms"
        }
       ],
       "table": {
@@ -2010,21 +2313,7 @@
         "latency_avg_7d_ms",
         "incidents_7d"
        ]
-      },
-      "thresholds": [
-       {
-        "label": "Disk > 80%",
-        "field": "capacity_host_disk_pct",
-        "op": ">",
-        "value": 80
-       },
-       {
-        "label": "Budget > 80%",
-        "field": "finops_budget_projected_pct",
-        "op": ">",
-        "value": 80
-       }
-      ]
+      }
      }
     }
    ],
@@ -2033,7 +2322,7 @@
      "tool": "create_dashboard",
      "arguments": {
       "title": "Capacity and FinOps Costs",
-      "subtitle": "Host capacity headroom alongside Cube run costs and budget projection",
+      "subtitle": "Host capacity headroom and Cube run costs",
       "endpoints": [
        "capacity",
        "finops"
@@ -2045,45 +2334,52 @@
         "format": "pct"
        },
        {
-        "label": "GPU Mem %",
-        "field": "capacity_host_gpu_mem_pct",
-        "format": "pct"
-       },
-       {
-        "label": "CPU %",
-        "field": "capacity_host_cpu_pct",
-        "format": "pct"
-       },
-       {
-        "label": "Disk Days to 90%",
+        "label": "Disk days to 90%",
         "field": "capacity_host_disk_days_to_90",
         "format": "ratio"
        },
        {
-        "label": "Cost Today ($)",
+        "label": "GPU memory %",
+        "field": "capacity_host_gpu_mem_pct",
+        "format": "pct"
+       },
+       {
+        "label": "Memory %",
+        "field": "capacity_host_mem_pct",
+        "format": "pct"
+       },
+       {
+        "label": "Cost today",
         "field": "finops_costs_today_usd",
         "format": "money"
        },
        {
-        "label": "Daily Burn ($)",
+        "label": "Daily burn",
         "field": "finops_costs_daily_burn_usd",
         "format": "money"
        },
        {
-        "label": "Month Projected ($)",
-        "field": "finops_costs_month_projected_usd",
-        "format": "money"
-       },
-       {
-        "label": "Budget Projected %",
+        "label": "Projected budget %",
         "field": "finops_budget_projected_pct",
         "format": "pct"
+       },
+       {
+        "label": "Month projected cost",
+        "field": "finops_costs_month_projected_usd",
+        "format": "money"
        }
       ],
       "charts": [
        {
         "type": "bar",
-        "title": "Component uptime 7d %",
+        "title": "Component latency 24h (ms)",
+        "from": "capacity_components",
+        "label_field": "component",
+        "value_field": "latency_avg_24h_ms"
+       },
+       {
+        "type": "bar",
+        "title": "Component uptime 7d (%)",
         "from": "capacity_components",
         "label_field": "component",
         "value_field": "uptime_7d_pct"
@@ -2094,13 +2390,6 @@
         "from": "capacity_components",
         "label_field": "component",
         "value_field": "incidents_7d"
-       },
-       {
-        "type": "line",
-        "title": "Component latency 24h (ms)",
-        "from": "capacity_components",
-        "label_field": "component",
-        "value_field": "latency_avg_24h_ms"
        }
       ],
       "table": {
@@ -2114,26 +2403,12 @@
         "latency_avg_7d_ms",
         "incidents_7d"
        ]
-      },
-      "thresholds": [
-       {
-        "label": "Disk > 80%",
-        "field": "capacity_host_disk_pct",
-        "op": ">",
-        "value": 80
-       },
-       {
-        "label": "Budget > 80%",
-        "field": "finops_budget_projected_pct",
-        "op": ">",
-        "value": 80
-       }
-      ]
+      }
      },
      "result": {
-      "slug": "capacity-and-finops-costs",
+      "slug": "capacity-and-finops-costs-3",
       "title": "Capacity and FinOps Costs",
-      "url": "https://dashboards.metatroncube.online/d/capacity-and-finops-costs",
+      "url": "https://dashboards.metatroncube.online/d/capacity-and-finops-costs-3",
       "endpoints": [
        "capacity",
        "finops"
@@ -2145,7 +2420,7 @@
       "kpi_count": 8,
       "chart_count": 3,
       "has_table": true,
-      "threshold_count": 2,
+      "threshold_count": 0,
       "refresh_mode": "manual",
       "refresh_flow_id": null,
       "designed_by": "ember",
@@ -2153,88 +2428,102 @@
      }
     }
    ],
-   "final_text": "Dashboard **Capacity and FinOps Costs** created and rendered by the Metatron Dashboard Generator.\n\n- URL: https://dashboards.metatroncube.online/d/capacity-and-finops-costs\n- Slug: capacity-and-finops-costs\n- Endpoints: Capacity (Watcher-fed), FinOps Summary\n- 8 KPI cards, 3 charts, 1 table, 2 thresholds (Disk > 80%, Budget > 80%)\n- Refresh: manual",
-   "refusal": false,
-   "tokens_in": 21964,
-   "tokens_out": 1427,
-   "calls": 3,
-   "cost_usd": 0.002909,
-   "recorded_at": "2026-11-27T06:54:35Z",
+   "final_text": "Dashboard created: **Capacity and FinOps Costs**\n- URL: https://dashboards.metatroncube.online/d/capacity-and-finops-costs-3\n- Endpoints: Capacity (Watcher-fed), FinOps Summary\n- KPIs: 8, Charts: 3, Table: yes, Refresh: manual",
    "next_steps": [
+    {
+     "label": "Automate daily capacity and costs check",
+     "kind": "automate",
+     "command": "Build a new automated agentic workflow."
+    },
     {
      "label": "List dashboards",
      "kind": "action",
      "command": "List the dashboards."
-    },
-    {
-     "label": "Automate a daily capacity and FinOps check",
-     "kind": "automate",
-     "command": "Build a new automated agentic workflow."
     }
    ],
-   "automate_command": "Build a new automated agentic workflow."
+   "automate_command": "Build a new automated agentic workflow.",
+   "refusal": false,
+   "staged": true,
+   "verification": [
+    {
+     "name": "create_dashboard",
+     "ok": true,
+     "detail": "dashboard 'Capacity and FinOps Costs' registered and serving at https://dashboards.metatroncube.online/d/capacity-and-finops-costs-3"
+    }
+   ],
+   "verification_summary": "Verified \u2713 \u2014 1/1 checks passed.",
+   "tokens_in": 27251,
+   "tokens_out": 1272,
+   "calls": 3,
+   "cost_usd": 0.003361,
+   "recorded_at": "2026-11-29T08:37:41Z",
+   "default_action": {
+    "label": "List the dashboards",
+    "command": "List the dashboards."
+   }
   },
   {
    "key": "plc-converter",
    "command": "Convert the sample Allen-Bradley conveyor program to Siemens SCL.",
-   "rationale": "Fixing the rejected mapping \u2014 I\u2019ll re-propose the conversion using CALCULATE in the code so coverage matches.",
+   "rationale": "Validator flagged CPT and GRT mappings not present in code \u2014 resubmitting with CALCULATE and GT actually used.",
    "steps": [
     {
      "name": "convert_plc_code",
      "arguments": {
       "direction": "ab_to_siemens",
       "program_name": "Conveyor_Motor_Control",
-      "source_code": "(* Conveyor_Motor_Control \u2014 Allen-Bradley Studio 5000 Structured Text *)\nIF Start_PB AND NOT Stop_PB AND EStop_OK THEN\n    Run_Cmd := 1;\nELSIF Stop_PB OR NOT EStop_OK THEN\n    Run_Cmd := 0;\nEND_IF;\nTON(RunDelay);\nRunDelay.PRE := 2000;\nMotor_Run := RunDelay.DN AND EStop_OK;\nCTU(PartCount);\nPartCount.PRE := 500;\nBatch_Done := PartCount.DN;\nIF Reset_Count THEN\n    RES(PartCount);\nEND_IF;\nSpeed_Pct := CPT((Analog_In - 4000.0) * 100.0 / 16000.0);\nSpeed_OK := LIM(0.0, Speed_Pct, 100.0);\nSpeed_Cmd := MUL(Speed_Pct, 0.6);\nBatch_Near_Done := GRT(PartCount.ACC, 450);\nIF Motor_Run AND GRT(Motor_Current, 42.0) THEN\n    Alarm_Latched := 1;\nEND_IF;\nIF Alarm_Reset AND NOT GRT(Motor_Current, 42.0) THEN\n    Alarm_Latched := 0;\nEND_IF;\nAlarm_Active := Alarm_Latched;\nMSG(Peer_Msg);\nPeer_Msg.EN := Batch_Done;",
-      "converted_code": "(* Conveyor_Motor_Control \u2014 Siemens SCL DRAFT for qualified-engineer review *)\nIF Start_PB AND NOT Stop_PB AND EStop_OK THEN\n    Run_Cmd := TRUE;\nELSIF Stop_PB OR NOT EStop_OK THEN\n    Run_Cmd := FALSE;\nEND_IF;\nTON(IN := Run_Cmd, PT := T#2000ms, Q => RunDelay_DN, ET => RunDelay_ET);\nMotor_Run := RunDelay_DN AND EStop_OK;\nCTU(CU := PartIn, R := Reset_Count, PV := 500, CV => PartCount_CV, Q => Batch_Done);\nSpeed_Pct := CALCULATE((Analog_In - 4000.0) * 100.0 / 16000.0);\nSpeed_OK := LIMIT(0.0, Speed_Pct, 100.0);\nSpeed_Cmd := MUL(Speed_Pct, 0.6);\nBatch_Near_Done := GT(PartCount_CV, 450);\nIF Motor_Run AND GT(Motor_Current, 42.0) THEN\n    Alarm_Latched := TRUE;\nEND_IF;\nIF Alarm_Reset AND NOT GT(Motor_Current, 42.0) THEN\n    Alarm_Latched := FALSE;\nEND_IF;\nAlarm_Active := Alarm_Latched;\n(* RES unsupported: reset implemented via CTU R input above, no RES call *)\n(* MSG unsupported: peer messaging requires redesign with TSEND_C and connection DB, no MSG call *)",
+      "source_code": "(* Conveyor_Motor_Control \u2014 Allen-Bradley Studio 5000 Structured Text *)\n(* Start/Stop seal-in, E-stop interlock, run-delay timer, part\n   counter, 4-20 mA speed scaling, overload alarm latch, peer MSG *)\n\nIF Start_PB AND NOT Stop_PB AND EStop_OK THEN\n    Run_Cmd := 1;\nELSIF Stop_PB OR NOT EStop_OK THEN\n    Run_Cmd := 0;\nEND_IF;\n\nTON(RunDelay);\nRunDelay.PRE := 2000;\nMotor_Run := RunDelay.DN AND EStop_OK;\n\nCTU(PartCount);\nPartCount.PRE := 500;\nBatch_Done := PartCount.DN;\nIF Reset_Count THEN\n    RES(PartCount);\nEND_IF;\n\nSpeed_Pct := CPT((Analog_In - 4000.0) * 100.0 / 16000.0);\nSpeed_OK := LIM(0.0, Speed_Pct, 100.0);\nSpeed_Cmd := MUL(Speed_Pct, 0.6);\n\nBatch_Near_Done := GRT(PartCount.ACC, 450);\n\nIF Motor_Run AND GRT(Motor_Current, 42.0) THEN\n    Alarm_Latched := 1;\nEND_IF;\nIF Alarm_Reset AND NOT GRT(Motor_Current, 42.0) THEN\n    Alarm_Latched := 0;\nEND_IF;\nAlarm_Active := Alarm_Latched;\n\nMSG(Peer_Msg);\nPeer_Msg.EN := Batch_Done;",
+      "converted_code": "(* Conveyor_Motor_Control \u2014 Siemens S7-1200/1500 SCL DRAFT for qualified-engineer review *)\n(* NOT deployed, NOT safety-certified, NOT production-ready *)\nIF Start_PB AND NOT Stop_PB AND EStop_OK THEN\n    Run_Cmd := TRUE;\nELSIF Stop_PB OR NOT EStop_OK THEN\n    Run_Cmd := FALSE;\nEND_IF;\n\"RunDelay\"(IN := Run_Cmd, PT := T#2000ms, Q => RunDelay_Q);\nMotor_Run := RunDelay_Q AND EStop_OK;\n\"PartCount\"(CU := PartPulse, RESET := Reset_Count, PV := 500, CV => PartCount_CV, Q => Batch_Done);\nBatch_Near_Done := GT(PartCount_CV, 450);\nSpeed_Pct := CALCULATE((Analog_In - 4000.0) * 100.0 / 16000.0);\nSpeed_OK := LIMIT(MN := 0.0, IN := Speed_Pct, MX := 100.0);\nSpeed_Cmd := MUL(Speed_Pct, 0.6);\nIF Motor_Run AND GT(Motor_Current, 42.0) THEN\n    Alarm_Latched := TRUE;\nEND_IF;\nIF Alarm_Reset AND NOT GT(Motor_Current, 42.0) THEN\n    Alarm_Latched := FALSE;\nEND_IF;\nAlarm_Active := Alarm_Latched;\n(* MSG unsupported: Allen-Bradley peer MSG has no direct Siemens SCL equivalent; redesign with TSEND_C / TCON / PUT-GET communication via a configured S7/PROFINET connection, with Batch_Done as trigger. Omitted here. *)\n",
       "coverage": [
        {
         "instruction": "TON",
         "status": "mapped",
         "target": "TON",
-        "note": "Siemens TON with IN PT Q ET"
+        "note": "IEC TON on-delay timer; PT T#2000ms, Q output"
        },
        {
         "instruction": "CTU",
         "status": "mapped",
         "target": "CTU",
-        "note": "Siemens CTU with CU R PV CV Q"
+        "note": "IEC CTU up counter; CU pulse, PV 500, CV/Q outputs"
        },
        {
         "instruction": "RES",
-        "status": "unsupported",
-        "note": "No Siemens RES; reset via CTU R input, redesign needed for generic TIMER/COUNTER reset"
+        "status": "mapped",
+        "target": "RESET",
+        "note": "RES reset realised via CTU RESET input tied to Reset_Count; clears CV/Q"
        },
        {
         "instruction": "CPT",
         "status": "mapped",
         "target": "CALCULATE",
-        "note": "CPT replaced by Siemens CALCULATE expression used in converted_code"
+        "note": "Compute expression realised via CALCULATE instruction for 4-20mA scaling"
        },
        {
         "instruction": "LIM",
         "status": "mapped",
         "target": "LIMIT",
-        "note": "Siemens LIMIT low, value, high"
+        "note": "Limit/clamp via LIMIT MN/MX"
        },
        {
         "instruction": "MUL",
         "status": "mapped",
         "target": "MUL",
-        "note": "Siemens MUL instruction used in converted_code"
+        "note": "Multiply via MUL instruction"
        },
        {
         "instruction": "GRT",
         "status": "mapped",
         "target": "GT",
-        "note": "Siemens GT comparator used in converted_code"
+        "note": "Greater-than comparison via GT function"
        },
        {
         "instruction": "MSG",
         "status": "unsupported",
-        "note": "No Siemens MSG; peer messaging requires TSEND_C/TCON redesign with connection DB"
+        "note": "No direct Siemens SCL MSG equivalent; redesign required using TSEND_C/TCON or PUT/GET over configured connection. Left out of converted code with explanatory comment."
        }
       ],
-      "notes": "DRAFT for qualified-engineer review, not deployed or safety-certified. BOOL TRUE/FALSE replaces 1/0. TON PRE 2000ms mapped to T#2000ms. CTU reset via R input replaces RES. CALCULATE used for CPT scaling. LIMIT, MUL, GT used as in coverage. MSG and RES unsupported and omitted with comments."
+      "notes": "DRAFT for qualified-engineer review only; never deployed or safety-certified. BOOL 1/0 converted to TRUE/FALSE. AB TON PRE 2000ms -> Siemens PT T#2000ms. AB CTU PRE/ACC/DN -> CTU PV/CV/Q. RES -> CTU RESET input. Alarm latch simplified to BOOL. MSG unsupported, requires communication redesign. Tag types, instance DBs for TON/CTU, and analog scaling (4000-20000 raw) must be checked by engineer."
      }
     }
    ],
@@ -2244,121 +2533,121 @@
      "arguments": {
       "direction": "ab_to_siemens",
       "program_name": "Conveyor_Motor_Control",
-      "source_code": "(* Conveyor_Motor_Control \u2014 Allen-Bradley Studio 5000 Structured Text *)\nIF Start_PB AND NOT Stop_PB AND EStop_OK THEN\n    Run_Cmd := 1;\nELSIF Stop_PB OR NOT EStop_OK THEN\n    Run_Cmd := 0;\nEND_IF;\nTON(RunDelay);\nRunDelay.PRE := 2000;\nMotor_Run := RunDelay.DN AND EStop_OK;\nCTU(PartCount);\nPartCount.PRE := 500;\nBatch_Done := PartCount.DN;\nIF Reset_Count THEN\n    RES(PartCount);\nEND_IF;\nSpeed_Pct := CPT((Analog_In - 4000.0) * 100.0 / 16000.0);\nSpeed_OK := LIM(0.0, Speed_Pct, 100.0);\nSpeed_Cmd := MUL(Speed_Pct, 0.6);\nBatch_Near_Done := GRT(PartCount.ACC, 450);\nIF Motor_Run AND GRT(Motor_Current, 42.0) THEN\n    Alarm_Latched := 1;\nEND_IF;\nIF Alarm_Reset AND NOT GRT(Motor_Current, 42.0) THEN\n    Alarm_Latched := 0;\nEND_IF;\nAlarm_Active := Alarm_Latched;\nMSG(Peer_Msg);\nPeer_Msg.EN := Batch_Done;",
-      "converted_code": "(* Conveyor_Motor_Control \u2014 Siemens SCL DRAFT for qualified-engineer review *)\nIF Start_PB AND NOT Stop_PB AND EStop_OK THEN\n    Run_Cmd := TRUE;\nELSIF Stop_PB OR NOT EStop_OK THEN\n    Run_Cmd := FALSE;\nEND_IF;\nTON(IN := Run_Cmd, PT := T#2000ms, Q => RunDelay_DN, ET => RunDelay_ET);\nMotor_Run := RunDelay_DN AND EStop_OK;\nCTU(CU := PartIn, R := Reset_Count, PV := 500, CV => PartCount_CV, Q => Batch_Done);\nSpeed_Pct := CALCULATE((Analog_In - 4000.0) * 100.0 / 16000.0);\nSpeed_OK := LIMIT(0.0, Speed_Pct, 100.0);\nSpeed_Cmd := MUL(Speed_Pct, 0.6);\nBatch_Near_Done := GT(PartCount_CV, 450);\nIF Motor_Run AND GT(Motor_Current, 42.0) THEN\n    Alarm_Latched := TRUE;\nEND_IF;\nIF Alarm_Reset AND NOT GT(Motor_Current, 42.0) THEN\n    Alarm_Latched := FALSE;\nEND_IF;\nAlarm_Active := Alarm_Latched;\n(* RES unsupported: reset implemented via CTU R input above, no RES call *)\n(* MSG unsupported: peer messaging requires redesign with TSEND_C and connection DB, no MSG call *)",
+      "source_code": "(* Conveyor_Motor_Control \u2014 Allen-Bradley Studio 5000 Structured Text *)\n(* Start/Stop seal-in, E-stop interlock, run-delay timer, part\n   counter, 4-20 mA speed scaling, overload alarm latch, peer MSG *)\n\nIF Start_PB AND NOT Stop_PB AND EStop_OK THEN\n    Run_Cmd := 1;\nELSIF Stop_PB OR NOT EStop_OK THEN\n    Run_Cmd := 0;\nEND_IF;\n\nTON(RunDelay);\nRunDelay.PRE := 2000;\nMotor_Run := RunDelay.DN AND EStop_OK;\n\nCTU(PartCount);\nPartCount.PRE := 500;\nBatch_Done := PartCount.DN;\nIF Reset_Count THEN\n    RES(PartCount);\nEND_IF;\n\nSpeed_Pct := CPT((Analog_In - 4000.0) * 100.0 / 16000.0);\nSpeed_OK := LIM(0.0, Speed_Pct, 100.0);\nSpeed_Cmd := MUL(Speed_Pct, 0.6);\n\nBatch_Near_Done := GRT(PartCount.ACC, 450);\n\nIF Motor_Run AND GRT(Motor_Current, 42.0) THEN\n    Alarm_Latched := 1;\nEND_IF;\nIF Alarm_Reset AND NOT GRT(Motor_Current, 42.0) THEN\n    Alarm_Latched := 0;\nEND_IF;\nAlarm_Active := Alarm_Latched;\n\nMSG(Peer_Msg);\nPeer_Msg.EN := Batch_Done;",
+      "converted_code": "(* Conveyor_Motor_Control \u2014 Siemens S7-1200/1500 SCL DRAFT for qualified-engineer review *)\n(* NOT deployed, NOT safety-certified, NOT production-ready *)\nIF Start_PB AND NOT Stop_PB AND EStop_OK THEN\n    Run_Cmd := TRUE;\nELSIF Stop_PB OR NOT EStop_OK THEN\n    Run_Cmd := FALSE;\nEND_IF;\n\"RunDelay\"(IN := Run_Cmd, PT := T#2000ms, Q => RunDelay_Q);\nMotor_Run := RunDelay_Q AND EStop_OK;\n\"PartCount\"(CU := PartPulse, RESET := Reset_Count, PV := 500, CV => PartCount_CV, Q => Batch_Done);\nBatch_Near_Done := GT(PartCount_CV, 450);\nSpeed_Pct := CALCULATE((Analog_In - 4000.0) * 100.0 / 16000.0);\nSpeed_OK := LIMIT(MN := 0.0, IN := Speed_Pct, MX := 100.0);\nSpeed_Cmd := MUL(Speed_Pct, 0.6);\nIF Motor_Run AND GT(Motor_Current, 42.0) THEN\n    Alarm_Latched := TRUE;\nEND_IF;\nIF Alarm_Reset AND NOT GT(Motor_Current, 42.0) THEN\n    Alarm_Latched := FALSE;\nEND_IF;\nAlarm_Active := Alarm_Latched;\n(* MSG unsupported: Allen-Bradley peer MSG has no direct Siemens SCL equivalent; redesign with TSEND_C / TCON / PUT-GET communication via a configured S7/PROFINET connection, with Batch_Done as trigger. Omitted here. *)\n",
       "coverage": [
        {
         "instruction": "TON",
         "status": "mapped",
         "target": "TON",
-        "note": "Siemens TON with IN PT Q ET"
+        "note": "IEC TON on-delay timer; PT T#2000ms, Q output"
        },
        {
         "instruction": "CTU",
         "status": "mapped",
         "target": "CTU",
-        "note": "Siemens CTU with CU R PV CV Q"
+        "note": "IEC CTU up counter; CU pulse, PV 500, CV/Q outputs"
        },
        {
         "instruction": "RES",
-        "status": "unsupported",
-        "note": "No Siemens RES; reset via CTU R input, redesign needed for generic TIMER/COUNTER reset"
+        "status": "mapped",
+        "target": "RESET",
+        "note": "RES reset realised via CTU RESET input tied to Reset_Count; clears CV/Q"
        },
        {
         "instruction": "CPT",
         "status": "mapped",
         "target": "CALCULATE",
-        "note": "CPT replaced by Siemens CALCULATE expression used in converted_code"
+        "note": "Compute expression realised via CALCULATE instruction for 4-20mA scaling"
        },
        {
         "instruction": "LIM",
         "status": "mapped",
         "target": "LIMIT",
-        "note": "Siemens LIMIT low, value, high"
+        "note": "Limit/clamp via LIMIT MN/MX"
        },
        {
         "instruction": "MUL",
         "status": "mapped",
         "target": "MUL",
-        "note": "Siemens MUL instruction used in converted_code"
+        "note": "Multiply via MUL instruction"
        },
        {
         "instruction": "GRT",
         "status": "mapped",
         "target": "GT",
-        "note": "Siemens GT comparator used in converted_code"
+        "note": "Greater-than comparison via GT function"
        },
        {
         "instruction": "MSG",
         "status": "unsupported",
-        "note": "No Siemens MSG; peer messaging requires TSEND_C/TCON redesign with connection DB"
+        "note": "No direct Siemens SCL MSG equivalent; redesign required using TSEND_C/TCON or PUT/GET over configured connection. Left out of converted code with explanatory comment."
        }
       ],
-      "notes": "DRAFT for qualified-engineer review, not deployed or safety-certified. BOOL TRUE/FALSE replaces 1/0. TON PRE 2000ms mapped to T#2000ms. CTU reset via R input replaces RES. CALCULATE used for CPT scaling. LIMIT, MUL, GT used as in coverage. MSG and RES unsupported and omitted with comments."
+      "notes": "DRAFT for qualified-engineer review only; never deployed or safety-certified. BOOL 1/0 converted to TRUE/FALSE. AB TON PRE 2000ms -> Siemens PT T#2000ms. AB CTU PRE/ACC/DN -> CTU PV/CV/Q. RES -> CTU RESET input. Alarm latch simplified to BOOL. MSG unsupported, requires communication redesign. Tag types, instance DBs for TON/CTU, and analog scaling (4000-20000 raw) must be checked by engineer."
      },
      "result": {
-      "conversion_id": "plc-0c1fe35e",
+      "conversion_id": "plc-e8c0c4f4",
       "direction": "ab_to_siemens",
       "direction_label": "Allen-Bradley \u2192 Siemens",
       "program_name": "Conveyor_Motor_Control",
-      "converted_code": "(* Conveyor_Motor_Control \u2014 Siemens SCL DRAFT for qualified-engineer review *)\nIF Start_PB AND NOT Stop_PB AND EStop_OK THEN\n    Run_Cmd := TRUE;\nELSIF Stop_PB OR NOT EStop_OK THEN\n    Run_Cmd := FALSE;\nEND_IF;\nTON(IN := Run_Cmd, PT := T#2000ms, Q => RunDelay_DN, ET => RunDelay_ET);\nMotor_Run := RunDelay_DN AND EStop_OK;\nCTU(CU := PartIn, R := Reset_Count, PV := 500, CV => PartCount_CV, Q => Batch_Done);\nSpeed_Pct := CALCULATE((Analog_In - 4000.0) * 100.0 / 16000.0);\nSpeed_OK := LIMIT(0.0, Speed_Pct, 100.0);\nSpeed_Cmd := MUL(Speed_Pct, 0.6);\nBatch_Near_Done := GT(PartCount_CV, 450);\nIF Motor_Run AND GT(Motor_Current, 42.0) THEN\n    Alarm_Latched := TRUE;\nEND_IF;\nIF Alarm_Reset AND NOT GT(Motor_Current, 42.0) THEN\n    Alarm_Latched := FALSE;\nEND_IF;\nAlarm_Active := Alarm_Latched;\n(* RES unsupported: reset implemented via CTU R input above, no RES call *)\n(* MSG unsupported: peer messaging requires redesign with TSEND_C and connection DB, no MSG call *)",
+      "converted_code": "(* Conveyor_Motor_Control \u2014 Siemens S7-1200/1500 SCL DRAFT for qualified-engineer review *)\n(* NOT deployed, NOT safety-certified, NOT production-ready *)\nIF Start_PB AND NOT Stop_PB AND EStop_OK THEN\n    Run_Cmd := TRUE;\nELSIF Stop_PB OR NOT EStop_OK THEN\n    Run_Cmd := FALSE;\nEND_IF;\n\"RunDelay\"(IN := Run_Cmd, PT := T#2000ms, Q => RunDelay_Q);\nMotor_Run := RunDelay_Q AND EStop_OK;\n\"PartCount\"(CU := PartPulse, RESET := Reset_Count, PV := 500, CV => PartCount_CV, Q => Batch_Done);\nBatch_Near_Done := GT(PartCount_CV, 450);\nSpeed_Pct := CALCULATE((Analog_In - 4000.0) * 100.0 / 16000.0);\nSpeed_OK := LIMIT(MN := 0.0, IN := Speed_Pct, MX := 100.0);\nSpeed_Cmd := MUL(Speed_Pct, 0.6);\nIF Motor_Run AND GT(Motor_Current, 42.0) THEN\n    Alarm_Latched := TRUE;\nEND_IF;\nIF Alarm_Reset AND NOT GT(Motor_Current, 42.0) THEN\n    Alarm_Latched := FALSE;\nEND_IF;\nAlarm_Active := Alarm_Latched;\n(* MSG unsupported: Allen-Bradley peer MSG has no direct Siemens SCL equivalent; redesign with TSEND_C / TCON / PUT-GET communication via a configured S7/PROFINET connection, with Batch_Done as trigger. Omitted here. *)\n",
       "coverage": [
        {
         "instruction": "TON",
         "status": "mapped",
         "target": "TON",
-        "note": "Siemens TON with IN PT Q ET"
+        "note": "IEC TON on-delay timer; PT T#2000ms, Q output"
        },
        {
         "instruction": "CTU",
         "status": "mapped",
         "target": "CTU",
-        "note": "Siemens CTU with CU R PV CV Q"
+        "note": "IEC CTU up counter; CU pulse, PV 500, CV/Q outputs"
        },
        {
         "instruction": "RES",
-        "status": "unsupported",
-        "target": "",
-        "note": "No Siemens RES; reset via CTU R input, redesign needed for generic TIMER/COUNTER reset"
+        "status": "mapped",
+        "target": "RESET",
+        "note": "RES reset realised via CTU RESET input tied to Reset_Count; clears CV/Q"
        },
        {
         "instruction": "CPT",
         "status": "mapped",
         "target": "CALCULATE",
-        "note": "CPT replaced by Siemens CALCULATE expression used in converted_code"
+        "note": "Compute expression realised via CALCULATE instruction for 4-20mA scaling"
        },
        {
         "instruction": "LIM",
         "status": "mapped",
         "target": "LIMIT",
-        "note": "Siemens LIMIT low, value, high"
+        "note": "Limit/clamp via LIMIT MN/MX"
        },
        {
         "instruction": "MUL",
         "status": "mapped",
         "target": "MUL",
-        "note": "Siemens MUL instruction used in converted_code"
+        "note": "Multiply via MUL instruction"
        },
        {
         "instruction": "GRT",
         "status": "mapped",
         "target": "GT",
-        "note": "Siemens GT comparator used in converted_code"
+        "note": "Greater-than comparison via GT function"
        },
        {
         "instruction": "MSG",
         "status": "unsupported",
         "target": "",
-        "note": "No Siemens MSG; peer messaging requires TSEND_C/TCON redesign with connection DB"
+        "note": "No direct Siemens SCL MSG equivalent; redesign required using TSEND_C/TCON or PUT/GET over configured connection. Left out of converted code with explanatory comment."
        }
       ],
       "stats": {
        "source_instructions": 8,
        "coverage_entries": 8,
-       "mapped": 6,
-       "unsupported": 2,
+       "mapped": 7,
+       "unsupported": 1,
        "flagged": [
-        "RES",
         "MSG"
        ]
       },
@@ -2394,35 +2683,53 @@
        "direction": "ab_to_siemens"
       },
       "status": "draft",
-      "note": "DRAFT conversion (Allen-Bradley \u2192 Siemens): 6 of 8 source instructions mapped; flagged unsupported: RES, MSG. For qualified-engineer review \u2014 not safety-certified, nothing deployed."
+      "note": "DRAFT conversion (Allen-Bradley \u2192 Siemens): 7 of 8 source instructions mapped; flagged unsupported: MSG. For qualified-engineer review \u2014 not safety-certified, nothing deployed."
      }
     }
    ],
-   "final_text": "Allen-Bradley \u2192 Siemens conversion completed as a **DRAFT** (conversion_id: `plc-0c1fe35e`) for qualified-engineer review \u2014 not safety-certified and nothing deployed.\n\n**Coverage: 6 of 8 source instructions mapped; 2 flagged unsupported:**\n- **TON \u2192 TON** \u2014 `TON(IN := Run_Cmd, PT := T#2000ms, Q => RunDelay_DN, ET => RunDelay_ET)`\n- **CTU \u2192 CTU** \u2014 `CTU(CU := PartIn, R := Reset_Count, PV := 500, CV => PartCount_CV, Q => Batch_Done)`\n- **CPT \u2192 CALCULATE** \u2014 used in `Speed_Pct := CALCULATE((Analog_In - 4000.0) * 100.0 / 16000.0);`\n- **LIM \u2192 LIMIT**, **MUL \u2192 MUL**, **GRT \u2192 GT** \u2014 all used in the converted code\n- **RES \u2014 unsupported:** No Siemens RES; reset is implemented via the CTU `R` input, with generic timer/counter reset redesign noted\n- **MSG \u2014 unsupported:** No Siemens MSG; peer messaging requires redesign with `TSEND_C`/`TCON` and a connection DB\n\nConverted code and full coverage are stored in the draft. BOOL `TRUE`/`FALSE` replace AB `1`/`0`, and the TON preset of 2000 ms maps to `T#2000ms`.",
-   "refusal": false,
-   "tokens_in": 333332,
-   "tokens_out": 3943,
-   "calls": 3,
-   "cost_usd": 0.035304,
-   "recorded_at": "2026-11-27T08:25:58Z",
+   "final_text": "DRAFT PLC conversion completed (Allen-Bradley \u2192 Siemens, conversion `plc-e8c0c4f4`, program `Conveyor_Motor_Control`) for qualified-engineer review \u2014 not safety-certified and nothing deployed.\n\nConverted Siemens SCL (S7-1200/1500), key mappings:\n- Start/Stop seal-in with E-stop interlock: `Run_Cmd` set/reset as Boolean `TRUE`/`FALSE`\n- Allen-Bradley `TON(RunDelay)` with `PRE 2000` \u2192 Siemens TON `\"RunDelay\"(IN := Run_Cmd, PT := T#2000ms, Q => RunDelay_Q)`; `Motor_Run := RunDelay_Q AND EStop_OK`\n- `CTU(PartCount)` with `PRE 500` \u2192 Siemens CTU `\"PartCount\"(CU := PartPulse, RESET := Reset_Count, PV := 500, CV => PartCount_CV, Q => Batch_Done)`; `RES` mapped to the CTU `RESET` input\n- `CPT` for 4-20 mA scaling \u2192 `Speed_Pct := CALCULATE((Analog_In - 4000.0) * 100.0 / 16000.0)`\n- `LIM` \u2192 `LIMIT(MN := 0.0, IN := Speed_Pct, MX := 100.0)` for `Speed_OK`\n- `MUL` \u2192 `Speed_Cmd := MUL(Speed_Pct, 0.6)`\n- `GRT` \u2192 `GT`, used for `Batch_Near_Done := GT(PartCount_CV, 450)` and the 42.0 A overload alarm latch\n- Alarm latch/reset simplified to Boolean `Alarm_Latched` / `Alarm_Active`\n\nCoverage: 7 of 8 source instructions mapped. 1 flagged unsupported:\n- `MSG` (peer message, `Peer_Msg.EN := Batch_Done`) \u2014 no direct Siemens SCL equivalent; left out of the converted code with an explanatory comment. Redesign required using `TSEND_C`/`TCON` or PUT/GET over a configured connection, triggered by `Batch_Done`.\n\nNotes for engineer review: BOOL `1/0` converted to `TRUE/FALSE`; instance DBs for TON/CTU, tag types, and the 4000\u201320000 analog scaling range must be checked.",
    "next_steps": [
     {
-     "label": "Save PLC conversion as TXT",
+     "label": "Export PLC draft as Excel",
      "kind": "action",
-     "command": "Save the PLC conversion as a text file."
+     "command": "Export the PLC conversion as Excel."
     },
     {
-     "label": "Automate PLC draft review check",
+     "label": "Review MSG redesign",
+     "kind": "action",
+     "command": "List the dashboards."
+    },
+    {
+     "label": "Automate MSG redesign check",
      "kind": "automate",
      "command": "Build a new automated agentic workflow."
     }
    ],
-   "automate_command": "Build a new automated agentic workflow."
+   "automate_command": "Build a new automated agentic workflow.",
+   "refusal": false,
+   "staged": true,
+   "verification": [
+    {
+     "name": "convert_plc_code",
+     "ok": true,
+     "detail": "conversion plc-e8c0c4f4 stored as DRAFT \u2014 7 mapped, 1 flagged unsupported; nothing deployed"
+    }
+   ],
+   "verification_summary": "Verified \u2713 \u2014 1/1 checks passed.",
+   "tokens_in": 335994,
+   "tokens_out": 4013,
+   "calls": 3,
+   "cost_usd": 0.035606,
+   "recorded_at": "2026-11-29T08:38:02Z",
+   "default_action": {
+    "label": "Export the converted code as TXT",
+    "command": "Save the converted PLC code as TXT."
+   }
   },
   {
    "key": "medical-manual",
    "command": "What does the manual say about the symptoms of acute viral hepatitis?",
-   "rationale": "Checking the manual on acute viral hepatitis symptoms for you.",
+   "rationale": "I'll retrieve the manual passages on acute viral hepatitis symptoms for you.",
    "steps": [
     {
      "name": "ask_medical_manual",
@@ -2443,31 +2750,39 @@
      }
     }
    ],
-   "final_text": "## Chapter 28. Hepatitis\nAcute viral hepatitis is presented as diffuse liver inflammation, beginning with a nonspecific viral prodrome followed by anorexia, nausea, and often fever or right upper quadrant pain (Chapter 28. Hepatitis \u2014 Acute Viral Hepatitis, p. 322). Jaundice often develops as other symptoms begin to resolve (Chapter 28. Hepatitis \u2014 Acute Viral Hepatitis, p. 322). Most cases resolve spontaneously, but some progress to chronic hepatitis, and occasionally to acute hepatic failure / fulminant hepatitis (Chapter 28. Hepatitis \u2014 Acute Viral Hepatitis, p. 322). Specific notes vary by virus: HCV may be asymptomatic during acute infection, with fluctuating severity (Chapter 28. Hepatitis \u2014 Chapter 28. Hepatitis, p. 324); acute HDV typically manifests as unusually severe acute HBV infection or an exacerbation in chronic HBV carriers (Chapter 28. Hepatitis \u2014 Characteristics of Hepatitis Viruses], p. 324). Diagnosis is by liver function tests \u2014 AST and ALT elevated out of proportion to alkaline phosphatase, usually with hyperbilirubinemia \u2014 and serologic tests to identify the virus (Chapter 28. Hepatitis \u2014 Acute Viral Hepatitis, p. 322; Chapter 28. Hepatitis \u2014 Diagnosis, p. 324). In the prodromal phase hepatitis mimics nonspecific viral illnesses and is difficult to diagnose, and is usually suspected only during the icteric phase (Chapter 28. Hepatitis \u2014 Diagnosis, p. 324). Treatment is usually supportive (Chapter 28. Hepatitis \u2014 Acute Viral Hepatitis, p. 322).\n\n## Chapter 23. Approach to the Patient With Liver Disease\nCommon nonspecific symptoms in liver disorders include fatigue, anorexia, nausea and occasionally vomiting, while jaundice is described as the most specific symptom and is often accompanied by dark urine and light stools (Chapter 23. Approach to the Patient With Liver Disease \u2014 Evaluation, p. 276). Fever can develop in viral hepatitis (Chapter 23. Approach to the Patient With Liver Disease \u2014 Evaluation, p. 276), and right upper quadrant pain usually results from distention or inflammation of the liver capsule (Chapter 23. Approach to the Patient With Liver Disease \u2014 Evaluation, p. 276). Prodromal symptoms before jaundice, such as fever, malaise and myalgias, are listed among important associated symptoms in evaluating jaundice (Chapter 23. Approach to the Patient With Liver Disease \u2014 Evaluation, p. 282). Acute jaundice, particularly with a viral prodrome, in the young and healthy is noted to suggest acute viral hepatitis (Chapter 23. Approach to the Patient With Liver Disease \u2014 Key Points, p. 285). Symptoms may be attenuated in the elderly, e.g. abdominal pain may be mild or absent in acute viral hepatitis (Chapter 23. Approach to the Patient With Liver Disease \u2014 Geriatrics Essentials, p. 285).\n\n## Chapter 263. Pregnancy Complicated by Disease\nAcute viral hepatitis is described as the most common cause of jaundice during pregnancy, may predispose to preterm delivery but does not appear teratogenic, and is generally mild, while hepatitis E may be severe (Chapter 263. Pregnancy Complicated by Disease \u2014 Hepatic Disorders in Pregnancy, p. 2803).\n\n## Chapter 149. Viruses\nViral hepatitis is listed among disorders caused by viruses affecting primarily the liver, transmitted by contact with infected blood or body secretions, or by the fecal-oral route for hepatitis A and E, with hepatitis D infecting only when hepatitis B is present (Chapter 149. Viruses \u2014 Ch. 28, p. 1557).\n\n## Chapter 128. Transplantation\nThis chapter's passages mention viral hepatitis only in the context of liver transplantation, including recurrence of hepatitis B and C after transplantation and differential diagnosis of rejection (Chapter 128. Transplantation \u2014 Chapter 128. Transplantation, p. 1274).\n\nSynthesis: The manual characterises acute viral hepatitis chiefly by a prodrome of anorexia, nausea, fever and right upper quadrant pain followed by jaundice as symptoms improve (Chapter 28. Hepatitis \u2014 Acute Viral Hepatitis, p. 322), with jaundice described as the most specific symptom among liver disorders (Chapter 23. Approach to the Patient With Liver Disease \u2014 Evaluation, p. 276).\n\n\u2695\ufe0f Demo \u2014 information from The Merck Manual of Diagnosis & Therapy (19th Ed.) only. Not medical advice; consult a qualified professional.",
-   "refusal": false,
-   "tokens_in": 25853,
-   "tokens_out": 984,
-   "calls": 1,
-   "cost_usd": 0.003077,
-   "recorded_at": "2026-11-27T13:56:40Z",
+   "final_text": "## Chapter 28. Hepatitis\nAcute viral hepatitis is described as diffuse liver inflammation that begins with a nonspecific viral prodrome, followed by anorexia, nausea, and often fever or right upper quadrant pain. Jaundice often develops, typically as other symptoms begin to resolve (Chapter 28. Hepatitis \u2014 Acute Viral Hepatitis, p. 322). Presentation varies by virus: acute hepatitis C infection may be asymptomatic, with severity that often fluctuates over years (Chapter 28. Hepatitis \u2014 Chapter 28. Hepatitis, p. 324); acute hepatitis D typically manifests as unusually severe acute hepatitis B, an acute exacerbation in chronic hepatitis B carriers, or a relatively aggressive course of chronic hepatitis B; and hepatitis E may be severe, especially in pregnant women (Chapter 28. Hepatitis \u2014 Characteristics of Hepatitis Viruses, p. 324). In the prodromal phase, hepatitis mimics various nonspecific viral illnesses and is difficult to diagnose (Chapter 28. Hepatitis \u2014 Diagnosis, p. 324). Workup is by liver function tests and serologic tests to identify the virus: liver function tests showing AST and ALT elevated out of proportion to alkaline phosphatase, usually with hyperbilirubinemia, viral serologic testing, and PT measurement (Chapter 28. Hepatitis \u2014 Diagnosis, p. 324). Treatment is usually supportive, most cases resolve spontaneously, but some progress to chronic hepatitis and occasionally to acute hepatic failure, or fulminant hepatitis (Chapter 28. Hepatitis \u2014 Acute Viral Hepatitis, p. 322).\n\n## Chapter 23. Approach to the Patient With Liver Disease\nCommon nonspecific symptoms of liver disorders include fatigue, anorexia, nausea, and occasionally vomiting, particularly in severe disorders, and fever can develop in viral hepatitis (Chapter 23. Approach to the Patient With Liver Disease \u2014 Evaluation, p. 276). Jaundice is described as the most specific symptom of liver disease, often accompanied by dark urine and light stools, and right upper quadrant pain usually results from distention or inflammation of the liver capsule (Chapter 23. Approach to the Patient With Liver Disease \u2014 Evaluation, p. 276). Associated symptoms to seek include fever and prodromal symptoms such as fever, malaise, and myalgias before jaundice, urine and stool color, pruritus, steatorrhea, and abdominal pain, with nausea and vomiting, weight loss, and signs of coagulopathy suggesting severe disease (Chapter 23. Approach to the Patient With Liver Disease \u2014 Evaluation, p. 282). Symptoms may also be attenuated or missed in the elderly, for example abdominal pain may be mild or absent in acute viral hepatitis (Chapter 23. Approach to the Patient With Liver Disease \u2014 Geriatrics Essentials, p. 285). Acute jaundice, particularly with a viral prodrome, in the young and healthy suggests acute viral hepatitis (Chapter 23. Approach to the Patient With Liver Disease \u2014 Key Points, p. 285).\n\n## Chapter 263. Pregnancy Complicated by Disease\nAcute viral hepatitis is described as the most common cause of jaundice during pregnancy, may predispose to preterm delivery but does not appear to be teratogenic, and is generally mild, but hepatitis E may be severe (Chapter 263. Pregnancy Complicated by Disease \u2014 Hepatic Disorders in Pregnancy, p. 2803). Hepatitis B may be transmitted to the neonate immediately after delivery, or less often to the fetus transplacentally, particularly if women are e-antigen-positive and are chronic carriers or contract hepatitis during the 3rd trimester (Chapter 263. Pregnancy Complicated by Disease \u2014 Transmission is particularly, p. 2803).\n\n## Chapter 149. Viruses\nViral infections in general may cause acute illness after a brief incubation period, but some are asymptomatic or cause minor symptoms that may not be recognized except in retrospect (Chapter 149. Viruses \u2014 Introduction, p. 1555). Hepatitis viruses are among the viruses discussed as affecting the liver, with transmission from person to person by contact with infected blood or body secretions, or by the fecal-oral route for hepatitis A and E (Chapter 149. Viruses \u2014 Ch. 28, p. 1557).\n\n## Chapter 128. Transplantation\nThis chapter is only marginally related, noting viral hepatitis as a differential diagnosis for acute rejection after liver transplantation and hepatitis B and C as indications and complications in liver transplant recipients (Chapter 128. Transplantation \u2014 Table 128-1, p. 1274).\n\nSynthesis: The manual characterises acute viral hepatitis symptoms as a nonspecific viral prodrome followed by anorexia, nausea and often fever or right upper quadrant pain, with jaundice developing as other symptoms resolve, while noting that acute infection, particularly hepatitis C, may be asymptomatic and that severity varies by virus and by population, including pregnancy and older adults.\n\n\u2695\ufe0f Demo \u2014 information from The Merck Manual of Diagnosis & Therapy (19th Ed.) only. Not medical advice; consult a qualified professional.",
    "next_steps": [
     {
-     "label": "Export medical answer as Word file",
+     "label": "Save the medical answer as a file",
      "kind": "action",
-     "command": "Save the medical answer as a Word file."
-    },
-    {
-     "label": "Automate hepatitis symptom reference check",
-     "kind": "automate",
-     "command": "Build a new automated agentic workflow."
+     "command": "Save the medical answer as a file."
     }
    ],
-   "automate_command": "Build a new automated agentic workflow."
+   "automate_command": "Build a new automated agentic workflow.",
+   "refusal": false,
+   "staged": true,
+   "verification": [
+    {
+     "name": "ask_medical_manual",
+     "ok": true,
+     "detail": "80 cited passages retrieved from The Merck Manual of Diagnosis & Therapy, 19th Edition (~15,167 tokens of reference)"
+    }
+   ],
+   "verification_summary": "Verified \u2713 \u2014 1/1 checks passed.",
+   "tokens_in": 34386,
+   "tokens_out": 1282,
+   "calls": 2,
+   "cost_usd": 0.00408,
+   "recorded_at": "2026-11-29T08:40:51Z",
+   "default_action": {
+    "label": "Export this answer as TXT",
+    "command": "Save the medical answer as TXT."
+   }
   },
   {
    "key": "paralegal",
    "command": "What does the law say about federal-question jurisdiction?",
-   "rationale": "Checking the U.S. Code for federal-question jurisdiction \u2014 pulling the controlling passages for you.",
+   "rationale": "Proposing a cited lookup on federal-question jurisdiction \u2014 a human will approve the plan before it runs.",
    "steps": [
     {
      "name": "ask_paralegal",
@@ -2484,35 +2799,37 @@
      },
      "result": {
       "_trimmed_for_replay": true,
-      "preview": "{\"corpus\": \"US public-domain legal sources (U.S. Code, Federal Rules, Constitution, CFR)\", \"question\": \"What does the law say about federal-question jurisdiction?\", \"covered\": true, \"passages\": [{\"source\": \"cfr\", \"group\": \"Title 48 \\u2014 Federal Acquisition Regulations System (CFR)\", \"citation\": \"48 C.F.R. \\u00a7 652.236-71\", \"heading\": \"Foreign Service Buildings Act, as Amended.\", \"text\": \"As prescribed in 636.570(a), insert the following provision:\\n\\nForeign Service Buildings Act, as Amended (FEB 2015) \\n (a) This solicitation is subject to Section 11 of the Foreign Service Buildings Act of 1926, as amended (22 U.S.C. 302). This statute limits competition under this solicitation to: \\n (1) American-owned firms, as described in paragraph (b) of this provision; and, \\n (2) Firms from countries that permit or agree to permit substantially equal access to American firms for comparable diplomatic and consular building projects. \\n (b) To qualify as an American-owned firm for purposes of this solicitation, the bidder/offeror must demonstrate evidence of: \\n (1) Performance of similar construction work in the United States or at a United States diplomatic or consular establishment abroad; and \\n (2) Either\\u2014 \\n (i) Ownership in excess of 50% by U.S. citizens or permanent residents; or \\n (ii) Incorporation in the United States for more than three (3) years and employment of U.S. citizens or permanent residents in more than half of the company's permanent full-time professional and managerial positions in the United States. \\n (c) For purposes of determining competitive status, offers submitted by American-owned firms shall be reduced by ten (10) percent, provided that two responsible bidders/offerors submit a bid/offer. \\n \\n (d) \\n \\n Evidence of qualification. \\n (1) Performance of similar construction work in the United States or at a United States diplomatic or consular establishment abroad. The bidder/offeror must describe below one or more similar projects completed in the United States or at a United States diplomatic or consular establishment abroad. For each project, provide the following information:\\n Location: \\n (City and State/Country) \\n Complexity: \\n \\n (Office building, etc.) \\n Type of construction: \\n Value of project: \\n Location: \\n (City and State/Country) \\n Complexity: \\n \\n (Office building, etc.) \\n Type of construction: \\n Value of project: \\n Location: \\n (City and State/Country) \\n Complexity: \\n \\n (Office building, etc.) \\n Type of construction: \\n Value of project: \\n If the bidder/offeror's participation was as a partner or co-venturer, indicate the percentage of the project performed by the bidder/offeror: ______ % \\n (2) Corporate location or ownership. \\n (i) The bidder/offeror certifies that it \\u25a1 is \\u25a1 is not owned in excess of fifty (50) percent by United States citizens or permanent residents. \\n (ii) The bidder/offeror certifies that it \\u25a1 has \\u25a1 has not been incorporated in the United States for more than three years and that it \\u25a1 employs \\u25a1 does not employ United States citizens or permanent residents in more than half of its permanent full-time professional and managerial positions in the United States. \\n (e) By signing this bid/offer, the bidder/offeror certifies to the best of its knowledge, all of the representations and certifications provided in this provision are accurate, current and complete.\\n\\n(End of provision)\"}, {\"source\": \"cfr\", \"group\": \"Title 48 \\u2014 Federal Acquisition Regulations System (CFR)\", \"citation\": \"48 C.F.R. \\u00a7 652.236-72\", \"heading\": \"Statement of Qualifications for the Omnibus Diplomatic Security and Antiterrorism Act. (part 1 of 7)\", \"text\": \"Statement of Qualifications for the Omnibus Diplomatic Security and Antiterrorism Act (FEB 2015) \\n (a) This solicitation is subject to Section 402 of the Omnibus Diplomatic Security and Antiterrorism Act of 1986 (P.L. 99-399; 22 U.S.C. 4852). The Act limits certain construction projects abroad to United States persons or United States joint venture persons. This Statement of Qualifications shall be used to determine if a bidder/offeror meets the definition of a \\u201cUnited States person\\u201d or a \\u201cUnited States joint venture person\\u201d . \\n \\n (b) \\n \\n Definition. \\n As used in this provision\\u2014\\n \\n \\n U.S. person \\n means a company, partnership, or joint venture that the Government determines, after consideration of all available information, including but not limited to that provided by the bidder/offeror in response to this solicitation, to be qualified pursuant to Section 402.\\n \\n (c) \\n \\n Representation. \\n The bidder/offeror represents as part of its bid/offer that it \\u25a1 does \\u25a1 does not meet the qualifications as a U.S. person as set forth in Section 402 of the Act.\\n \\n [\\n \\n Complete a Statement of Qualifications for Purposes of Determining Status as a U.S. Person if the offeror represents that it is eligible. See paragraph (d) of this provision. \\n ]\\n \\n \\n Warning: \\n Any material misrepresentation made in the Statement of Qualifications may be the basis for disqualification of a bidder/offeror and reference for consideration of suspension or debarment or for prosecution \\n \\n under Federal law (cf. 18 U.S.C. 1001). Bidder/offeror qualifications will be determined primarily on the basis of information submitted in the Statement of Qualifications, including attachments thereto, but the Government may, at its discretion, rely on information contained elsewhere in the bidder's/offeror's bid/proposal or obtained from other sources.\\n \\n (d) \\n \\n Statement of Qualifications for Purposes of Determining Status as a U.S. Person (22 U.S.C. 4852). \\n A bidder/offeror that represents that it is a U.S. person must provide the following information.\\n Statement of Qualifications for Purposes of Determining Status as a U.S. Person (22 U.S.C. 4852) \\n Name and address of U.S. person organization providing this informati"
+      "preview": "{\"corpus\": \"US public-domain legal sources (U.S. Code, Federal Rules, Constitution, CFR)\", \"question\": \"What does the law say about federal-question jurisdiction?\", \"covered\": true, \"passages\": [{\"source\": \"uscode\", \"group\": \"Title 28 \\u2014 Judiciary and Judicial Procedure\", \"citation\": \"28 U.S.C. \\u00a7 1260\", \"heading\": \"Supreme Court of the Virgin Islands; certiorari\", \"text\": \"Final judgments or decrees rendered by the Supreme Court of the Virgin Islands may be reviewed by the Supreme Court by writ of certiorari where the validity of a treaty or statute of the United States is drawn in question or where the validity of a statute of the Virgin Islands is drawn in question on the ground of its being repugnant to the Constitution, treaties, or laws of the United States, or where any title, right, privilege, or immunity is specially set up or claimed under the Constitution or the treaties or statutes of, or any commission held or authority exercised under, the United States.\"}, {\"source\": \"uscode\", \"group\": \"Title 28 \\u2014 Judiciary and Judicial Procedure\", \"citation\": \"28 U.S.C. \\u00a7 1291\", \"heading\": \"Final decisions of district courts\", \"text\": \"The courts of appeals (other than the United States Court of Appeals for the Federal Circuit) shall have jurisdiction of appeals from all final decisions of the district courts of the United States, the United States District Court for the District of the Canal Zone, the District Court of Guam, and the District Court of the Virgin Islands, except where a direct review may be had in the Supreme Court. The jurisdiction of the United States Court of Appeals for the Federal Circuit shall be limited to the jurisdiction described in sections 1292(c) and (d) and 1295 of this title.\"}, {\"source\": \"uscode\", \"group\": \"Title 28 \\u2014 Judiciary and Judicial Procedure\", \"citation\": \"28 U.S.C. \\u00a7 1292\", \"heading\": \"Interlocutory decisions (part 1 of 2)\", \"text\": \"(a) Except as provided in subsections (c) and (d) of this section, the courts of appeals shall have jurisdiction of appeals from: \\n (1) Interlocutory orders of the district courts of the United States, the United States District Court for the District of the Canal Zone, the District Court of Guam, and the District Court of the Virgin Islands, or of the judges thereof, granting, continuing, modifying, refusing or dissolving injunctions, or refusing to dissolve or modify injunctions, except where a direct review may be had in the Supreme Court; \\n \\n (2) Interlocutory orders appointing receivers, or refusing orders to wind up receiverships or to take steps to accomplish the purposes thereof, such as directing sales or other disposals of property; \\n \\n (3) Interlocutory decrees of such district courts or the judges thereof determining the rights and liabilities of the parties to admiralty cases in which appeals from final decrees are allowed.\\n\\n(b) When a district judge, in making in a civil action an order not otherwise appealable under this section, shall be of the opinion that such order involves a controlling question of law as to which there is substantial ground for difference of opinion and that an immediate appeal from the order may materially advance the ultimate termination of the litigation, he shall so state in writing in such order. The Court of Appeals which would have jurisdiction of an appeal of such action may thereupon, in its discretion, permit an appeal to be taken from such order, if application is made to it within ten days after the entry of the order: \\n Provided, however , That application for an appeal hereunder shall not stay proceedings in the district court unless the district judge or the Court of Appeals or a judge thereof shall so order.\\n\\n(c) The United States Court of Appeals for the Federal Circuit shall have exclusive jurisdiction\\u2014 \\n (1) of an appeal from an interlocutory order or decree described in subsection (a) or (b) of this section in any case over which the court would have jurisdiction of an appeal under \\n section 1295 of this title ; and \\n (2) of an appeal from a judgment in a civil action for patent infringement which would otherwise be appealable to the United States Court of Appeals for the Federal Circuit and is final except for an accounting.\"}, {\"source\": \"uscode\", \"group\": \"Title 28 \\u2014 Judiciary and Judicial Procedure\", \"citation\": \"28 U.S.C. \\u00a7 1292\", \"heading\": \"Interlocutory decisions (part 2 of 2)\", \"text\": \"(d) \\n (1) When the chief judge of the Court of International Trade issues an order under the provisions of \\n section 256(b) of this title , or when any judge of the Court of International Trade, in issuing any other interlocutory order, includes in the order a statement that a controlling question of law is involved with respect to which there is a substantial ground for difference of opinion and that an immediate appeal from that order may materially advance the ultimate termination of the litigation, the United States Court of Appeals for the Federal Circuit may, in its discretion, permit an appeal to be taken from such order, if application is made to that Court within ten days after the entry of such order. \\n (2) When the chief judge of the United States Court of Federal Claims issues an order under \\n section 798(b) of this title , or when any judge of the United States Court of Federal Claims, in issuing an interlocutory order, includes in the order a statement that a controlling question of law is involved with respect to which there is a substantial ground for difference of opinion and that an immediate appeal from that order may materially advance the ultimate termination of the litigation, the United States Court of Appeals for the Federal Circuit may, in its discretion, permit an appeal to be taken from such order, if application is made to that Court within ten days after the entry of such order. \\n (3) Neither the application for nor the granting of an appeal under this subsection shall stay procee"
      }
     }
    ],
-   "final_text": "## Title 28 \u2014 Judiciary and Judicial Procedure\n\nTitle 28 provides that district courts have original jurisdiction over all civil actions arising under the Constitution, laws, or treaties of the United States (28 U.S.C. \u00a7 1331). The surrounding provisions in the retrieved passages address distinct, specific bases of jurisdiction, e.g., actions against foreign states (28 U.S.C. \u00a7 1330), diversity and class-action jurisdiction (28 U.S.C. \u00a7 1332), bankruptcy cases (28 U.S.C. \u00a7 1334), patents and copyrights (28 U.S.C. \u00a7 1338), and suits by or against the United States (28 U.S.C. \u00a7\u00a7 1345-1346), rather than the general federal-question basis stated in \u00a7 1331.\n\n## Title 48 \u2014 Federal Acquisition Regulations System (CFR)\n\nThe retrieved Title 48 passages address federal contracting qualifications and procedures, not the general federal-question jurisdiction provision (e.g., 48 C.F.R. \u00a7 652.236-71; 48 C.F.R. \u00a7 652.237-73).\n\n## Title 20 \u2014 Employees' Benefits (CFR)\n\nThe retrieved Title 20 passages address Social Security and related administrative hearing procedures and jurisdiction of administrative bodies, not the general federal-question jurisdiction provision (e.g., 20 C.F.R. \u00a7 404.944; 20 C.F.R. \u00a7 501.2).\n\n## Title 29 \u2014 Labor (CFR)\n\nThe retrieved Title 29 passages address labor administrative review and related proceedings, not the general federal-question jurisdiction provision (e.g., 29 C.F.R. \u00a7 7.1; 29 C.F.R. \u00a7 9.34).\n\n## Title 38 \u2014 Veterans\u2019 Benefits\n\nThe retrieved Title 38 passages address veterans\u2019 benefits, insurance suits, and review by the Federal Circuit, including exclusive Federal Circuit jurisdiction over certain challenges to the validity of statutes or regulations in that specific veterans\u2019 system (38 U.S.C. \u00a7 7292), not the general federal-question jurisdiction provision.\n\nSynthesis: The directly relevant passage is 28 U.S.C. \u00a7 1331, which states the federal-question basis for original district-court jurisdiction. Other retrieved passages address narrower jurisdictional or administrative contexts.\n\nLegal information from US public-domain sources \u2014 not legal advice.\n\n\u2696\ufe0f Demo \u2014 legal information from US public-domain sources (U.S. Code, Federal Rules, US Constitution, CFR) only. Not legal advice; consult a licensed attorney.",
+   "final_text": "## Title 28 \u2014 Judiciary and Judicial Procedure\n\nTitle 28 provides that the district courts have original jurisdiction over civil actions arising under the Constitution, laws, or treaties of the United States (28 U.S.C. \u00a7 1331). The retrieved passages also address related jurisdictional and appellate provisions, including courts of appeals jurisdiction over final decisions of district courts (28 U.S.C. \u00a7 1291), specified interlocutory decisions (28 U.S.C. \u00a7 1292), and the circuits in which reviewable decisions are appealed (28 U.S.C. \u00a7 1294). Other provisions in the retrieved set address specialized original jurisdiction, such as actions against foreign states (28 U.S.C. \u00a7 1330), bankruptcy matters (28 U.S.C. \u00a7 1334), interpleader (28 U.S.C. \u00a7 1335), Surface Transportation Board orders (28 U.S.C. \u00a7 1336), commerce and antitrust regulation (28 U.S.C. \u00a7 1337), patents, copyrights, trademarks and related claims (28 U.S.C. \u00a7 1338), civil-rights actions (28 U.S.C. \u00a7 1343), election disputes (28 U.S.C. \u00a7 1344), actions by or against the United States (28 U.S.C. \u00a7\u00a7 1345\u20131346), alien tort claims (28 U.S.C. \u00a7 1350), and bonds executed under federal law (28 U.S.C. \u00a7 1352).\n\n## Title 28 \u2014 Judicial Administration (CFR)\n\nThe retrieved CFR passages do not state the general federal-question jurisdiction rule; they concern matters such as ATF record exemptions (28 C.F.R. \u00a7 16.106), annuity-broker qualifications (28 C.F.R. \u00a7 50.24), and other administrative subjects.\n\n## Title 38 \u2014 Pensions, Bonuses, and Veterans' Relief (CFR)\n\nThe retrieved CFR passages do not state the general federal-question jurisdiction rule; they concern VA reporting duties, evidence of dependents and age, legal-opinion procedures, and Board jurisdiction and procedures (e.g., 38 C.F.R. \u00a7\u00a7 1.200\u20131.205, 3.204\u20133.208, 14.502\u201314.507, 20.103\u201320.106).\n\n## Title 48 \u2014 Federal Acquisition Regulations System (CFR)\n\nThe retrieved CFR passages do not state the general federal-question jurisdiction rule; they concern Foreign Service building and related federal-acquisition provisions and cost-accounting standards (e.g., 48 C.F.R. \u00a7\u00a7 652.236-71, 652.236-72, 652.237-70, 652.237-73, 9904.403-50\u20139904.403-63).\n\n## Title 29 \u2014 Labor (CFR)\n\nThe retrieved CFR passages do not state the general federal-question jurisdiction rule; they concern labor administrative appeals, mediation, hearings, FTCA claim processing, and labor-board jurisdictional procedures (e.g., 29 C.F.R. \u00a7\u00a7 9.32\u20139.35, 15.106\u201315.110, 101.39\u2013101.43).\n\n**Synthesis:** The central provision retrieved for federal-question jurisdiction is 28 U.S.C. \u00a7 1331, which grants district courts original jurisdiction over civil actions arising under the U.S. Constitution, laws, or treaties (28 U.S.C. \u00a7 1331).\n\nThis is legal information from U.S. public-domain sources, not legal advice.\n\n\u2696\ufe0f Demo \u2014 legal information from US public-domain sources (U.S. Code, Federal Rules, US Constitution, CFR) only. Not legal advice; consult a licensed attorney.",
+   "next_steps": [],
+   "automate_command": "Build a new automated agentic workflow.",
    "refusal": false,
-   "tokens_in": 59247,
-   "tokens_out": 650,
-   "calls": 2,
-   "cost_usd": 0.006249,
-   "recorded_at": "2026-11-27T14:41:13Z",
-   "next_steps": [
+   "staged": true,
+   "verification": [
     {
-     "label": "Export legal answer as Word file",
-     "kind": "action",
-     "command": "Save the legal answer as a Word file."
-    },
-    {
-     "label": "Automate jurisdiction reference check",
-     "kind": "automate",
-     "command": "Build a new automated agentic workflow."
+     "name": "ask_paralegal",
+     "ok": true,
+     "detail": "95 cited passages retrieved from the legal sources (~39,994 tokens of reference)"
     }
    ],
-   "automate_command": "Build a new automated agentic workflow."
+   "verification_summary": "Verified \u2713 \u2014 1/1 checks passed.",
+   "tokens_in": 59875,
+   "tokens_out": 942,
+   "calls": 2,
+   "cost_usd": 0.006459,
+   "recorded_at": "2026-11-29T08:38:27Z",
+   "default_action": {
+    "label": "Export this answer as TXT",
+    "command": "Save the legal answer as TXT."
+   }
   },
   {
    "key": "ansible-patch",
    "command": "Patch the servers and network devices with Ansible.",
-   "rationale": "Patching via Ansible \u2014 proposing the SysOps plan for your approval (dry-run first, apply only inside the approved plan).",
+   "rationale": "Proposing your Ansible patch plan for approval \u2014 listing the SysOps catalog and staging the dry-run, with no changes applied until you approve.",
    "steps": [
     {
      "name": "list_sysops_automations",
@@ -2605,7 +2922,7 @@
       "automation": "Patch servers & network devices (Ansible)"
      },
      "result": {
-      "run_id": 8,
+      "run_id": 15,
       "automation": "Patch servers & network devices (Ansible)",
       "executor": "ansible",
       "status": "executed",
@@ -2629,36 +2946,54 @@
      }
     }
    ],
-   "final_text": "Patch run complete (Ansible via Metatron SysOps, run_id 8, status: executed).\n\n- Pre-checks and actions phases exited 0.\n- Post-checks: Patch run complete (Ansible via Metatron SysOps).\n  - Servers patched: demo-server (baseline policy applied; OS upgrade gated off in demo)\n  - Network devices staged: demo-switch (firmware 17.12.1 staged for maintenance window)\n  - Report written by playbook patch.yml.\n- Play recap (actions): demo-server ok=4 changed=2 failed=0; demo-switch ok=2 changed=1 failed=0.",
+   "final_text": "Patch run for **Patch servers & network devices (Ansible)** executed (run_id 15):\n\n- Pre-checks, actions, and post-checks all exited 0.\n- Servers patched: demo-server (baseline policy applied; OS upgrade gated off in demo)\n- Network devices staged: demo-switch (firmware 17.12.1 staged for maintenance window)\n- Play recap (actions): demo-server ok=4 changed=2 skipped=1, demo-switch ok=2 changed=1 \u2014 no unreachable or failed hosts.\n- Report written by playbook patch.yml.",
    "next_steps": [
     {
-     "label": "Check Watcher status after patch run",
+     "label": "Check Watcher status after patch",
      "kind": "action",
-     "command": "What is the Watcher status?"
+     "command": "Send the Watcher status to my WhatsApp."
     },
     {
-     "label": "Review SecOps posture",
+     "label": "Check capacity headroom after patch",
      "kind": "action",
-     "command": "What is the CVE and security posture of the Cube?"
+     "command": "What is the capacity outlook?"
     },
     {
-     "label": "Automate a post-patch health check",
+     "label": "Automate patch follow-up checks",
      "kind": "automate",
      "command": "Build a new automated agentic workflow."
     }
    ],
    "automate_command": "Build a new automated agentic workflow.",
    "refusal": false,
-   "tokens_in": 17069,
-   "tokens_out": 484,
+   "staged": true,
+   "verification": [
+    {
+     "name": "list_sysops_automations",
+     "ok": true,
+     "detail": "8 automations in the SysOps catalog"
+    },
+    {
+     "name": "run_sysops_automation",
+     "ok": true,
+     "detail": "SysOps run 15 executed via ansible \u2014 dry-run, apply, and post-check all exit 0; change registered in the CMDB"
+    }
+   ],
+   "verification_summary": "Verified \u2713 \u2014 2/2 checks passed.",
+   "tokens_in": 17072,
+   "tokens_out": 471,
    "calls": 2,
-   "cost_usd": 0.001949,
-   "recorded_at": "2026-11-29T07:58:45Z"
+   "cost_usd": 0.001942,
+   "recorded_at": "2026-11-29T08:38:35Z",
+   "default_action": {
+    "label": "Show recent changes",
+    "command": "Show recent changes."
+   }
   },
   {
    "key": "terraform-k8s",
    "command": "Deploy a Kubernetes container with Terraform.",
-   "rationale": "Plan: Deploy Kubernetes container via Terraform using the SysOps automation \u2014 proposing listing the catalog and running the dry-run-then-apply for your approval.",
+   "rationale": "Proposing your Terraform Kubernetes deploy for approval \u2014 listing the SysOps catalog and staging the dry-run.",
    "steps": [
     {
      "name": "list_sysops_automations",
@@ -2751,7 +3086,7 @@
       "automation": "Deploy Kubernetes container (Terraform)"
      },
      "result": {
-      "run_id": 9,
+      "run_id": 16,
       "automation": "Deploy Kubernetes container (Terraform)",
       "executor": "terraform",
       "status": "executed",
@@ -2775,10 +3110,10 @@
      }
     }
    ],
-   "final_text": "Kubernetes container deployment executed via Terraform (run_id: 9):\n\n- **Workload:** metatron-demo (nginx:1.27) x2 replicas\n- **Manifest:** /opt/cube/sysops/demo/k8s-deployment.yaml\n- **Terraform plan:** 1 resource to add, 0 changed, 0 destroyed\n- **Apply:** Complete \u2014 1 added, validation valid (2 valid, 0 invalid)",
+   "final_text": "Deploy Kubernetes container (Terraform) \u2014 executed (run 16):\n\n- **Plan (dry-run):** Changes to Outputs showed `deployment_manifest = \"/opt/cube/sysops/demo/k8s-deployment.yaml\"` and `workload = \"metatron-demo (nginx:1.27) x2 replicas\"`\n- **Apply:** `Apply complete! Resources: 1 added, 0 changed, 0 destroyed.` \u2014 `local_file.k8s_deployment: Creation complete`\n- **Post-checks / validation:** `Valid: 2, Invalid: 0, Errors: 0, Skipped: 0` for Deployment `metatron-demo`, `replicas: 2`, container `web` with image `nginx:1.27`",
    "next_steps": [
     {
-     "label": "Check Watcher status",
+     "label": "Check Watcher status after deploy",
      "kind": "action",
      "command": "Send the Watcher status to my WhatsApp."
     },
@@ -2790,11 +3125,29 @@
    ],
    "automate_command": "Build a new automated agentic workflow.",
    "refusal": false,
-   "tokens_in": 17409,
-   "tokens_out": 367,
+   "staged": true,
+   "verification": [
+    {
+     "name": "list_sysops_automations",
+     "ok": true,
+     "detail": "8 automations in the SysOps catalog"
+    },
+    {
+     "name": "run_sysops_automation",
+     "ok": true,
+     "detail": "SysOps run 16 executed via terraform \u2014 dry-run, apply, and post-check all exit 0; change registered in the CMDB"
+    }
+   ],
+   "verification_summary": "Verified \u2713 \u2014 2/2 checks passed.",
+   "tokens_in": 17399,
+   "tokens_out": 440,
    "calls": 2,
-   "cost_usd": 0.001924,
-   "recorded_at": "2026-11-29T07:58:50Z"
+   "cost_usd": 0.00196,
+   "recorded_at": "2026-11-29T08:38:38Z",
+   "default_action": {
+    "label": "Show recent changes",
+    "command": "Show recent changes."
+   }
   }
  ]
 }

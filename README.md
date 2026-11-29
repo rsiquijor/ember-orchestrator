@@ -4,7 +4,7 @@
 
 > **You prompt. MAC checks. You approve. Metatron Cube executes.**
 
-![Tests](https://img.shields.io/badge/tests-502%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-517%20passing-brightgreen)
 ![Tools](https://img.shields.io/badge/tools-33-blue)
 ![Demos](https://img.shields.io/badge/demos-19-blue)
 ![Python](https://img.shields.io/badge/python-3.11%2B%20stdlib%20only-yellow)
@@ -81,14 +81,14 @@ MAC's answer is a strict division of labor:
 
 ## How it works in 30 seconds
 
-Every interaction follows the six-stage rail at the top of the page:
+Every interaction follows the staged lifecycle on the rail at the top of the page — **Plan → approve → Do → approve → Check → approve → Modify → approve → Done** (Nov 29, 2026). Each stage ends at a human gate; nothing moves forward until you approve it, unless you turn on **Auto-approve** mode, which collapses the gates into the original single approval:
 
 1. **HUMAN** — you type (or tap a suggestion chip, or attach a file). Nothing has run yet.
-2. **EMBER orchestrates** — Ember reads your request and proposes a plan: a list of tool calls with arguments. The plan is shown to you in plain words. Still nothing has run.
-3. **APPROVE** — you review, edit if needed, and approve (or reject). Approval mints a **single-use token** for each step that changes something.
-4. **METATRON executes** — the Cube runs the approved steps deterministically: RPA flows, data reads, file generation. No AI in this path.
-5. **EMBER summarizes** — Ember writes the answer from the actual tool results, and deterministic code **verifies** each step against reality (✓/✗ with a fix if something's off).
-6. **NEXT** — three buttons: **Take action** (a follow-up you can edit first), **Automate** (turn this into a recurring automation via the [Agent Builder Wizard](#agent-builder-wizard)), or **Done**.
+2. **PLAN** — Ember reads your request and proposes a plan: a list of tool calls with arguments, shown in plain words. Gate: **Approve plan** (mints a **single-use token** for each step that changes something), **Modify** (your feedback → Ember re-plans), **Done** (close, nothing runs), or **Reject**.
+3. **DO** — the Cube runs the approved steps deterministically: RPA flows, data reads, file generation. No AI in this path. Gate: **Approve results**, **Modify**, or **Done**.
+4. **CHECK** — deterministic code **verifies** each step against reality (✓/✗ with a fix if something's off) — $0, no model. Gate: **Approve & finish** or **Modify**.
+5. **MODIFY** — at any gate, type what should change; Ember re-plans with the previous plan and results as context, and the loop returns to the Plan gate. The superseded plan can never execute.
+6. **DONE** — Ember summarizes from the actual tool results (verification always runs first, even if you jump straight to Done), then three buttons: **Take action** (a follow-up you can edit first), **Automate** (turn this into a recurring automation via the [Agent Builder Wizard](#agent-builder-wizard)), or **Done**.
 
 ![USE CASES — the four demo groups with prompt chips](docs/img/IMG_9249.png)
 *The USE CASES section: 19 prompt chips in 4 groups — AIOps, Process Automation, Business Use Cases, Grounding. Tapping a chip loads it into the composer (editable); it never auto-runs. Attach / Analyze / Paste Anything sit directly under the chat box.*
@@ -237,6 +237,8 @@ Approval is the only path from a proposal to an execution:
 5. The trace records both Ember's proposed arguments and the final (possibly human-edited) arguments, so *what was approved* is auditable.
 
 Plans are capped at **8 steps** (`STEP_CAP`). Rejection is always available and runs nothing.
+
+**Staged gates (Nov 29, 2026).** The approval above is the *Plan* gate. After execution, the human approves the *results* before verification runs (the *Check* gate), then approves the verification before Ember summarizes (*Done*). At any gate, **Modify** sends feedback to Ember, which re-plans with the prior plan and trace as context; the old plan is superseded and can no longer execute, and tokens are minted fresh at each execution. **Auto-approve mode** (a persisted page toggle) restores the original one-shot flow: one approval, then execute → verify → summarize. The staged endpoints are `POST /api/stage/{do,check,modify,done}`; `/api/approve` remains as the one-shot wrapper used by auto-approve mode, the wizard, and the demo recorders. All 21 demo replays were re-recorded through the staged lifecycle and play back every gate.
 
 ### Deterministic execution
 
@@ -505,7 +507,7 @@ No dependencies beyond the **Python 3.11+ standard library** (the Excel/Word exp
 ```bash
 git clone https://github.com/rsiquijor/ember-orchestrator.git
 cd ember-orchestrator
-python3 -m unittest discover -s tests      # 502 tests, stub client, $0
+python3 -m unittest discover -s tests      # 517 tests, stub client, $0
 python3 run_demo.py                        # two scripted demos in the terminal
 python3 serve.py                           # demo UI (recorded-only mode without a key)
 ```
@@ -556,7 +558,7 @@ On the Cube, `run_live.sh` sources the key and bus credentials from the box's en
 | `tools/catalog.json` | The 33-tool catalog (v1.2.0-paralegal) — the only things Ember may call |
 | `demos/recorded.json` | The 19 recorded demo runs (real runs, replayed free) |
 | `fixtures/` | Reproducible demo data (tickets, invoices, logs) |
-| `tests/` | 502 unit/integration tests (stub-backed, $0) |
+| `tests/` | 517 unit/integration tests (stub-backed, $0) |
 | `docs/` | [ARCHITECTURE.md](docs/ARCHITECTURE.md), [DEMO-GUIDE.md](docs/DEMO-GUIDE.md), spend-meter spec, screenshots |
 
 ## Hackathon compliance

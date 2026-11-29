@@ -202,7 +202,9 @@ class TestPage(unittest.TestCase):
         # All six stages present, in order, with their labels.
         for stage in range(6):
             self.assertIn(f'data-stage="{stage}"', page)
-        for label in ("HUMAN", "EMBER", "APPROVE", "METATRON", "NEXT"):
+        # Staged lifecycle rail (Rom, Nov 29, 2026): Plan -> Do ->
+        # Check -> Modify -> Done.
+        for label in ("HUMAN", "PLAN", "DO", "CHECK", "MODIFY", "DONE"):
             self.assertIn(f'class="rlab">{label}<', page)
         # Nodes shrink instead of overflowing; labels are capped to their box.
         self.assertIn("flex: 0 1 74px; min-width: 0", page)
