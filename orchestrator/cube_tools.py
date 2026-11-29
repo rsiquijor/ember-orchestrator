@@ -740,6 +740,27 @@ class PlcConversionStore(_JsonListStore):
                 return c
         return None
 
+    @staticmethod
+    def _code_key(entry: dict) -> tuple[str, str]:
+        code = " ".join(str(entry.get("source_code") or "").split())
+        return (str(entry.get("direction") or ""), code)
+
+    def find_open_duplicate(self, entry: dict) -> dict | None:
+        """Another conversion of the same source program in the same
+        direction that is already waiting at the change-approval
+        step. Re-converting a program makes a new conversion id, so
+        without this check each re-run opened a new change request."""
+        key = self._code_key(entry)
+        if not key[1]:
+            return None
+        for c in self._read():
+            if c.get("id") == entry.get("id"):
+                continue
+            if c.get("status") == "change_requested" \
+                    and c.get("rfc_ref") and self._code_key(c) == key:
+                return c
+        return None
+
     def remove(self, conversion_id: str) -> bool:
         items = self._read()
         kept = [c for c in items if c.get("id") != conversion_id]

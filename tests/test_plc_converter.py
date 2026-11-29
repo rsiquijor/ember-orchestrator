@@ -320,6 +320,51 @@ class TestConvertTool(PlcCase):
         code, out3 = svc.plc_send_approval("plc-nope", "c")
         self.assertEqual(code, 404, out3)
 
+    def test_send_approval_dedupes_same_program(self):
+        svc, orch = self.make_service()
+        cids = []
+        for _ in range(2):
+            code, plan = svc.propose(
+                "Convert the sample Allen-Bradley conveyor program "
+                "to Siemens SCL.", "c")
+            code, done = svc.approve(plan["id"], "c")
+            cids.append(done["trace"][0]["result"]["conversion_id"])
+        self.assertNotEqual(cids[0], cids[1])
+        sent = []
+        real = orch.tools.send_plc_change_approval
+
+        def counting(entry):
+            sent.append(entry["id"])
+            return real(entry)
+        orch.tools.send_plc_change_approval = counting
+        code, first = svc.plc_send_approval(cids[0], "c")
+        self.assertEqual(code, 200, first)
+        code, second = svc.plc_send_approval(cids[1], "c")
+        self.assertEqual(code, 200, second)
+        self.assertEqual(sent, [cids[0]])  # only one change request
+        self.assertTrue(second["already_sent"])
+        self.assertEqual(second["duplicate_of"], cids[0])
+        self.assertEqual(second["rfc_ref"], first["rfc_ref"])
+        entry = orch.tools.plc_conversions.get(cids[1])
+        self.assertEqual(entry["status"], "change_requested")
+        self.assertEqual(entry["duplicate_of"], cids[0])
+
+    def test_send_approval_different_program_not_deduped(self):
+        svc, orch = self.make_service()
+        store = orch.tools.plc_conversions
+        store.add({"id": "plc-a", "direction": "ab_to_siemens",
+                   "source_code": "X := 1;", "status": "change_requested",
+                   "rfc_ref": "RFC-0001"})
+        other = {"id": "plc-b", "direction": "ab_to_siemens",
+                 "source_code": "X := 2;"}
+        self.assertIsNone(store.find_open_duplicate(other))
+        same = {"id": "plc-c", "direction": "ab_to_siemens",
+                "source_code": "X  :=  1;\n"}
+        self.assertEqual(store.find_open_duplicate(same)["id"], "plc-a")
+        flipped = {"id": "plc-d", "direction": "siemens_to_ab",
+                   "source_code": "X := 1;"}
+        self.assertIsNone(store.find_open_duplicate(flipped))
+
     def test_download_carries_draft_banner(self):
         svc, orch = self.make_service()
         code, plan = svc.propose(

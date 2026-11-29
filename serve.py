@@ -1271,6 +1271,27 @@ class DemoService:
                     "note": "Already sent for change approval — "
                             "the RPA flow is waiting at its "
                             "approval waitpoint."}
+            dup = tools.plc_conversions.find_open_duplicate(entry)
+            if dup is not None:
+                # Same program, same direction, already waiting for
+                # approval: link to that change request instead of
+                # opening another one.
+                tools.plc_conversions.update(conversion_id, {
+                    "status": "change_requested",
+                    "rfc_ref": dup["rfc_ref"],
+                    "change_id": dup.get("change_id"),
+                    "duplicate_of": dup.get("id"),
+                })
+                return 200, {
+                    "ok": True, "conversion_id": conversion_id,
+                    "rfc_ref": dup["rfc_ref"],
+                    "change_id": dup.get("change_id"),
+                    "already_sent": True,
+                    "duplicate_of": dup.get("id"),
+                    "note": "The same program was already sent for "
+                            "change approval as " + dup["rfc_ref"]
+                            + " — linked to it instead of opening a "
+                            "new change request."}
             try:
                 out = tools.send_plc_change_approval(entry)
             except Exception as e:  # noqa: BLE001
