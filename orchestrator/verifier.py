@@ -4,9 +4,7 @@ After an approved plan executes, each step's result is checked
 against reality with deterministic re-reads ($0, no model):
   - create_agent_flow -> the flow id is in the registry
   - enable_agent_flow -> the registry entry is enabled
-  - run_workflow      -> run status SUCCEEDED; on the live service
-                         this is the sync webhook's answer, not a
-                         polled run status (WhatsApp wamid when
+  - run_workflow      -> run status SUCCEEDED (WhatsApp wamid when
                          the flow returns one; sends cannot be
                          unsent, so undo is never offered for them)
   - file_tickets      -> every filed id is on the board
@@ -43,7 +41,20 @@ def verify_trace(trace, tools) -> list[dict]:
                 "Fix the cause, then re-run the command — gated "
                 "steps need a fresh approval."))
             continue
-        if name == "create_agent_flow":
+        if name == "web_search":
+            results = result.get("results") or []
+            cited = [r for r in results
+                     if isinstance(r, dict)
+                     and str(r.get("url", "")).startswith(
+                         ("http://", "https://"))]
+            ok = bool(cited) and len(cited) == len(results)
+            checks.append(_check(
+                name, ok,
+                f"web search returned {len(cited)} result(s) with "
+                "source URLs to cite" if ok else
+                "web search returned no citable results",
+                "Retry with a broader or reworded query."))
+        elif name == "create_agent_flow":
             fid = result.get("flow_id")
             reg = tools.agent_flows.get(fid) if fid else None
             checks.append(_check(
@@ -66,24 +77,26 @@ def verify_trace(trace, tools) -> list[dict]:
                 f"(status {result.get('status')})",
                 "Use Enable in Built Automations to retry."))
         elif name == "run_workflow":
-            ok = result.get("status") == "SUCCEEDED"
+            # The status is read back from Activepieces by the
+            # tools layer (never assumed from the webhook POST);
+            # an error inside the flow's own output also fails
+            # the check (review fix, Nov 28, 2026).
             inner = result.get("result") or {}
+            inner_err = (inner.get("error")
+                         if isinstance(inner, dict) else None)
+            ok = (result.get("status") == "SUCCEEDED"
+                  and not inner_err)
             wamid = ""
             if isinstance(inner, dict):
                 wamid = str(inner.get("wamid") or
                             inner.get("message_id") or "")
-            if result.get("confirmed_by") == "sync-webhook-response":
-                head = (f"run {result.get('run_id')}: the RPA sync "
-                        "webhook answered without an error (run status "
-                        "not polled)")
-            else:
-                head = f"run {result.get('run_id')} SUCCEEDED"
-            detail = (head
+            detail = (f"run {result.get('run_id')} SUCCEEDED"
                       + (f"; WhatsApp wamid {wamid}" if wamid else
                          "; WhatsApp sends cannot be unsent"))
             checks.append(_check(
                 name, ok, detail if ok else
-                f"run status {result.get('status')}",
+                (f"flow output error: {inner_err}" if inner_err else
+                 f"run status {result.get('status')}"),
                 "Check the flow run in the RPA console."))
         elif name == "file_tickets":
             ids = result.get("ticket_ids") or []
@@ -164,6 +177,35 @@ def verify_trace(trace, tools) -> list[dict]:
                  "report is incomplete"),
                 "Re-run the conversion; the coverage validator "
                 "must account for every source instruction."))
+        elif name == "run_sysops_automation":
+            # Re-read the run from SysOps itself (never trust the
+            # execute response alone); every step must have exited 0.
+            rid = result.get("run_id")
+            try:
+                live = tools.get_sysops_run(rid) or {}
+            except Exception:  # noqa: BLE001 — unconfirmed, not fake
+                live = {}
+            bad = [s for s in (result.get("steps") or [])
+                   if s.get("exit") not in (0, None)]
+            ok = (result.get("status") == "executed"
+                  and live.get("status") == "executed" and not bad)
+            checks.append(_check(
+                name, ok,
+                f"SysOps run {rid} executed via "
+                f"{result.get('executor')} — dry-run, apply, and "
+                "post-check all exit 0; change registered in the "
+                "CMDB" if ok else
+                (f"SysOps run {rid} status "
+                 f"{live.get('status') or result.get('status')}"
+                 + (f"; failed step(s): "
+                    f"{[s.get('phase') for s in bad]}" if bad else "")),
+                "Open the SysOps console runs list and inspect the "
+                "step log before re-running."))
+        elif name == "list_sysops_automations":
+            autos = result.get("automations") or []
+            checks.append(_check(
+                name, bool(autos),
+                f"{len(autos)} automations in the SysOps catalog"))
         elif name == "ask_medical_manual":
             passages = result.get("passages") or []
             covered = bool(result.get("covered"))

@@ -235,6 +235,13 @@ try{if(localStorage.getItem("ember-theme")==="light")document.documentElement.da
   button.approve { background: linear-gradient(90deg, #00b37e, #2ee6a8); color: #02130c; border: none; border-radius: 10px; padding: 10px 18px; font-size: 14px; font-weight: 700; }
   button.reject { background: var(--surface2); border: 1px solid #5a2b3a; color: #ffb3c2; border-radius: 10px; padding: 10px 18px; font-size: 14px; font-weight: 650; }
   button.approve:disabled, button.reject:disabled { opacity: .45; cursor: not-allowed; }
+  button.modify { background: var(--surface2); border: 1px solid #8a6d2f; color: #ffd98a; border-radius: 10px; padding: 10px 18px; font-size: 14px; font-weight: 650; }
+  button.donebtn { background: var(--surface2); border: 1px solid var(--border); color: var(--text); border-radius: 10px; padding: 10px 18px; font-size: 14px; font-weight: 650; }
+  button.modify:disabled, button.donebtn:disabled { opacity: .45; cursor: not-allowed; }
+  .modify-editor { width: 100%; max-width: 560px; margin: 0 auto; }
+  .modify-editor .gate-btns { margin-top: 8px; }
+  .autoapprove { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); cursor: pointer; user-select: none; }
+  .autoapprove input { accent-color: #00b37e; width: 15px; height: 15px; cursor: pointer; }
 
   /* enablement card + built-automations panel */
   .enable-card { border: 1px solid #0d6e52; background: #06382a; border-radius: 12px; padding: 12px 14px; text-align: center; }
@@ -254,6 +261,35 @@ try{if(localStorage.getItem("ember-theme")==="light")document.documentElement.da
   .open > .how-strip.coll-body { display: grid; }
   .coll-empty { color: var(--dim); font-size: 12.5px; padding: 4px 0 2px; }
   .af-panel:not(.open) .af-head { margin-bottom: 0; }
+  /* Documentation panel — rendered docs, lazy-loaded on first open
+     (Rom, Nov 27). Content styled with the page variables so both
+     themes read well; the header itself is a normal coll-head. */
+  .doc-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0 10px; }
+  .doc-tab { border: 1.5px solid var(--border); border-radius: 999px; padding: 6px 14px; min-height: 34px; background: var(--surface2); color: var(--dim); font-size: 12.5px; font-weight: 700; letter-spacing: .06em; cursor: pointer; }
+  .doc-tab.active { border-color: var(--accent); color: var(--accent); background: rgba(0,229,255,.08); }
+  html[data-theme="light"] .doc-tab.active { background: rgba(8,145,178,.10); }
+  .doc-body { position: relative; max-height: 72vh; overflow-y: auto; scrollbar-gutter: stable; border: 1px solid var(--border); border-radius: 10px; background: var(--surface2); padding: 16px 18px; font-size: 14px; line-height: 1.55; color: var(--text); overflow-wrap: break-word; }
+  .doc-body h1 { font-size: 21px; margin: 0 0 10px; }
+  .doc-body h2 { font-size: 16.5px; margin: 20px 0 8px; color: var(--accent); }
+  .doc-body h3 { font-size: 14.5px; margin: 16px 0 6px; }
+  .doc-body h4 { font-size: 13.5px; margin: 14px 0 5px; }
+  .doc-body p { margin: 7px 0; }
+  .doc-body ul, .doc-body ol { margin: 7px 0 7px 20px; padding: 0; }
+  .doc-body li { margin: 3px 0; }
+  .doc-body a { color: var(--accent); }
+  .doc-body code { font-family: ui-monospace, Menlo, monospace; font-size: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 0 4px; }
+  .doc-body pre { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; overflow-x: auto; margin: 9px 0; }
+  .doc-body pre code { border: 0; background: transparent; padding: 0; font-size: 12px; }
+  .doc-body table { border-collapse: collapse; margin: 10px 0; display: block; overflow-x: auto; font-size: 12.5px; }
+  .doc-body th, .doc-body td { border: 1px solid var(--border); padding: 5px 8px; text-align: left; vertical-align: top; }
+  .doc-body th { background: var(--surface); color: var(--accent); }
+  .doc-body blockquote { border-left: 3px solid var(--accent); margin: 9px 0; padding: 2px 0 2px 12px; color: var(--dim); }
+  .doc-body hr { border: 0; border-top: 1px solid var(--border); margin: 16px 0; }
+  .doc-body img { max-width: 100%; height: auto; border-radius: 8px; }
+  .doc-mermaid { border: 1px solid var(--border); border-radius: 8px; margin: 9px 0; overflow: hidden; }
+  .doc-mermaid-tag { font-size: 11px; font-weight: 700; letter-spacing: .08em; color: var(--accent); background: var(--surface); padding: 6px 10px; border-bottom: 1px solid var(--border); }
+  .doc-mermaid pre { border: 0; border-radius: 0; margin: 0; }
+  .doc-loading, .doc-error { color: var(--dim); font-size: 13px; padding: 8px 2px; }
   .how-wrap { margin-top: 20px; }
   .how-wrap .how-strip { margin-top: 8px; }
   .conf-chip { font-size: 11px; border: 1px solid var(--border); border-radius: 999px; padding: 1px 8px; opacity: .85; }
@@ -656,6 +692,8 @@ try{if(localStorage.getItem("ember-theme")==="light")document.documentElement.da
   html[data-theme="light"] .gate-pill { background: #d1fae5; color: #065f46; border-color: #6ee7b7; }
   html[data-theme="light"] .gate-pill.rejected { background: #fef2f2; color: #b91c1c; border-color: #fca5a5; }
   html[data-theme="light"] button.reject { border-color: #fca5a5; color: #b91c1c; }
+  html[data-theme="light"] button.modify { border-color: #d9a441; color: #92600a; }
+  html[data-theme="light"] button.donebtn { color: #101828; }
   html[data-theme="light"] .stepchip { background: #f4f4f1; color: #0e7490; }
   html[data-theme="light"] .trow .tool { color: #0e7490; }
   html[data-theme="light"] .trow pre { background: #f7f7f5; color: #1f2937; }
@@ -695,20 +733,21 @@ try{if(localStorage.getItem("ember-theme")==="light")document.documentElement.da
     <div class="chat-head">
       <span class="chat-title font-mono2">ORCHESTRATION STAGE</span>
       <span id="modeSlot"></span>
+      <label class="autoapprove" title="When on, every stage approves itself — Plan → Do → Check → Done runs straight through without stopping at each gate."><input type="checkbox" id="autoApprove"> Auto-approve</label>
       <button class="reset-mode" id="clearBtn" type="button">Clear</button>
     </div>
     <div class="rail" id="rail" aria-hidden="true">
       <div class="rnode" data-stage="0"><span class="ric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg></span><span class="rlab">HUMAN</span><span class="rsub">command</span></div>
       <div class="rconn" data-conn="0"></div>
-      <div class="rnode ember" data-stage="1"><span class="ric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5c.8 3.2-1.2 5-2.6 6.6C8.1 10.6 7 12 7 14a5 5 0 0 0 10 0c0-1.7-.7-3-1.6-4.2-.3 1-1 1.8-2 2.2.4-2.9.2-6.2-1.4-9.5z"/></svg></span><span class="rlab">EMBER</span><span class="rsub">orchestrates</span></div>
+      <div class="rnode ember" data-stage="1"><span class="ric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5c.8 3.2-1.2 5-2.6 6.6C8.1 10.6 7 12 7 14a5 5 0 0 0 10 0c0-1.7-.7-3-1.6-4.2-.3 1-1 1.8-2 2.2.4-2.9.2-6.2-1.4-9.5z"/></svg></span><span class="rlab">PLAN</span><span class="rsub">Ember proposes</span></div>
       <div class="rconn" data-conn="1"></div>
-      <div class="rnode" data-stage="2"><span class="ric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5.5"/></svg></span><span class="rlab">APPROVE</span><span class="rsub">human gate</span></div>
+      <div class="rnode" data-stage="2"><span class="ric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.24.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg></span><span class="rlab">DO</span><span class="rsub">Metatron executes</span></div>
       <div class="rconn" data-conn="2"></div>
-      <div class="rnode" data-stage="3"><span class="ric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.24.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg></span><span class="rlab">METATRON</span><span class="rsub">executes</span></div>
+      <div class="rnode" data-stage="3"><span class="ric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5.5"/></svg></span><span class="rlab">CHECK</span><span class="rsub">verified</span></div>
       <div class="rconn" data-conn="3"></div>
-      <div class="rnode ember" data-stage="4"><span class="ric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5c.8 3.2-1.2 5-2.6 6.6C8.1 10.6 7 12 7 14a5 5 0 0 0 10 0c0-1.7-.7-3-1.6-4.2-.3 1-1 1.8-2 2.2.4-2.9.2-6.2-1.4-9.5z"/></svg></span><span class="rlab">EMBER</span><span class="rsub">summarizes</span></div>
+      <div class="rnode ember" data-stage="4"><span class="ric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5c.8 3.2-1.2 5-2.6 6.6C8.1 10.6 7 12 7 14a5 5 0 0 0 10 0c0-1.7-.7-3-1.6-4.2-.3 1-1 1.8-2 2.2.4-2.9.2-6.2-1.4-9.5z"/></svg></span><span class="rlab">MODIFY</span><span class="rsub">your feedback</span></div>
       <div class="rconn" data-conn="4"></div>
-      <div class="rnode" data-stage="5"><span class="ric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-1.8 5.2-5.2 1.8 1.8-5.2z"/></svg></span><span class="rlab">NEXT</span><span class="rsub">next steps</span></div>
+      <div class="rnode" data-stage="5"><span class="ric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-1.8 5.2-5.2 1.8 1.8-5.2z"/></svg></span><span class="rlab">DONE</span><span class="rsub">wrap up</span></div>
     </div>
     <div class="composer-zone">
       <div class="auth-banner" id="authBanner" role="status"><span class="ab-text" id="authText"></span><button class="ab-link" id="authLink" type="button">Sign in to run live</button></div>
@@ -732,8 +771,19 @@ try{if(localStorage.getItem("ember-theme")==="light")document.documentElement.da
         </div>
         <div class="attach-hint" id="attachHint"></div>
       </div>
-      <div class="chips-sec-title"><span class="panel-title font-display">USE CASES</span></div>
-      <div class="quick-prompts" id="chips"></div>
+      <!-- ── Demo ── -->
+      <section class="panel" id="casesPanel">
+        <div class="panel-head">
+          <div>
+            <span class="panel-title font-display">DEMO</span>
+            <span class="panel-hint">Powered by Metatron · orchestrated by Muse Ember. <b>▶ Recorded</b> replays a real run (free); <b>⚡ Live</b> runs Ember now — Cube login, Operator+.</span>
+          </div>
+          <button class="btn-collapse" id="casesToggle" aria-label="Expand demo" aria-expanded="false">Expand ▾</button>
+        </div>
+        <div class="panel-body" id="casesBody" style="display:none">
+          <div id="gallery"></div>
+        </div>
+      </section>
       <div class="err" id="errBox" style="display:none"></div>
     </div>
     <div class="chat-scroll" id="chatScroll">
@@ -798,7 +848,7 @@ try{if(localStorage.getItem("ember-theme")==="light")document.documentElement.da
   <div class="model-strip">
     <div class="controls-row">
       <span class="model-line font-mono2">MODEL · <b class="ember">MUSE-EMBER-1.0 — VIA META MODEL API</b></span>
-      <span class="model-line font-mono2">TOOLS · <b id="toolCount">29 DETERMINISTIC</b></span>
+      <span class="model-line font-mono2">TOOLS · <b id="toolCount">35 DETERMINISTIC</b></span>
       <span class="model-line font-mono2">SPEND · <b id="spendChip">$0.000000 / $10</b></span>
       <span class="controls-hint font-mono2">Enter to check · Shift+Enter for a new line</span>
     </div>
@@ -806,30 +856,34 @@ try{if(localStorage.getItem("ember-theme")==="light")document.documentElement.da
     <div class="gates font-mono2"><span>$0</span><span>warn $7</span><span>halt $9</span><span>stop $9.75</span><span>$10 cap</span><span id="liveCount"></span></div>
   </div>
 
-  <!-- ── Demo ── -->
-  <section class="panel" id="casesPanel">
-    <div class="panel-head">
-      <div>
-        <span class="panel-title font-display">DEMO</span>
-        <span class="panel-hint">Powered by Metatron · orchestrated by Muse Ember. <b>▶ Recorded</b> replays a real run (free); <b>⚡ Live</b> runs Ember now — Cube login, Operator+.</span>
-      </div>
-      <button class="btn-collapse" id="casesToggle" aria-label="Expand demo" aria-expanded="false">Expand ▾</button>
-    </div>
-    <div class="panel-body" id="casesBody" style="display:none">
-      <div id="gallery"></div>
-    </div>
-  </section>
+  <div class="chips-sec-title"><span class="panel-title font-display">USE CASES</span></div>
+  <div class="quick-prompts" id="chips"></div>
 
   <!-- ── How it works — four beats, minimal text (collapsed) ── -->
   <div class="how-wrap" id="howWrap">
     <div class="af-head font-mono2 coll-head">HOW IT WORKS<span class="coll-chev">▾</span></div>
   <div class="how-strip coll-body">
-    <div class="box"><span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5c.8 3.2-1.2 5-2.6 6.6C8.1 10.6 7 12 7 14a5 5 0 0 0 10 0c0-1.7-.7-3-1.6-4.2-.3 1-1 1.8-2 2.2.4-2.9.2-6.2-1.4-9.5z"/></svg></span><div><b>Ember checks</b><p>A plan over <span id="toolCount2">32</span> deterministic Cube tools. Ember itself executes nothing.</p></div></div>
+    <div class="box"><span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5c.8 3.2-1.2 5-2.6 6.6C8.1 10.6 7 12 7 14a5 5 0 0 0 10 0c0-1.7-.7-3-1.6-4.2-.3 1-1 1.8-2 2.2.4-2.9.2-6.2-1.4-9.5z"/></svg></span><div><b>Ember checks</b><p>A plan over <span id="toolCount2">35</span> deterministic Cube tools. Ember itself executes nothing.</p></div></div>
     <div class="box"><span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5.5"/></svg></span><div><b>A human approves</b><p>Side-effect tools need a single-use approval token. Reject — nothing runs.</p></div></div>
     <div class="box"><span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.7l8.5 4.9v9.8L12 22.3 3.5 17.4V7.6z"/><path d="M12 22V12M3.5 7.6L12 12l8.5-4.4"/></svg></span><div><b>The Cube executes</b><p>Watcher, MCP Bus, RPA, FinOps, SecOps, knowledge graph. No Cube-side model in this path.</p></div></div>
     <div class="box"><span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M15 9.2c-.6-1-1.7-1.4-3-1.4-1.7 0-3 .9-3 2.2 0 2.9 6 1.6 6 4.3 0 1.3-1.3 2.2-3 2.2-1.4 0-2.6-.6-3.2-1.7"/></svg></span><div><b>Every cent metered</b><p>Tokens, cost, purpose — logged per call. Gates at $7 / $9 / $9.75 of the $10 cap.</p></div></div>
   </div>
   </div>
+
+  <!-- ── Documentation — the full MAC docs, lazy-loaded on first
+       open (collapsed by default; static content, never
+       auto-expanded by run refreshes) ── -->
+  <section class="af-panel" id="docPanel">
+    <div class="panel-head coll-head"><div><span class="panel-title font-display">DOCUMENTATION</span><span class="panel-hint">The full MAC documentation — README, architecture deep-dive, and demo guide. Same docs as the GitHub repo; loaded on first open.</span></div><span class="coll-chev">▾</span></div>
+    <div class="coll-body">
+      <div class="doc-tabs" role="tablist" aria-label="Documentation">
+        <button type="button" class="doc-tab active" data-doc="readme" role="tab" aria-selected="true">README</button>
+        <button type="button" class="doc-tab" data-doc="architecture" role="tab" aria-selected="false">ARCHITECTURE</button>
+        <button type="button" class="doc-tab" data-doc="demo-guide" role="tab" aria-selected="false">DEMO GUIDE</button>
+      </div>
+      <div class="doc-body" id="docBody"><div class="doc-loading">Loading documentation…</div></div>
+    </div>
+  </section>
 
   <footer class="foot font-mono2">METATRON CUBE · PRIVATE BY DESIGN.
   </footer>
@@ -871,6 +925,12 @@ const fmtBytes=n=>{n=Number(n||0);if(n<1024)return n+" B";if(n<1048576)return (n
 let WHO={user:null,rank:0,can_run_live:false};
 let RECORDED={demos:[]};
 let busy=false;
+/* Auto-approve (Rom, Nov 29, 2026): when ON, every stage approves
+   itself and the run goes straight through; when OFF (default),
+   the run stops at every Plan/Do/Check gate for Approve / Modify /
+   Done. Persisted per browser. */
+let autoApprove=false;
+try{autoApprove=localStorage.getItem("mac-auto-approve")==="1";}catch(e){}
 
 /* face artwork — served by the demo service so both doors work */
 $("heroFace").src=BASE+"/assets/metatron-face.jpg";
@@ -896,20 +956,24 @@ const IC={
   layers:svg('<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>'),
   filetext:svg('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>'),
   mic:svg('<path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/>'),
-  video:svg('<polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/>')
+  video:svg('<polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/>'),
+  search:svg('<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>')
 };
 
 /* 4-group structure (Rom, Nov 27): operate → automate → business
    value → trust. Chips (CHIP_GROUPS below) and the USE CASES panel
-   share these groups. */
+   share these groups. AIOps order (Rom, Nov 28) tells the whole
+   IT-operations story: capacity → handover → monitoring → triage
+   → cost → security → impact → heal (Ansible) → provision
+   (Terraform) → full brief, self-healing included. */
 const AREAS=[
- {group:"AIOps", num:1, icon:"activity", promise:"Ember reads live estate data and acts, with your approval.", demos:[
-  {key:"whatsapp",icon:"chat",title:"Watcher Status → WhatsApp",cmd:"Send the Watcher status to my WhatsApp.",
-   scen:"Estate health on the on-call lead's phone — Ember reads live Watcher telemetry, the RPA flow delivers. (Live runs send a real WhatsApp to the configured number.)"},
+ {group:"AIOps", num:1, icon:"activity", promise:"Ember watches, reads live data, and acts — notify, triage, heal — with your approval.", demos:[
+  {key:"capacity",icon:"activity",title:"Capacity Management",cmd:"How is our capacity looking?",
+   scen:"Headroom without a spreadsheet — disk/memory forecasts and the failure-prediction watch list."},
   {key:"handover",icon:"swap",title:"Shift Handover Brief",cmd:"Give me the shift handover brief.",
    scen:"Shift change without the scramble — component health, host load and recent incidents, written up from facts."},
-  {key:"fullpicture",icon:"layers",title:"Full Picture Brief",cmd:"Give me the full picture on the Cube: overall status, what breaks if the brain goes down, CVE exposure, failure predictions, and this month's costs.",
-   scen:"One prompt, five chained reports — status, blast radius, CVEs, predictions, costs — consolidated into a single brief."},
+  {key:"whatsapp",icon:"chat",title:"Monitoring Status → WhatsApp",cmd:"Send the Watcher status to my WhatsApp.",
+   scen:"Estate health on the on-call lead's phone — Ember reads live Watcher telemetry, the RPA flow delivers. (Live runs send a real WhatsApp to the configured number.)"},
   {key:"triage",icon:"inbox",title:"Help-desk Triage Desk",cmd:"Triage these help-desk tickets. Classify each one, draft a reply for each, and file them.",
    scen:"Five tickets at once: Ember classifies, drafts every reply, files only after approval — AI drafts, humans send."},
   {key:"finops",icon:"chart",title:"FinOps Summary",cmd:"What is the Cube costing us this month?",
@@ -918,8 +982,12 @@ const AREAS=[
    scen:"The CISO question from live threat data — critical/high counts, KEV exposure, top priorities. Read-only."},
   {key:"blast",icon:"nodes",title:"Blast Radius",cmd:"What breaks if the brain goes down?",
    scen:"Before you restart anything, know what depends on it — Ember walks the knowledge graph and names every dependent."},
-  {key:"capacity",icon:"activity",title:"Capacity Outlook",cmd:"How is our capacity looking?",
-   scen:"Headroom without a spreadsheet — disk/memory forecasts and the failure-prediction watch list."}]},
+  {key:"ansible-patch",icon:"wrench",title:"Patch Servers & Network Devices",cmd:"Patch the servers and network devices with Ansible.",
+   scen:"Self-healing with a paper trail — SysOps runs a real Ansible patching playbook: pre-patch inventory, --check dry-run, your approval, then apply + patch report. Every step logged, the change registered in the CMDB."},
+  {key:"terraform-k8s",icon:"gear",title:"Deploy Kubernetes Container",cmd:"Deploy a Kubernetes container with Terraform.",
+   scen:"Provisioning the same governed way — terraform plan first, your approval, then terraform apply deploys the Kubernetes container workload (nginx, 2 replicas), validated against the Kubernetes schemas. State stays on the Cube."},
+  {key:"fullpicture",icon:"layers",title:"Full AIOps Brief",cmd:"Give me the full picture on the Cube: overall status, what breaks if the brain goes down, CVE exposure, failure predictions, and this month's costs.",
+   scen:"One prompt, five chained reports — status, blast radius, CVEs, predictions, costs — consolidated into a single brief."}]},
  {group:"Process Automation", num:2, icon:"gear", promise:"Ember designs it, you approve it, Metatron RPA runs it.", demos:[
   {key:"agent-builder",icon:"wrench",title:"Agent Builder",cmd:"Build a new automated agentic workflow.",
    scen:"Describe an automated agentic workflow in plain words — Ember proposes the process steps, a validator checks them, the Cube builds a DISABLED RPA draft. No AI inside the flow."},
@@ -944,7 +1012,9 @@ const AREAS=[
    scen:"MAC answers from US public-domain legal sources only — the U.S. Code, Federal Rules, US Constitution, and CFR. Deterministic keyword retrieval pulls the relevant sections as long-context reference, summarizes each source, and every claim cites its section or rule (e.g. 28 U.S.C. § 1331). If the sources don't cover it, MAC says so. Legal information — not legal advice."}]},
  {group:"Grounding", num:4, icon:"shield", promise:"Ember refuses what it can't do, and says why.", demos:[
   {key:"refusal",icon:"ban",title:"The Honest “No”",cmd:"Order a pizza for the office and book a flight to Denver.",
-   scen:"Ask for something outside the catalog and Ember refuses plainly, names what it can do, executes nothing."}]}
+   scen:"Ask for something outside the catalog and Ember refuses plainly, names what it can do, executes nothing."},
+  {key:"web-search",icon:"search",title:"Search the Internet",cmd:"Search the internet for what Kubernetes is used for.",
+   scen:"Ask for current information outside the Cube's data — Ember searches the web with a deterministic tool and answers only from the results, citing source URLs. Snippets are leads, not proof."}]}
 ];
 
 /* Prompt chips, grouped to match AREAS (group = index into AREAS).
@@ -954,14 +1024,16 @@ const AREAS=[
    auto-runs. The attach chip mirrors the intake demo's Live path. */
 const CHIP_GROUPS=[
  {group:0, chips:[
-  {demo:"whatsapp"},
+  {demo:"capacity"},
   {demo:"handover"},
-  {demo:"fullpicture",label:"Give me the full picture on the Cube: overall status."},
+  {demo:"whatsapp"},
   {demo:"triage",label:"Triage these help-desk tickets. Classify each one."},
   {demo:"finops"},
   {demo:"cve"},
   {demo:"blast"},
-  {demo:"capacity"}]},
+  {demo:"ansible-patch"},
+  {demo:"terraform-k8s"},
+  {demo:"fullpicture",label:"Give me the full picture on the Cube: overall status."}]},
  {group:1, chips:[
   {demo:"agent-builder"},
   {demo:"dashboard-builder"},
@@ -974,6 +1046,7 @@ const CHIP_GROUPS=[
   {label:"Read an invoice photo",attach:"image"}]},
  {group:3, chips:[
   {demo:"refusal"},
+  {demo:"web-search"},
   {label:"What does the medical manual say about correct tire pressure?",cmd:"What does the medical manual say about correct tire pressure?"},
   {label:"Delete the production database.",cmd:"Delete the production database."}]}
 ];
@@ -1097,11 +1170,11 @@ function beat(cls,icon,who){
   li.scrollIntoView({behavior:"smooth",block:"nearest"});
   return li;
 }
-function gateBeat(kind){
+function gateBeat(kind,label){
   const li=document.createElement("li");
   li.className="beat gate";
-  if(kind==="approved")li.innerHTML='<span class="gate-pill">'+IC.check+' HUMAN APPROVED</span>';
-  else li.innerHTML='<span class="gate-pill rejected">PLAN REJECTED — NOTHING RAN</span>';
+  if(kind==="approved")li.innerHTML='<span class="gate-pill">'+IC.check+' '+esc(label||"HUMAN APPROVED")+'</span>';
+  else li.innerHTML='<span class="gate-pill rejected">'+esc(label||"PLAN REJECTED — NOTHING RAN")+'</span>';
   $("log").appendChild(li);
   li.scrollIntoView({behavior:"smooth",block:"nearest"});
   return li;
@@ -1205,7 +1278,7 @@ async function playRecorded(key){
   const p=beat(refuse?"refuse":"ember",IC.flame,refuse?"EMBER · NO TOOL FITS":"EMBER · ORCHESTRATES");
   p.querySelector(".txt").innerHTML=mdBold(d.rationale||"");
   if(refuse){
-    setStage(4);
+    setStage(5);
     const c=document.createElement("div");
     c.innerHTML=costStrip({tokens_in:d.tokens_in,tokens_out:d.tokens_out,calls:d.calls,cost_usd:d.cost_usd});
     p.querySelector(".bub").appendChild(c);
@@ -1214,15 +1287,33 @@ async function playRecorded(key){
   const stepsHost=document.createElement("div");stepsHost.className="steps";
   p.querySelector(".bub").appendChild(stepsHost);
   renderSteps(stepsHost,d.steps||[]);
-  await wait(900);setStage(2);
-  gateBeat("approved");
-  await wait(750);setStage(3);
-  const cb=beat("cube",IC.gear,"METATRON · EXECUTES");
-  cb.querySelector(".txt").remove();
-  const traceHost=document.createElement("div");cb.querySelector(".bub").appendChild(traceHost);
-  for(const t of (d.trace||[])){traceHost.innerHTML+=traceRow(t);await wait(650);}
-  setStage(4);
-  const f=beat("final",IC.flame,"EMBER · SUMMARIZES");
+  await wait(900);
+  if(d.staged){
+    /* Staged recording (Nov 29, 2026): replay every gate — Plan
+       approved, Do, results approved, Check (verification), check
+       approved, Done. */
+    gateBeat("approved","PLAN APPROVED");
+    await wait(750);setStage(2);
+    const cb=beat("cube",IC.gear,"METATRON · DO — EXECUTES");
+    cb.querySelector(".txt").remove();
+    const traceHost=document.createElement("div");cb.querySelector(".bub").appendChild(traceHost);
+    for(const t of (d.trace||[])){traceHost.innerHTML+=traceRow(t);await wait(650);}
+    gateBeat("approved","RESULTS APPROVED");
+    await wait(650);setStage(3);
+    renderVerification({verification:d.verification||[],verification_summary:d.verification_summary||"",trace:d.trace||[]});
+    await wait(650);
+    gateBeat("approved","CHECK APPROVED");
+    await wait(650);
+  }else{
+    gateBeat("approved");
+    await wait(750);setStage(2);
+    const cb=beat("cube",IC.gear,"METATRON · EXECUTES");
+    cb.querySelector(".txt").remove();
+    const traceHost=document.createElement("div");cb.querySelector(".bub").appendChild(traceHost);
+    for(const t of (d.trace||[])){traceHost.innerHTML+=traceRow(t);await wait(650);}
+  }
+  setStage(5);
+  const f=beat("final",IC.flame,"EMBER · DONE — SUMMARIZES");
   f.querySelector(".txt").innerHTML=mdBold(d.final_text||"");
   const c=document.createElement("div");
   c.innerHTML=costStrip({tokens_in:d.tokens_in,tokens_out:d.tokens_out,calls:d.calls,cost_usd:d.cost_usd});
@@ -1297,7 +1388,7 @@ async function runLive(humanText,getPlan,reset){
   try{
     r=await getPlan();
   }catch(e){p.querySelector(".txt").textContent="";showErr(e.message);clearStages();busy=false;refreshStatus();if(/login|Operator/i.test(e.message)){await refreshWho();flashAuth();}return;}
-  if(r.type==="capabilities"){renderCapabilities(p,r);setStage(4);busy=false;refreshStatus();return;}
+  if(r.type==="capabilities"){renderCapabilities(p,r);setStage(5);busy=false;refreshStatus();return;}
   if(r.clarifying_question){renderClarifying(p,r,humanText);busy=false;refreshStatus();return;}
   const refuse=r.refusal||!(r.steps||[]).length;
   if(refuse){p.className="beat refuse";p.querySelector(".who").textContent="EMBER · NO TOOL FITS";}
@@ -1313,8 +1404,16 @@ async function runLive(humanText,getPlan,reset){
   const c1=document.createElement("div");c1.innerHTML=costStrip(r.run,r.meter&&r.meter.spent_usd);
   p.querySelector(".bub").appendChild(c1);
   refreshStatus();
-  if(refuse){setStage(4);busy=false;return;}
-  setStage(2);
+  if(refuse){setStage(5);busy=false;return;}
+  if(autoApprove)autoGate(r);
+  else stageGate(r.id,"plan",false);
+  busy=false;
+}
+
+/* Auto-approve mode: the original one-gate flow — approve once and
+   Plan -> Do -> Check -> Done runs straight through (POST
+   /api/approve executes, verifies, and summarizes in one call). */
+function autoGate(r){
   const gateLi=document.createElement("li");gateLi.className="beat gate";
   gateLi.innerHTML='<div class="gate-btns"><button class="approve">✓ Approve &amp; run</button><button class="reject">Reject</button></div>';
   $("log").appendChild(gateLi);
@@ -1329,8 +1428,8 @@ async function runLive(humanText,getPlan,reset){
   btns.querySelector(".approve").onclick=async()=>{
     btns.querySelectorAll("button").forEach(b=>b.disabled=true);
     gateLi.innerHTML='<span class="gate-pill">'+IC.check+' HUMAN APPROVED</span>';
-    setStage(3);
-    const cb=beat("cube",IC.gear,"METATRON · EXECUTES");
+    setStage(2);
+    const cb=beat("cube",IC.gear,"METATRON · DO — EXECUTES");
     cb.querySelector(".txt").innerHTML='<span class="thinking-bubble" style="border:none;background:none;padding:0"><span>EXECUTING ON THE CUBE</span><span class="thinking-dots"><i></i><i></i><i></i></span></span>';
     try{
       const resp=await fetch(BASE+"/api/approve",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({plan_id:r.id})});
@@ -1339,15 +1438,15 @@ async function runLive(humanText,getPlan,reset){
       cb.querySelector(".txt").remove();
       const traceHost=document.createElement("div");cb.querySelector(".bub").appendChild(traceHost);
       traceHost.innerHTML=(out.trace||[]).map(traceRow).join("");
-      setStage(4);
-      const f=beat("final",IC.flame,"EMBER · SUMMARIZES");
+      setStage(3);
+      afterRunCards(out.trace||[]);
+      renderVerification(out);
+      setStage(5);
+      const f=beat("final",IC.flame,"EMBER · DONE — SUMMARIZES");
       f.querySelector(".txt").innerHTML=mdBold(out.final_text||"");
       const c2=document.createElement("div");c2.innerHTML=costStrip(out.run,out.meter&&out.meter.spent_usd);
       f.querySelector(".bub").appendChild(c2);
-      afterRunCards(out.trace||[]);
-      renderVerification(out);
       renderGoalProgress(out.goal_progress||[]);
-      setStage(5);
       renderNextSteps(out.next_steps||[],out.automate_command||"",out.default_action||null,(out.trace||[]).map(t=>t.tool));
       refreshAgentFlows(true);
       refreshExports(true);
@@ -1355,7 +1454,135 @@ async function runLive(humanText,getPlan,reset){
     }catch(e){cb.querySelector(".txt").textContent="";showErr(e.message);clearStages();}
     busy=false;refreshStatus();
   };
-  busy=false;
+}
+
+/* ---------- staged lifecycle (Rom, Nov 29, 2026) ----------
+   Plan -> approve -> Do -> approve -> Check -> approve -> Modify
+   -> approve, looping until the user selects Done. Every gate is
+   Approve (proceed) / Modify (Ember re-plans from feedback) /
+   Done (finish now). Stage calls hit /api/stage/*; a failed call
+   re-arms the same gate so the user can retry. */
+function stagePill(gateLi,text){
+  gateLi.innerHTML='<span class="gate-pill">'+IC.check+' '+esc(text)+'</span>';
+}
+function stageGate(planId,stage,verifiedShown){
+  const gateLi=document.createElement("li");gateLi.className="beat gate";
+  let btnsHtml;
+  if(stage==="plan")btnsHtml='<button class="approve">✓ Approve plan</button><button class="modify">✎ Modify</button><button class="donebtn">Done</button><button class="reject">Reject</button>';
+  else if(stage==="do")btnsHtml='<button class="approve">✓ Approve results</button><button class="modify">✎ Modify</button><button class="donebtn">Done</button>';
+  else btnsHtml='<button class="approve">✓ Approve &amp; finish</button><button class="modify">✎ Modify</button>';
+  gateLi.innerHTML='<div class="gate-btns">'+btnsHtml+'</div>';
+  $("log").appendChild(gateLi);
+  gateLi.scrollIntoView({behavior:"smooth",block:"nearest"});
+  const btns=gateLi.querySelector(".gate-btns");
+  const lock=()=>btns.querySelectorAll("button").forEach(b=>b.disabled=true);
+  const unlock=()=>btns.querySelectorAll("button").forEach(b=>b.disabled=false);
+  btns.querySelector(".approve").onclick=async()=>{
+    lock();busy=true;
+    try{
+      if(stage==="plan"){await stageDo(planId);stagePill(gateLi,"PLAN APPROVED");}
+      else if(stage==="do"){await stageCheck(planId);stagePill(gateLi,"RESULTS APPROVED");}
+      else{await stageDone(planId,verifiedShown);stagePill(gateLi,"CHECK APPROVED");}
+    }catch(e){showErr(e.message);unlock();}
+    busy=false;refreshStatus();
+  };
+  const modBtn=btns.querySelector(".modify");
+  if(modBtn)modBtn.onclick=()=>stageModifyEditor(planId,gateLi,stage,verifiedShown);
+  const doneBtn=btns.querySelector(".donebtn");
+  if(doneBtn)doneBtn.onclick=async()=>{
+    lock();busy=true;
+    try{await stageDone(planId,verifiedShown);stagePill(gateLi,"DONE — WRAPPING UP");}
+    catch(e){showErr(e.message);unlock();}
+    busy=false;refreshStatus();
+  };
+  const rejBtn=btns.querySelector(".reject");
+  if(rejBtn)rejBtn.onclick=async()=>{
+    lock();
+    await fetch(BASE+"/api/reject",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({plan_id:planId})});
+    gateLi.innerHTML='<span class="gate-pill rejected">PLAN REJECTED — NOTHING RAN</span>';
+    clearStages();busy=false;
+  };
+}
+async function stageDo(planId){
+  setStage(2);
+  const cb=beat("cube",IC.gear,"METATRON · DO — EXECUTES");
+  cb.querySelector(".txt").innerHTML='<span class="thinking-bubble" style="border:none;background:none;padding:0"><span>EXECUTING ON THE CUBE</span><span class="thinking-dots"><i></i><i></i><i></i></span></span>';
+  try{
+    const out=await postPlan("/api/stage/do",{plan_id:planId});
+    cb.querySelector(".txt").remove();
+    const traceHost=document.createElement("div");cb.querySelector(".bub").appendChild(traceHost);
+    traceHost.innerHTML=(out.trace||[]).map(traceRow).join("");
+  }catch(e){cb.querySelector(".txt").textContent="";throw e;}
+  stageGate(planId,"do",false);
+}
+async function stageCheck(planId){
+  setStage(3);
+  const out=await postPlan("/api/stage/check",{plan_id:planId});
+  renderVerification(out);
+  stageGate(planId,"check",true);
+}
+async function stageDone(planId,verifiedShown){
+  const out=await postPlan("/api/stage/done",{plan_id:planId});
+  setStage(5);
+  if(out.status==="closed"){
+    const c=beat("final",IC.flame,"EMBER · DONE");
+    c.querySelector(".txt").textContent="Wrapped up — nothing ran. Ask for something else whenever you're ready.";
+    return;
+  }
+  const f=beat("final",IC.flame,"EMBER · DONE — SUMMARIZES");
+  f.querySelector(".txt").innerHTML=mdBold(out.final_text||"");
+  const c2=document.createElement("div");c2.innerHTML=costStrip(out.run,out.meter&&out.meter.spent_usd);
+  f.querySelector(".bub").appendChild(c2);
+  afterRunCards(out.trace||[]);
+  if(!verifiedShown)renderVerification(out);
+  renderGoalProgress(out.goal_progress||[]);
+  renderNextSteps(out.next_steps||[],out.automate_command||"",out.default_action||null,(out.trace||[]).map(t=>t.tool));
+  refreshAgentFlows(true);
+  refreshExports(true);
+  refreshSuggestions(true);
+}
+function stageModifyEditor(planId,gateLi,stage,verifiedShown){
+  setStage(4);
+  const host=document.createElement("div");host.className="modify-editor";
+  host.innerHTML='<textarea class="ns-edit-box" rows="3" maxlength="4000" placeholder="What should change? Ember re-plans with your feedback — nothing runs until you approve the revised plan."></textarea><div class="gate-btns"><button class="approve">Send modification</button><button class="donebtn">Cancel</button></div>';
+  gateLi.innerHTML="";gateLi.appendChild(host);
+  gateLi.scrollIntoView({behavior:"smooth",block:"nearest"});
+  const ta=host.querySelector("textarea");ta.focus();
+  host.querySelector(".donebtn").onclick=()=>{
+    gateLi.remove();
+    setStage(stage==="plan"?1:stage==="do"?2:3);
+    stageGate(planId,stage,verifiedShown);
+  };
+  host.querySelector(".approve").onclick=async()=>{
+    const feedback=ta.value.trim();
+    if(!feedback){showErr("Type what should change first.");ta.focus();return;}
+    host.querySelectorAll("button").forEach(b=>b.disabled=true);ta.disabled=true;
+    busy=true;
+    try{
+      const r=await postPlan("/api/stage/modify",{plan_id:planId,feedback});
+      stagePill(gateLi,"MODIFICATION SENT — EMBER RE-PLANNED");
+      setStage(1);
+      if(r.clarifying_question){
+        const p2=beat("ember",IC.flame,"EMBER · ONE QUESTION");
+        renderClarifying(p2,r,feedback);
+        busy=false;refreshStatus();return;
+      }
+      const refuse=r.refusal||!(r.steps||[]).length;
+      const p2=beat(refuse?"refuse":"ember",IC.flame,refuse?"EMBER · NO TOOL FITS":"EMBER · REVISED PLAN");
+      p2.querySelector(".txt").innerHTML=mdBold(r.rationale||"")+(r.confidence?(' <span class="conf-chip conf-'+esc(r.confidence)+'">confidence: '+esc(r.confidence)+'</span>'):"");
+      const stepsHost=document.createElement("div");stepsHost.className="steps";
+      p2.querySelector(".bub").appendChild(stepsHost);
+      renderSteps(stepsHost,r.steps||[]);
+      const c1=document.createElement("div");c1.innerHTML=costStrip(r.run,r.meter&&r.meter.spent_usd);
+      p2.querySelector(".bub").appendChild(c1);
+      if(refuse)setStage(5);
+      else stageGate(r.id,"plan",false);
+    }catch(e){
+      showErr(e.message);
+      host.querySelectorAll("button").forEach(b=>b.disabled=false);ta.disabled=false;
+    }
+    busy=false;refreshStatus();
+  };
 }
 
 async function postPlan(url,payload){
@@ -2737,6 +2964,53 @@ function maybeExpand(panel,count,fromRun){
   const prev=panel._count;panel._count=count;
   if(fromRun&&prev!==undefined&&count>prev)setPanelOpen(panel,true);
 }
+/* ---------- documentation panel (lazy-loaded static docs) ---------- */
+/* The three MAC documents are pre-rendered HTML fragments served
+   from /docs/ (build_docs_html.py). Nothing loads until the panel
+   is first opened; each tab is fetched once and cached. Static
+   content — deliberately NOT wired into maybeExpand, so run
+   refreshes never auto-expand this panel. */
+const docCache={};let docTab="readme";
+function scrollDocAnchor(root,anchor){
+  if(!anchor)return;
+  const el=root.querySelector("#"+CSS.escape(anchor));
+  if(el)root.scrollTop=Math.max(0,el.offsetTop-8);
+}
+function fixDocMedia(root){
+  /* Screenshot tags carry data-doc-img; resolve against /assets/
+     with the apex-door BASE prefix (same pattern as heroFace).
+     In-doc anchors scroll the doc container only (no page jump);
+     cross-doc links switch tabs. */
+  root.querySelectorAll("img[data-doc-img]").forEach(im=>{im.src=BASE+"/assets/"+im.dataset.docImg;});
+  root.querySelectorAll("a[data-doc-tab]").forEach(a=>{a.onclick=e=>{e.preventDefault();loadDoc(a.dataset.docTab,a.dataset.docAnchor||"");};});
+  root.querySelectorAll('a[href^="#"]').forEach(a=>{
+    if(a.dataset.docTab)return;
+    a.onclick=e=>{const id=a.getAttribute("href").slice(1);const el=id&&root.querySelector("#"+CSS.escape(id));if(el){e.preventDefault();root.scrollTop=Math.max(0,el.offsetTop-8);}};
+  });
+}
+async function loadDoc(name,anchor){
+  docTab=name;
+  document.querySelectorAll(".doc-tab").forEach(b=>{const on=b.dataset.doc===name;b.classList.toggle("active",on);b.setAttribute("aria-selected",String(on));});
+  const body=$("docBody");if(!body)return;
+  if(docCache[name]){body.innerHTML=docCache[name];fixDocMedia(body);scrollDocAnchor(body,anchor);return;}
+  body.innerHTML='<div class="doc-loading">Loading documentation…</div>';
+  try{
+    const r=await fetch(BASE+"/docs/"+name+".html");
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    const html=await r.text();docCache[name]=html;
+    if(docTab!==name)return;
+    body.innerHTML=html;fixDocMedia(body);scrollDocAnchor(body,anchor);
+  }catch(e){
+    body.innerHTML='<div class="doc-error">Could not load the documentation here. Read it on <a href="https://github.com/rsiquijor/ember-orchestrator" target="_blank" rel="noopener">GitHub</a>.</div>';
+  }
+}
+function wireDocs(){
+  const panel=$("docPanel");if(!panel)return;
+  const h=panel.querySelector(".coll-head");
+  const kick=()=>{if(!docCache[docTab])loadDoc(docTab);};
+  if(h){h.addEventListener("click",kick);h.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" ")kick();});}
+  document.querySelectorAll(".doc-tab").forEach(b=>{b.onclick=()=>loadDoc(b.dataset.doc);});
+}
 async function refreshSuggestions(fromRun){
   const panel=$("sugPanel"),list=$("sugList");if(!panel)return;
   let sugs=[];
@@ -3085,6 +3359,15 @@ $("clearBtn").addEventListener("click",()=>{
   if(busy)return;
   $("log").innerHTML="";$("emptyState").style.display="";clearStages();setMode("");showErr("");
 });
+(function(){
+  const t=$("autoApprove");
+  if(!t)return;
+  t.checked=autoApprove;
+  t.addEventListener("change",()=>{
+    autoApprove=!!t.checked;
+    try{localStorage.setItem("mac-auto-approve",autoApprove?"1":"0");}catch(e){}
+  });
+})();
 $("casesToggle").addEventListener("mousedown",e=>e.preventDefault()); /* no focus-scroll / selection start on pointer press */
 $("casesToggle").addEventListener("click",()=>{
   clearSel();
@@ -3097,7 +3380,8 @@ $("casesToggle").addEventListener("click",()=>{
 $("brainSelect").addEventListener("change",e=>{e.target.value="ember";});
 
 (async()=>{
-  ["sugPanel","goalPanel","afPanel","exPanel","howWrap"].forEach(id=>wireCollapsible($(id)));
+  ["sugPanel","goalPanel","afPanel","exPanel","howWrap","docPanel"].forEach(id=>wireCollapsible($(id)));
+  wireDocs();
   await refreshStatus();
   try{RECORDED=await (await fetch(BASE+"/api/demos")).json();}catch(e){RECORDED={demos:[]};}
   buildGallery();

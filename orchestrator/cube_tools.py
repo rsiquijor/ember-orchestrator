@@ -32,6 +32,7 @@ import secrets
 import time
 import urllib.parse
 import urllib.request
+from html.parser import HTMLParser
 
 from .intake_totals import verify_invoice_totals
 
@@ -41,7 +42,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # single-use token for each gated step; Ember never sees the token.
 GATED_TOOLS = {"run_workflow", "file_tickets", "create_agent_flow",
                "enable_agent_flow", "file_intake", "file_document_report",
-               "export_file", "create_dashboard", "convert_plc_code"}
+               "export_file", "create_dashboard", "convert_plc_code",
+               "run_sysops_automation"}
 
 # Phase 3 read-only report tools (MCP Bus data reads; no model runs).
 # Deliberately EXCLUDED from the bus: create_ticket (Axion auto-triage),
@@ -66,6 +68,8 @@ LOCAL_ONLY_TOOLS = {
     "enable_agent_flow", "file_intake", "file_document_report",
     "export_file", "create_dashboard", "convert_plc_code",
     "ask_medical_manual", "ask_paralegal",
+    "list_sysops_automations", "run_sysops_automation",
+    "web_search",
 }
 
 TICKET_CATEGORIES = {"Network", "Billing", "Access", "Hardware",
@@ -305,6 +309,172 @@ def shape_read(name: str, data: dict) -> dict:
     if shaper is not None:
         return shaper(data)
     return _trim(data)
+
+
+class _DdgParser(HTMLParser):
+    """Collect (title, href) from a.result__a and snippet text from
+    a.result__snippet in DuckDuckGo's HTML results page."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.links: list[tuple[str, str]] = []
+        self.snippets: list[str] = []
+        self._href = None
+        self._buf: list[str] = []
+        self._in_snippet = False
+
+    def handle_starttag(self, tag, attrs):
+        if tag != "a":
+            return
+        a = dict(attrs)
+        cls = a.get("class") or ""
+        if "result__a" in cls:
+            self._href = a.get("href") or ""
+            self._buf = []
+        elif "result__snippet" in cls:
+            self._in_snippet = True
+            self._buf = []
+
+    def handle_data(self, data):
+        if self._href is not None or self._in_snippet:
+            self._buf.append(data)
+
+    def handle_endtag(self, tag):
+        if tag != "a":
+            return
+        if self._href is not None:
+            self.links.append(("".join(self._buf).strip(), self._href))
+            self._href = None
+        elif self._in_snippet:
+            self.snippets.append("".join(self._buf).strip())
+            self._in_snippet = False
+
+
+def _parse_ddg_results(page: str, limit: int) -> list[dict]:
+    parser = _DdgParser()
+    parser.feed(page)
+    out = []
+    for i, (title, href) in enumerate(parser.links[:limit]):
+        # DDG wraps targets: //duckduckgo.com/l/?uddg=<urlencoded>
+        if "uddg=" in href:
+            href = urllib.parse.unquote(
+                href.split("uddg=", 1)[1].split("&", 1)[0])
+        if not href.startswith(("http://", "https://")):
+            continue
+        snippet = (parser.snippets[i] if i < len(parser.snippets) else "")
+        out.append({"title": title[:160], "url": href,
+                    "snippet": " ".join(snippet.split())[:280]})
+    return out
+
+
+class _BingParser(HTMLParser):
+    """Collect organic results from Bing's li.b_algo blocks: the h2
+    link (a bing.com/ck/a redirect whose u= param is base64 of the
+    real URL) and the caption paragraph."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.results: list[dict] = []
+        self._in_algo = False
+        self._in_h2 = False
+        self._href = None
+        self._title: list[str] = []
+        self._snippet: list[str] = []
+        self._in_p = False
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        cls = a.get("class") or ""
+        if tag == "li" and "b_algo" in cls:
+            self._in_algo = True
+            self._href = None
+            self._title = []
+            self._snippet = []
+        elif self._in_algo and tag == "h2":
+            self._in_h2 = True
+        elif self._in_algo and self._in_h2 and tag == "a":
+            self._href = a.get("href") or ""
+        elif self._in_algo and tag == "p":
+            self._in_p = True
+
+    def handle_data(self, data):
+        if self._in_h2 and self._href is not None:
+            self._title.append(data)
+        elif self._in_p:
+            self._snippet.append(data)
+
+    def handle_endtag(self, tag):
+        if tag == "h2":
+            self._in_h2 = False
+        elif tag == "p":
+            self._in_p = False
+        elif tag == "li" and self._in_algo:
+            self._in_algo = False
+            url = _unwrap_bing_url(self._href or "")
+            if url:
+                self.results.append({
+                    "title": "".join(self._title).strip()[:160],
+                    "url": url,
+                    "snippet": " ".join(
+                        "".join(self._snippet).split())[:280]})
+
+
+def _unwrap_bing_url(href: str) -> str:
+    if "u=a1" in href:
+        import base64 as _b64
+        enc = href.split("u=a1", 1)[1].split("&", 1)[0]
+        enc += "=" * (-len(enc) % 4)
+        try:
+            return _b64.urlsafe_b64decode(enc).decode("utf-8", "replace")
+        except Exception:  # noqa: BLE001 — fall through to raw href
+            pass
+    return href if href.startswith(("http://", "https://")) else ""
+
+
+def _parse_bing_results(page: str, limit: int) -> list[dict]:
+    parser = _BingParser()
+    parser.feed(page)
+    return [r for r in parser.results if r["title"]][:limit]
+
+
+_SEARCH_STOPWORDS = {"the", "a", "an", "for", "of", "to", "in", "on",
+                     "what", "is", "are", "how", "latest", "current",
+                     "new", "best", "search", "internet", "online"}
+
+
+def _relevant(results: list[dict], query: str) -> list[dict]:
+    """Deterministic relevance gate: keep only results whose title
+    or snippet mentions a significant query term. Datacenter-IP
+    SERPs sometimes return off-topic filler (Bing served Zoom
+    results for a Kubernetes query, Nov 29, 2026) — filtered-out
+    engines fall through to the next one instead of poisoning
+    Ember's answer."""
+    terms = [t for t in "".join(
+        ch if ch.isalnum() else " " for ch in query.lower()).split()
+        if len(t) > 2 and t not in _SEARCH_STOPWORDS]
+    if not terms:
+        return results
+    out = []
+    for r in results:
+        hay = (r.get("title", "") + " " + r.get("snippet", "")).lower()
+        if any(t in hay for t in terms):
+            out.append(r)
+    return out
+
+
+def _shape_wikipedia(data: dict, limit: int) -> list[dict]:
+    """Wikipedia list=search JSON -> title/url/snippet rows."""
+    import re as _re
+    out = []
+    for hit in (data.get("query", {}).get("search") or [])[:limit]:
+        title = hit.get("title") or ""
+        snippet = _re.sub(r"<[^>]+>", "", hit.get("snippet") or "")
+        out.append({
+            "title": title[:160],
+            "url": "https://en.wikipedia.org/wiki/"
+                   + urllib.parse.quote(title.replace(" ", "_")),
+            "snippet": " ".join(snippet.split())[:280]})
+    return out
 
 
 class BoardStore:
@@ -1409,6 +1579,48 @@ class CubeTools:
         nothing), and results are shaped/trimmed before Ember sees them."""
         raise NotImplementedError
 
+    # ------------------------------------------------ SysOps IaC tools
+    def list_sysops_automations(self) -> dict:
+        """The SysOps automation catalog (Ansible/Terraform/local/RPA
+        executors, each with a checkpoint policy). Read-only."""
+        return self._sysops_automations()
+
+    def _sysops_automations(self) -> dict:
+        raise NotImplementedError
+
+    def run_sysops_automation(self, automation: str,
+                              approval_token: str = "") -> dict:
+        """Run one SysOps automation by name or id. Same gate as
+        run_workflow: no valid single-use approval token, no run.
+        SysOps dry-runs first (ansible --check / terraform plan),
+        then applies; every step is logged and the change is
+        registered in the CMDB. human_only automations are refused
+        by SysOps itself."""
+        if not self.tokens.consume(approval_token):
+            raise ApprovalError(
+                "run_sysops_automation refused: no valid human "
+                "approval token. Ember proposes; a human approves; "
+                "only then does this unlock.")
+        if not str(automation or "").strip():
+            raise ValueError(
+                "run_sysops_automation needs an automation name or id")
+        return self._run_sysops(str(automation).strip())
+
+    def _run_sysops(self, automation: str) -> dict:
+        raise NotImplementedError
+
+    def get_sysops_run(self, run_id) -> dict:
+        """Re-read a SysOps run's status (verifier ground truth)."""
+        return self._sysops_run(run_id)
+
+    def _sysops_run(self, run_id) -> dict:
+        raise NotImplementedError
+
+    def web_search(self, query: str, max_results: int = 5) -> dict:
+        """Deterministic web search (no model runs): title/url/snippet
+        rows Ember must cite. Read-only; no approval token needed."""
+        raise NotImplementedError
+
     # ------------------------------------------------------------- dispatch
     def call(self, name: str, arguments: dict) -> dict:
         if name == "list_workflows":
@@ -1421,6 +1633,9 @@ class CubeTools:
                                      arguments.get("approval_token", ""))
         if name == "get_run_status":
             return self.get_run_status(arguments.get("run_id", ""))
+        if name == "web_search":
+            return self.web_search(arguments.get("query", ""),
+                                   arguments.get("max_results") or 5)
         if name == "file_tickets":
             return self.file_tickets(arguments.get("tickets") or [],
                                      arguments.get("approval_token", ""),
@@ -1476,6 +1691,12 @@ class CubeTools:
         if name == "ask_paralegal":
             return self.ask_paralegal(
                 arguments.get("question", ""))
+        if name == "list_sysops_automations":
+            return self.list_sysops_automations()
+        if name == "run_sysops_automation":
+            return self.run_sysops_automation(
+                arguments.get("automation", ""),
+                arguments.get("approval_token", ""))
         if name in READ_TOOLS or name in self._extra_read_tools:
             return self._read_tool(name, arguments or {})
         raise ValueError(f"unknown tool: {name}")
@@ -1501,6 +1722,27 @@ class FixtureCubeTools(CubeTools):
                 f"{'s' if open_inc != 1 else ''} (fixture data)")
         return {"line": line, "components_up": int(up), "components_total": int(total),
                 "open_incidents": open_inc}
+
+    def web_search(self, query: str, max_results: int = 5) -> dict:
+        q = (query or "").strip()
+        if not q:
+            raise ValueError("web_search needs a non-empty query")
+        n = max(1, min(int(max_results or 5), 8))
+        results = [
+            {"title": f"{q} — overview (fixture)",
+             "url": "https://example.org/search/overview",
+             "snippet": f"Fixture result about {q}: the deterministic "
+                        "stand-in used by tests and offline runs."},
+            {"title": f"{q} — reference (fixture)",
+             "url": "https://example.org/search/reference",
+             "snippet": f"Second fixture result for {q} with citable "
+                        "detail for the summary."},
+            {"title": f"{q} — changelog (fixture)",
+             "url": "https://example.org/search/changelog",
+             "snippet": f"Third fixture result for {q}."},
+        ][:n]
+        return {"query": q, "count": len(results), "results": results,
+                "source": "fixture (offline stand-in)"}
 
     def _read_tool(self, name: str, arguments: dict) -> dict:
         sample = self.reads_fixture.get(name)
@@ -1529,6 +1771,59 @@ class FixtureCubeTools(CubeTools):
 
     def get_run_status(self, run_id: str) -> dict:
         return self.runs.get(run_id, {"run_id": run_id, "status": "UNKNOWN"})
+
+    _FIXTURE_AUTOS = [
+        {"id": 7, "name": "Patch servers & network devices (Ansible)",
+         "executor": "ansible", "checkpoint": "supervisor",
+         "risk": "low",
+         "description": "Fixture Ansible patching automation."},
+        {"id": 8, "name": "Deploy Kubernetes container (Terraform)",
+         "executor": "terraform", "checkpoint": "supervisor",
+         "risk": "low",
+         "description": "Fixture Terraform Kubernetes automation."},
+        {"id": 4, "name": "Provision server (Terraform)",
+         "executor": "terraform", "checkpoint": "human_only",
+         "risk": "high",
+         "description": "Fixture human-only automation."},
+    ]
+
+    def _sysops_automations(self) -> dict:
+        autos = json.loads(json.dumps(self._FIXTURE_AUTOS))
+        return {"automations": autos, "count": len(autos),
+                "note": "fixture catalog"}
+
+    def _run_sysops(self, automation: str) -> dict:
+        match = next(
+            (a for a in self._FIXTURE_AUTOS
+             if str(a["id"]) == automation
+             or a["name"].lower() == automation.lower()), None)
+        if match is None:
+            raise ValueError(f"unknown SysOps automation: {automation}")
+        if match["checkpoint"] == "human_only":
+            raise ValueError(
+                "human-only automation: cannot be run by the agent")
+        self._seq += 1
+        run_id = f"sysops-sim-{self._seq:03d}"
+        result = {
+            "run_id": run_id, "automation": match["name"],
+            "executor": match["executor"], "status": "executed",
+            "steps": [
+                {"phase": "pre_checks", "exit": 0,
+                 "output_tail": "fixture dry-run: no failures"},
+                {"phase": "actions", "exit": 0,
+                 "output_tail": "fixture apply: complete"},
+                {"phase": "post_checks", "exit": 0,
+                 "output_tail": "fixture post-check: ok"}],
+            "note": "fixture SysOps run — simulated, nothing executed."}
+        self.runs[run_id] = result
+        return result
+
+    def _sysops_run(self, run_id) -> dict:
+        r = self.runs.get(str(run_id))
+        if r is None:
+            return {"run_id": run_id, "status": "UNKNOWN"}
+        return {"run_id": r["run_id"], "status": r["status"],
+                "automation": r.get("automation")}
 
     def _create_agent(self, clean: dict) -> dict:
         self._seq += 1
@@ -1793,6 +2088,10 @@ class HttpCubeTools(CubeTools):
             "AP_PROJECT_ID", "R4KLbLXTv040pofVBOvkz")
         self.ap_token_path = os.environ.get(
             "AP_TOKEN_PATH", "/root/metatron/.ap-admin-token")
+        # SysOps IaC tools (Nov 29, 2026): direct HTTP to the SysOps
+        # service — its automation catalog + gated run endpoint.
+        self.sysops_url = os.environ.get(
+            "SYSOPS_URL", "http://127.0.0.1:8016")
         # MCP discovery (Nov 26, 2026): eligible bus tools discovered
         # at startup, cached, refreshed on TTL. None = not (yet)
         # discovered -> static catalog fallback.
@@ -1808,8 +2107,11 @@ class HttpCubeTools(CubeTools):
         """(Re)discover eligible bus tools. On failure the previous
         state is kept (None at first -> static fallback)."""
         from .mcp_discovery import discover_bus_tools
+        # Fail-closed: only human-classified read tools (READ_TOOLS)
+        # are exposed; a new bus tool stays hidden until classified
+        # (review fix, Nov 28, 2026).
         found = discover_bus_tools(self.mcp_url, self._mcp_key(),
-                                   timeout=5)
+                                   timeout=5, allowlist=READ_TOOLS)
         if found is not None:
             self._discovered = found
             self._discovered_at = time.time()
@@ -1830,18 +2132,16 @@ class HttpCubeTools(CubeTools):
                              LOCAL_ONLY_TOOLS)
 
     def discovery_state(self) -> dict:
-        from .mcp_discovery import EXCLUDED_BUS_TOOLS, LAST_QUARANTINED
+        from .mcp_discovery import EXCLUDED_BUS_TOOLS
         if self._discovered:
             return {"source": "mcp-bus-discovery",
                     "discovered_tools": len(self._discovered),
                     "bus_url": self.mcp_url,
-                    "excluded_tools": sorted(EXCLUDED_BUS_TOOLS),
-                    "quarantined_tools": list(LAST_QUARANTINED)}
+                    "excluded_tools": sorted(EXCLUDED_BUS_TOOLS)}
         return {"source": "static-catalog-fallback",
                 "discovered_tools": 0,
                 "bus_url": self.mcp_url,
-                "excluded_tools": sorted(EXCLUDED_BUS_TOOLS),
-                "quarantined_tools": list(LAST_QUARANTINED)}
+                "excluded_tools": sorted(EXCLUDED_BUS_TOOLS)}
 
     # ------------------------------------------------------------- MCP Bus
     def _mcp_key(self) -> str:
@@ -1905,6 +2205,64 @@ class HttpCubeTools(CubeTools):
         with urllib.request.urlopen(req, timeout=30) as r:
             return json.load(r)
 
+    _BROWSER_UA = ("Mozilla/5.0 (X11; Linux x86_64) "
+                   "AppleWebKit/537.36 (KHTML, like Gecko) "
+                   "Chrome/124.0 Safari/537.36")
+
+    def _fetch_text(self, url: str) -> str:
+        req = urllib.request.Request(
+            url, headers={"User-Agent": self._BROWSER_UA})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return r.read().decode("utf-8", "replace")
+
+    def web_search(self, query: str, max_results: int = 5) -> dict:
+        """Live web search (no key, no model): deterministic fetch +
+        parse across engines — DuckDuckGo HTML, then Bing organic,
+        then the Wikipedia search API. Datacenter IPs get throttled
+        by the HTML engines, hence the chain; the answering engine
+        is named in `source`. Returns title/url/snippet rows; Ember
+        cites the URLs. Snippets are leads, not proof."""
+        q = (query or "").strip()
+        if not q:
+            raise ValueError("web_search needs a non-empty query")
+        n = max(1, min(int(max_results or 5), 8))
+        errors = []
+        engines = [
+            ("DuckDuckGo web search",
+             "https://html.duckduckgo.com/html/?q="
+             + urllib.parse.quote_plus(q),
+             lambda page: _parse_ddg_results(page, n)),
+            ("Bing web search",
+             "https://www.bing.com/search?q="
+             + urllib.parse.quote_plus(q) + f"&count={n}",
+             lambda page: _parse_bing_results(page, n)),
+        ]
+        for source, url, parse in engines:
+            try:
+                results = _relevant(parse(self._fetch_text(url)), q)
+            except Exception as e:  # noqa: BLE001 — try next engine
+                errors.append(f"{source}: {e}")
+                continue
+            if results:
+                return {"query": q, "count": len(results),
+                        "results": results, "source": source}
+            errors.append(f"{source}: no relevant results")
+        try:
+            data = self._get_json(
+                "https://en.wikipedia.org/w/api.php?action=query"
+                "&list=search&format=json&srlimit=" + str(n)
+                + "&srsearch=" + urllib.parse.quote_plus(q))
+            results = _shape_wikipedia(data, n)
+            if results:
+                return {"query": q, "count": len(results),
+                        "results": results,
+                        "source": "Wikipedia search"}
+            errors.append("Wikipedia search: no results")
+        except Exception as e:  # noqa: BLE001
+            errors.append(f"Wikipedia search: {e}")
+        raise RuntimeError("web search failed on all engines ("
+                           + "; ".join(errors) + ")")
+
     def _post_json(self, url: str, body: dict) -> dict:
         req = urllib.request.Request(
             url, data=json.dumps(body).encode(), method="POST",
@@ -1913,6 +2271,50 @@ class HttpCubeTools(CubeTools):
         with urllib.request.urlopen(req, timeout=300) as r:
             raw = r.read().decode()
             return json.loads(raw) if raw else {}
+
+    # ------------------------------------------------ SysOps IaC (HTTP)
+    def _sysops_automations(self) -> dict:
+        data = self._get_json(self.sysops_url + "/api/automations")
+        autos = [{k: a.get(k) for k in
+                  ("id", "name", "executor", "checkpoint", "risk",
+                   "description")}
+                 for a in data.get("automations", [])]
+        return {"automations": autos, "count": len(autos)}
+
+    def _run_sysops(self, automation: str) -> dict:
+        autos = self._sysops_automations()["automations"]
+        match = next(
+            (a for a in autos
+             if str(a["id"]) == automation
+             or str(a["name"]).lower() == automation.lower()), None)
+        if match is None:
+            raise ValueError(f"unknown SysOps automation: {automation}")
+        if match.get("checkpoint") == "human_only":
+            raise ValueError(
+                "human-only automation: cannot be run by the agent")
+        # MAC's human approval IS the supervisor approval: SysOps runs
+        # the dry-run (pre_checks) and then applies in one execution,
+        # logging every step and registering the CMDB change.
+        out = self._post_json(
+            f"{self.sysops_url}/api/automations/{match['id']}/run",
+            {"asset_id": 1, "approved_by": "MAC (human-approved)"})
+        steps = [{"phase": e.get("phase"), "exit": e.get("exit"),
+                  "output_tail": str(e.get("out") or e.get("err")
+                                     or "")[-400:]}
+                 for e in out.get("log", [])]
+        return {"run_id": out.get("run_id"),
+                "automation": match["name"],
+                "executor": match.get("executor"),
+                "status": out.get("status"), "steps": steps}
+
+    def _sysops_run(self, run_id) -> dict:
+        data = self._get_json(self.sysops_url + "/api/runs")
+        for r in data.get("runs", []):
+            if str(r.get("id")) == str(run_id):
+                return {"run_id": r.get("id"),
+                        "status": r.get("status"),
+                        "automation_id": r.get("automation_id")}
+        return {"run_id": run_id, "status": "UNKNOWN"}
 
     def get_watcher_status(self) -> dict:
         data = self._get_json(self.overview_url)
@@ -1945,23 +2347,77 @@ class HttpCubeTools(CubeTools):
                 "open_incidents": open_inc, "recent_incidents": incidents,
                 "host": host, "sampled_at": str(data.get("sampled_at") or "")[:30]}
 
+    def _ap_latest_run(self, flow_id: str) -> dict | None:
+        """Newest Activepieces run for a flow, or None when the RPA
+        API cannot confirm (unreachable, bad payload). Read-only.
+        Used to report a workflow run's REAL status instead of
+        assuming the webhook POST meant success (review fix,
+        Nov 28, 2026)."""
+        try:
+            from .agent_builder import _ap_call
+            out = _ap_call(
+                self.ap_api_base, self._ap_token(), "GET",
+                f"/flow-runs?flowId={flow_id}"
+                f"&projectId={self.ap_project}&limit=1")
+            runs = out.get("data") or []
+            return runs[0] if runs else None
+        except Exception:  # noqa: BLE001 — unconfirmed, never fake it
+            return None
+
     def _execute(self, workflow_id: str, inputs: dict) -> dict:
         flow_id = self._flow_ids.get(workflow_id)
         if not flow_id:
             raise ValueError(f"workflow {workflow_id} has no production flow yet")
+        before = self._ap_latest_run(flow_id)
+        before_id = (before or {}).get("id")
         out = self._post_json(f"{self.webhook_base}/{flow_id}/sync", inputs)
-        run_id = out.get("run_id") or flow_id
-        # "SUCCEEDED" here means the sync webhook answered without an
-        # HTTP error; the run status itself is not polled. `confirmed_by`
-        # says so, and the verifier words its check accordingly.
-        result = {"run_id": run_id, "workflow_id": workflow_id,
-                  "status": "SUCCEEDED", "result": out,
-                  "confirmed_by": "sync-webhook-response"}
+        # The sync webhook waits for the flow, but its HTTP success
+        # is not the flow's success: read the run's real status
+        # back from Activepieces. Poll briefly for the new run to
+        # appear and finish.
+        run = None
+        for _ in range(6):
+            cand = self._ap_latest_run(flow_id)
+            if cand and cand.get("id") != before_id:
+                run = cand
+                if str(run.get("status") or "").upper() != "RUNNING":
+                    break
+            time.sleep(1)
+        if run is not None:
+            run_id = str(run.get("id") or out.get("run_id") or flow_id)
+            status = str(run.get("status") or "UNKNOWN").upper()
+            result = {"run_id": run_id, "workflow_id": workflow_id,
+                      "status": status, "result": out}
+            if status != "SUCCEEDED":
+                failed = run.get("failedStep") or ""
+                result["error"] = (
+                    f"flow run {run_id} finished {status}"
+                    + (f" (failed step: {failed})" if failed else "")
+                    + " — see the RPA console")
+        else:
+            run_id = str(out.get("run_id") or flow_id)
+            result = {"run_id": run_id, "workflow_id": workflow_id,
+                      "status": "UNCONFIRMED", "result": out,
+                      "error": "flow run status could not be confirmed "
+                               "via the RPA API — check the RPA console"}
         self.runs[run_id] = result
         return result
 
     def get_run_status(self, run_id: str) -> dict:
-        return self.runs.get(run_id, {"run_id": run_id, "status": "UNKNOWN"})
+        if run_id in self.runs:
+            return self.runs[run_id]
+        try:
+            from .agent_builder import _ap_call
+            run = _ap_call(self.ap_api_base, self._ap_token(), "GET",
+                           f"/flow-runs/{run_id}")
+            if run and run.get("id"):
+                return {"run_id": run_id,
+                        "status": str(run.get("status")
+                                      or "UNKNOWN").upper(),
+                        "flow_id": run.get("flowId")}
+        except Exception:  # noqa: BLE001 — fall through to UNKNOWN
+            pass
+        return {"run_id": run_id, "status": "UNKNOWN"}
 
     # ------------------------------------------------- Agent Builder
     def _ap_token(self) -> str:

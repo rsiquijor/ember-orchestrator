@@ -27,14 +27,14 @@ class TestCollapse(unittest.TestCase):
     def test_panels_have_collapsible_structure(self):
         page = read_page()
         for pid in ("sugPanel", "goalPanel", "afPanel", "exPanel",
-                    "howWrap"):
+                    "howWrap", "docPanel"):
             self.assertIn(f'id="{pid}"', page, pid)
         # One collapsible header + chevron per auxiliary panel.
-        self.assertEqual(page.count('class="panel-head coll-head"'), 2)
+        self.assertEqual(page.count('class="panel-head coll-head"'), 3)
         self.assertEqual(page.count('class="af-head font-mono2 coll-head"'), 3)
-        self.assertEqual(page.count('<span class="coll-chev">▾</span>'), 5)
-        # Bodies wrapped: 5 coll-body elements in markup.
-        self.assertEqual(page.count('class="coll-body"'), 4)
+        self.assertEqual(page.count('<span class="coll-chev">▾</span>'), 6)
+        # Bodies wrapped: 6 coll-body elements in markup.
+        self.assertEqual(page.count('class="coll-body"'), 5)
         self.assertEqual(page.count('class="how-strip coll-body"'), 1)
         # Collapse CSS present.
         for marker in (".coll-body { display: none; }",
@@ -70,7 +70,8 @@ class TestCollapse(unittest.TestCase):
         page = read_page()
         for marker in ("function setPanelOpen(", "function wireCollapsible(",
                        "function maybeExpand(",
-                       '["sugPanel","goalPanel","afPanel","exPanel","howWrap"]'
+                       '["sugPanel","goalPanel","afPanel","exPanel",'
+                       '"howWrap","docPanel"]'
                        ".forEach(id=>wireCollapsible($(id)))"):
             self.assertIn(marker, page, marker)
         # Both toggle wirings are keyboard accessible.
@@ -197,7 +198,9 @@ class TestCollapse(unittest.TestCase):
         # Content stays selectable: the property appears only in the
         # two control rules above (prefixed + standard, twice) — no
         # global/body opt-out.
-        self.assertEqual(page.count("user-select"), 4)
+        # 4 on the collapse toggles + 1 on the auto-approve label
+        # (Nov 29, 2026 staged lifecycle).
+        self.assertEqual(page.count("user-select"), 5)
         # Pointer press on the div toggles can't start a selection
         # or focus-scroll; keyboard activation untouched.
         self.assertGreaterEqual(

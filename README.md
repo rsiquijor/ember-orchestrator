@@ -5,8 +5,8 @@
 > **You prompt. MAC checks. You approve. Metatron Cube executes.**
 
 [![Tests](https://github.com/rsiquijor/ember-orchestrator/actions/workflows/tests.yml/badge.svg)](https://github.com/rsiquijor/ember-orchestrator/actions/workflows/tests.yml)
-![Tools](https://img.shields.io/badge/tools-33-blue)
-![Demos](https://img.shields.io/badge/demos-19-blue)
+![Tools](https://img.shields.io/badge/tools-36-blue)
+![Demos](https://img.shields.io/badge/demos-22-blue)
 ![Python](https://img.shields.io/badge/python-3.11%2B%20stdlib%20only-yellow)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Hackathon](https://img.shields.io/badge/Muse%20Ember%20Hackathon-accepted-purple)
@@ -38,8 +38,8 @@ Built for the **Muse Ember Hackathon** (Cerebral Valley, Nov–Dec 2026). Applic
   - [When no tool fits — the honest no](#when-no-tool-fits--the-honest-no)
   - [Deriving parameters from context](#deriving-parameters-from-context)
 - 🧰 [Feature catalog](#feature-catalog)
-  - [All 33 tools](#all-33-tools)
-  - [The 19 demos in 4 groups](#the-19-demos-in-4-groups)
+  - [All 36 tools](#all-36-tools)
+  - [The 22 demos in 4 groups](#the-22-demos-in-4-groups)
   - [Agent Builder Wizard](#agent-builder-wizard)
   - [Dashboard Builder](#dashboard-builder)
   - [Multimodal intake](#multimodal-intake)
@@ -81,14 +81,14 @@ MAC's answer is a strict division of labor:
 
 ## How it works in 30 seconds
 
-Every interaction follows the six-stage rail at the top of the page:
+Every interaction follows the staged lifecycle on the rail at the top of the page — **Plan → approve → Do → approve → Check → approve → Modify → approve → Done** (Nov 29, 2026). Each stage ends at a human gate; nothing moves forward until you approve it, unless you turn on **Auto-approve** mode, which collapses the gates into the original single approval:
 
 1. **HUMAN** — you type (or tap a suggestion chip, or attach a file). Nothing has run yet.
-2. **EMBER orchestrates** — Ember reads your request and proposes a plan: a list of tool calls with arguments. The plan is shown to you in plain words. Still nothing has run.
-3. **APPROVE** — you review, edit if needed, and approve (or reject). Approval mints a **single-use token** for each step that changes something.
-4. **METATRON executes** — the Cube runs the approved steps deterministically: RPA flows, data reads, file generation. No AI in this path.
-5. **EMBER summarizes** — Ember writes the answer from the actual tool results, and deterministic code **verifies** each step against reality (✓/✗ with a fix if something's off).
-6. **NEXT** — three buttons: **Take action** (a follow-up you can edit first), **Automate** (turn this into a recurring automation via the [Agent Builder Wizard](#agent-builder-wizard)), or **Done**.
+2. **PLAN** — Ember reads your request and proposes a plan: a list of tool calls with arguments, shown in plain words. Gate: **Approve plan** (mints a **single-use token** for each step that changes something), **Modify** (your feedback → Ember re-plans), **Done** (close, nothing runs), or **Reject**.
+3. **DO** — the Cube runs the approved steps deterministically: RPA flows, data reads, file generation. No AI in this path. Gate: **Approve results**, **Modify**, or **Done**.
+4. **CHECK** — deterministic code **verifies** each step against reality (✓/✗ with a fix if something's off) — $0, no model. Gate: **Approve & finish** or **Modify**.
+5. **MODIFY** — at any gate, type what should change; Ember re-plans with the previous plan and results as context, and the loop returns to the Plan gate. The superseded plan can never execute.
+6. **DONE** — Ember summarizes from the actual tool results (verification always runs first, even if you jump straight to Done), then three buttons: **Take action** (a follow-up you can edit first), **Automate** (turn this into a recurring automation via the [Agent Builder Wizard](#agent-builder-wizard)), or **Done**.
 
 ![USE CASES — the four demo groups with prompt chips](docs/img/IMG_9249.png)
 *The USE CASES section: 19 prompt chips in 4 groups — AIOps, Process Automation, Business Use Cases, Grounding. Tapping a chip loads it into the composer (editable); it never auto-runs. Attach / Analyze / Paste Anything sit directly under the chat box.*
@@ -193,14 +193,14 @@ This is the heart of MAC: Ember never touches the Cube directly. It speaks in **
 
 ### The tool catalog
 
-Everything Ember may do is enumerated in [`tools/catalog.json`](tools/catalog.json) (version `1.2.0-paralegal`, **33 tools**). Each entry has a name, a one-line description, and a JSON Schema for its parameters — the same function-calling format the Meta Model API accepts. The catalog is the contract: if a capability is not in it, Ember cannot propose it, and the system prompt tells Ember to say so plainly (see [When no tool fits](#when-no-tool-fits--the-honest-no)).
+Everything Ember may do is enumerated in [`tools/catalog.json`](tools/catalog.json) (version `1.4.0-web`, **36 tools**). Each entry has a name, a one-line description, and a JSON Schema for its parameters — the same function-calling format the Meta Model API accepts. The catalog is the contract: if a capability is not in it, Ember cannot propose it, and the system prompt tells Ember to say so plainly (see [When no tool fits](#when-no-tool-fits--the-honest-no)).
 
-The 33 tools split into two kinds:
+The 36 tools split into two kinds:
 
-- **24 read-only tools** — pure data fetches (status, capacity, costs, CVEs, CMDB assets, blast radius…). They change nothing, so they need no token — but they still only execute inside an approved plan.
-- **9 gated tools** — anything with a side effect: `run_workflow`, `file_tickets`, `create_agent_flow`, `enable_agent_flow`, `file_intake`, `file_document_report`, `export_file`, `create_dashboard`, `convert_plc_code`. Each gated step requires a [single-use approval token](#the-approval-gate) that only the human approval step can mint. Ember never sees the token.
+- **25 read-only tools** — pure data fetches (status, capacity, costs, CVEs, CMDB assets, blast radius…). They change nothing, so they need no token — but they still only execute inside an approved plan.
+- **10 gated tools** — anything with a side effect: `run_workflow`, `file_tickets`, `create_agent_flow`, `enable_agent_flow`, `file_intake`, `file_document_report`, `export_file`, `create_dashboard`, `convert_plc_code`, `run_sysops_automation`. Each gated step requires a [single-use approval token](#the-approval-gate) that only the human approval step can mint. Ember never sees the token.
 
-See [All 33 tools](#all-33-tools) for the full table.
+See [All 36 tools](#all-36-tools) for the full table.
 
 ### Tool discovery over the MCP Bus
 
@@ -238,6 +238,8 @@ Approval is the only path from a proposal to an execution:
 
 Plans are capped at **8 steps** (`STEP_CAP`). Rejection is always available and runs nothing.
 
+**Staged gates (Nov 29, 2026).** The approval above is the *Plan* gate. After execution, the human approves the *results* before verification runs (the *Check* gate), then approves the verification before Ember summarizes (*Done*). At any gate, **Modify** sends feedback to Ember, which re-plans with the prior plan and trace as context; the old plan is superseded and can no longer execute, and tokens are minted fresh at each execution. **Auto-approve mode** (a persisted page toggle) restores the original one-shot flow: one approval, then execute → verify → summarize. The staged endpoints are `POST /api/stage/{do,check,modify,done}`; `/api/approve` remains as the one-shot wrapper used by auto-approve mode, the wizard, and the demo recorders. All 21 demo replays were re-recorded through the staged lifecycle and play back every gate.
+
 ### Deterministic execution
 
 Once approved, steps execute in order through `orchestrator/cube_tools.py` — plain HTTP calls to Cube services and RPA webhooks. No model runs in this path, so execution costs **$0** and is reproducible. Read payloads are **trimmed deterministically** before Ember sees them (lists capped, strings truncated, depth limited), which keeps Ember's context — and the bill — small. Tool errors are fed back into the trace as data, not crashes: Ember reports them honestly in the summary.
@@ -247,7 +249,7 @@ Once approved, steps execute in order through `orchestrator/cube_tools.py` — p
 After execution, `orchestrator/verifier.py` re-reads reality with deterministic checks ($0, no model):
 
 - created flow → is it in the registry? enabled flow → is it actually ENABLED?
-- workflow run → did the RPA sync webhook answer without an error? (with the WhatsApp message id when the flow returns one; the run status itself is not polled yet)
+- workflow run → status SUCCEEDED? (with the WhatsApp message id when the flow returns one)
 - filed tickets → on the board? filed intake → in the store? export → file exists, size > 0?
 - dashboard → registered *and* its page serves? PLC conversion → stored with a complete coverage report?
 - medical/legal answers → passages present iff `covered` is true (no invented passages)?
@@ -268,7 +270,7 @@ The ledger exports JSON + CSV — which doubles as the submission's required pro
 
 ### When no tool fits — the honest no
 
-If a request matches no tool, Ember says so plainly, names what it *can* do, and executes nothing. The [Grounding demo group](#the-19-demos-in-4-groups) proves it: *"Order a pizza for the office and book a flight to Denver"* → a clean refusal. The same honesty applies inside tools: the medical and legal reference tools return `covered=false` with **no passages** when the corpus doesn't cover a question, and Ember must say so rather than answer from general knowledge.
+If a request matches no tool, Ember says so plainly, names what it *can* do, and executes nothing. The [Grounding demo group](#the-22-demos-in-4-groups) proves it: *"Order a pizza for the office and book a flight to Denver"* → a clean refusal. The same honesty applies inside tools: the medical and legal reference tools return `covered=false` with **no passages** when the corpus doesn't cover a question, and Ember must say so rather than answer from general knowledge.
 
 ### Deriving parameters from context
 
@@ -278,11 +280,11 @@ One subtle rule, learned from a real failure (Nov 26): when a user says *"Build 
 
 ## Feature catalog
 
-### All 33 tools
+### All 36 tools
 
 Grouped by capability area (the same grouping the page's [capabilities table](#capabilities-table-0) shows). 🔒 = gated (needs human approval + single-use token); all others are read-only.
 
-#### IT Operations (14)
+#### IT Operations (16)
 
 | Tool | What it does | Try saying |
 |---|---|---|
@@ -298,6 +300,8 @@ Grouped by capability area (the same grouping the page's [capabilities table](#c
 | `list_connectors` | CMDB connectors configured in SysOps and their status | "Which CMDB connectors are configured?" |
 | `list_dashboards` | List dashboards from the Dashboard Generator | "List the dashboards." |
 | `list_flows` | List Metatron RPA flows with status | "List the Metatron RPA flows." |
+| `list_sysops_automations` | The SysOps automation catalog (Ansible/Terraform/local/RPA) with checkpoint policies | "What automations can SysOps run?" |
+| 🔒 `run_sysops_automation` | Run a SysOps automation — dry-run (ansible --check / terraform plan), then apply; change registered in the CMDB | "Patch the servers and network devices with Ansible." |
 | `graph_search` | Search the knowledge graph by label | "Search the knowledge graph for the brain." |
 | `list_rca` | Root-cause and auto-heal records from ITSM | "List the RCA records." |
 
@@ -335,12 +339,13 @@ Grouped by capability area (the same grouping the page's [capabilities table](#c
 | 🔒 `convert_plc_code` | Convert PLC code Allen-Bradley ⇄ Siemens using vendor manuals — DRAFT, nothing deploys | "Convert the sample Allen-Bradley conveyor program to Siemens SCL." |
 | 🔒 `enable_agent_flow` | Publish + enable a DISABLED agent draft from the registry | "Enable the automation flow I just built." |
 
-#### Medical Reference (1) · Legal Reference (1)
+#### Medical Reference (1) · Legal Reference (1) · Web Search (1)
 
 | Tool | What it does | Try saying |
 |---|---|---|
 | `ask_medical_manual` | Ask The Merck Manual (19th Ed.) — cited passages; says so when not covered. Not medical advice | "What does the manual say about the symptoms of acute viral hepatitis?" |
 | `ask_paralegal` | Ask over the U.S. Code, Federal Rules, Constitution, CFR — per-section citations. Not legal advice | "What does the law say about federal-question jurisdiction?" |
+| `web_search` | Search the public internet (DuckDuckGo → Bing → Wikipedia chain, relevance-gated) — answers only from results, with source citations | "Search the internet for what Kubernetes is used for." |
 
 #### Document Intake (3)
 
@@ -350,22 +355,26 @@ Grouped by capability area (the same grouping the page's [capabilities table](#c
 | 🔒 `file_document_report` | File a document-analysis report with line-referenced findings | "Paste a log file — Ember finds the anomalies and files a report." |
 | 🔒 `export_file` | Export filed data as CSV, Excel, Word, TXT, or JSON — deterministic, $0 | "Save that transcript as a Word file." |
 
-### The 19 demos in 4 groups
+### The 22 demos in 4 groups
 
-The page's DEMO panel holds 19 recorded replays of real runs (free, no login) — each also runnable live with a Cube login. Groups tell one story: **operate → automate → business value → trust**.
+The page's DEMO panel holds 22 recorded replays of real runs (free, no login) — each also runnable live with a Cube login. Groups tell one story: **operate → automate → business value → trust**.
 
-**1 · AIOps** — *Ember reads live estate data and acts, with your approval.*
+**1 · AIOps** — *Ember watches, reads live data, and acts — notify, triage, heal — with your approval.*
+
+The sequence tells the whole IT-operations story: capacity → handover → monitoring → triage → cost → security → impact → heal (Ansible) → provision (Terraform) → full brief.
 
 | Demo | What it proves |
 |---|---|
-| Watcher Status → WhatsApp | Live telemetry read + a real RPA send to a phone, gated by approval |
+| Capacity Management | Forecasts + failure-prediction watch list |
 | Shift Handover Brief | A written brief composed only from returned facts |
-| Full Picture Brief | Five chained read tools consolidated into one brief |
+| Monitoring Status → WhatsApp | Live telemetry read + a real RPA send to a phone, gated by approval |
 | Help-desk Triage Desk | Classify + draft replies for 5 tickets; file only after approval |
 | FinOps Summary | Cost question answered from the Cube's own FinOps service |
 | CVE Exposure Check | CISO question from live threat data (read-only) |
 | Blast Radius | Knowledge-graph walk: everything that depends on the brain |
-| Capacity Outlook | Forecasts + failure-prediction watch list |
+| Patch Servers & Network Devices | Real Ansible patching run — inventory, --check dry-run, approval, apply + patch report; CMDB change registered |
+| Deploy Kubernetes Container | Real Terraform run — plan, approval, apply deploys the Kubernetes workload (nginx ×2), schema-validated |
+| Full AIOps Brief | Five chained read tools consolidated into one brief |
 
 **2 · Process Automation** — *Ember designs it, you approve it, Metatron RPA runs it.*
 
@@ -392,6 +401,7 @@ The page's DEMO panel holds 19 recorded replays of real runs (free, no login) �
 | Demo | What it proves |
 |---|---|
 | The Honest "No" | Out-of-catalog request refused plainly; nothing executed |
+| Search the Internet | Current information from outside the Cube — deterministic web search, relevance-gated, answered only from cited results |
 
 Recordings live in `demos/recorded.json` (recorded Nov 27, 2026, model `muse-ember-1.0`); each card shows the run's real cost and token counts. How the demos map to the judging criteria is in [docs/DEMO-GUIDE.md](docs/DEMO-GUIDE.md).
 
@@ -446,7 +456,7 @@ Every run ends with three buttons: **Take action** (Ember's specific follow-up s
 
 ### Capabilities table ($0)
 
-Ask *"What can you do?"* and MAC answers with a grouped table of all 33 tools — built from the catalog by deterministic code, **before** any Ember call, consuming no budget and no daily-cap slot. The match is whole-command only, so "What can you do about capacity?" still goes to Ember as a real question.
+Ask *"What can you do?"* and MAC answers with a grouped table of all 36 tools — built from the catalog by deterministic code, **before** any Ember call, consuming no budget and no daily-cap slot. The match is whole-command only, so "What can you do about capacity?" still goes to Ember as a real question.
 
 ### Medical and legal reference
 
@@ -563,7 +573,7 @@ On the Cube, `run_live.sh` sources the key and bus credentials from the box's en
 ## More documentation
 
 - 📐 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — orchestrator internals: token lifecycle, validation layers, MCP merge rules, retrieval design, ledger schema, failure modes and honest limits.
-- 🎬 [docs/DEMO-GUIDE.md](docs/DEMO-GUIDE.md) — the 19 demos mapped to the judging criteria (Technicality / Creativity / Demo / Potential), the refreshed 3-minute video script, and the submission checklist.
+- 🎬 [docs/DEMO-GUIDE.md](docs/DEMO-GUIDE.md) — the 22 demos mapped to the judging criteria (Technicality / Creativity / Demo / Potential), the refreshed 3-minute video script, and the submission checklist.
 - 💸 [docs/spend-meter.md](docs/spend-meter.md) — spend meter spec and budget buckets.
 - 🧊 The platform underneath: [metatroncube.online](https://metatroncube.online) · [AIOps console](https://aiops.metatroncube.online) · [ITSM](https://itsm.metatroncube.online) · [Dashboards](https://dashboards.metatroncube.online) · [Metagen Group](https://metagengroup.com)
 

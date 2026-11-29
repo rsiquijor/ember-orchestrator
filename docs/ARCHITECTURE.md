@@ -91,8 +91,7 @@ Teaching errors: validators return specific, actionable messages ("at most 8 KPI
 
 `orchestrator/mcp_discovery.py`:
 
-1. **Fetch**: JSON-RPC `tools/list` to the bus with the Cube services key (`X-API-Key`), 5 s timeout in the live service (10 s function default).
-   Only known reads (`READ_TOOLS`) and tools the bus annotates `readOnlyHint: true` are admitted, because discovered tools run without an approval token; everything else is quarantined and listed as `quarantined_tools` in `/api/status`.
+1. **Fetch**: JSON-RPC `tools/list` to the bus with the Cube services key (`X-API-Key`), 10 s timeout.
 2. **Filter**: drop `EXCLUDED_BUS_TOOLS` (`create_ticket`, `knowledge_search`, `ask_cube` — non-Ember models) and anything starting with `ember_` (self-calls). Malformed entries are skipped; duplicate names deduped.
 3. **Convert**: bus `inputSchema` → Ember function schema; descriptions capped at 240 chars so a verbose bus tool can't blow up the prompt.
 4. **Merge** (`merge_schemas`): Ember-local tools (`LOCAL_ONLY_TOOLS` — gated writes + local reads) always come from the static catalog; for bus-backed tools the discovered schema wins, except `required` is **unioned** with the catalog's hand-tuned required fields. Order: catalog order first, then discovered-only tools in bus order.
@@ -148,7 +147,7 @@ Not retrieval — **long-context injection**: `load_manual_context()` assembles 
 `orchestrator/ember_client.py`:
 
 - `MetaEmberClient` — OpenAI-compatible Chat Completions against `https://api.meta.ai/v1`, model `muse-ember-1.0`, `reasoning_effort: "minimal"` (the API rejects `"none"` — Ember always reasons), 120 s timeout in the live service. Multimodal content parts probed live Nov 26: PDF = `file` part, audio = `input_audio`, video = `video_url` object.
-- `StubEmberClient` — deterministic scripted responses for tests/offline runs; the entire 479-test suite runs against it at $0.
+- `StubEmberClient` — deterministic scripted responses for tests/offline runs; the entire 536-test suite runs against it at $0.
 - Truncation surfacing: responses carry `finish_reason` and per-call `args_truncated`, which drives the orchestrator's budget-escalating retry.
 
 ## Failure modes and honest limits
@@ -169,7 +168,7 @@ Not retrieval — **long-context injection**: `load_manual_context()` assembles 
 Known limits (stated plainly):
 
 - **Plans are in-memory** in the orchestrator process; a service restart drops un-approved plans (tokens too — by design).
-- **The approval gate is per-plan, not per-step**: a human approves the whole plan (with per-step edits), not each step individually mid-execution.
+- **Approval gates are per-stage, not per-step** (Nov 29, 2026): Plan → Do → Check → Modify → Done, each ending at a human gate (Approve / Modify / Done). Execution itself is never interrupted mid-plan. Auto-approve mode collapses this to the original single per-plan approval; tokens are minted at execution time in both modes, and a superseded (modified-away) plan can never execute.
 - **Retrieval is keyword-based**: BM25/FTS5 miss purely semantic matches an embedding model would catch — the deliberate trade for Ember-only-AI eligibility and determinism.
 - **The meter trusts API-reported token counts**; rates are config, set from Meta's published pricing.
 - **Phone-width layout** is verified by CSS fit math + tests; the cloud browser viewport is fixed at desktop width (see [DEMO-GUIDE.md](DEMO-GUIDE.md)).

@@ -97,6 +97,11 @@ class TestRealExecution(UiTestCase):
             return {"run_id": "test-run-1"}
 
         tools._post_json = fake_post
+        # The run's real status is read back from Activepieces
+        # (review fix, Nov 28, 2026): no run before, SUCCEEDED after.
+        ap_seq = iter([None, {"id": "test-run-1",
+                              "status": "SUCCEEDED"}])
+        tools._ap_latest_run = lambda flow_id: next(ap_seq, None)
         result = tools.run_workflow("watcher-status-whatsapp", {},
                                     approval_token=tokens.issue())
         self.assertEqual(result["status"], "SUCCEEDED")

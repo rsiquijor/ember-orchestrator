@@ -278,12 +278,12 @@ class TestTool(MedicalCase):
 class TestCatalog(unittest.TestCase):
     def test_thirty_two_tools_and_budget(self):
         cat = load_catalog()
-        # 33 tools / v1.2.0 since the Paralegal Assistant
-        # (Nov 27, 2026).
-        self.assertEqual(len(cat["tools"]), 33)
+        # 35 tools / v1.3.0 since the SysOps IaC tools
+        # (Nov 29, 2026).
+        self.assertEqual(len(cat["tools"]), 36)
         total = sum(len(t["description"]) for t in cat["tools"])
         self.assertLess(total // 4, 600)
-        self.assertEqual(cat["version"], "1.2.0-paralegal")
+        self.assertEqual(cat["version"], "1.4.0-web")
 
     def test_medical_tool_shape(self):
         cat = load_catalog()

@@ -680,6 +680,47 @@ class StubEmberClient(EmberClient):
             text = ("Plan: chain five read-only reports — estate status, "
                     "brain blast radius, CVE posture, failure "
                     "predictions, and FinOps costs — into one brief.")
+        elif ("search the internet" in u or "search online" in u
+              or "look it up online" in u or "look up online" in u
+              or "google" in u or "web search" in u):
+            # Explicit search intent beats topic keywords below
+            # ("search the internet for the latest Kubernetes
+            # version" is a search, not a deploy).
+            q = str(user).strip()
+            for prefix in ("Search the internet for", "search the internet for",
+                           "Search online for", "search online for",
+                           "Look it up online:", "look it up online:",
+                           "Google", "google"):
+                if q.startswith(prefix):
+                    q = q[len(prefix):].strip(" :")
+                    break
+            calls = [ToolCall("web_search", {"query": q or str(user)})]
+            text = ("Plan: search the public internet (DuckDuckGo) and "
+                    "answer from the results with source citations. "
+                    "Read-only — nothing on the Cube changes.")
+        elif "ansible" in u or ("patch" in u and (
+                "server" in u or "network" in u or "device" in u)):
+            calls = [ToolCall("list_sysops_automations"),
+                     ToolCall("run_sysops_automation", {
+                         "automation": "Patch servers & network "
+                                       "devices (Ansible)"})]
+            text = ("Plan: run the SysOps Ansible patching automation "
+                    "— it inventories pending updates, dry-runs with "
+                    "--check --diff, and only after your approval "
+                    "applies and writes the patch report. Every step "
+                    "is logged and the change is registered in the "
+                    "CMDB.")
+        elif "terraform" in u or "kubernetes" in u or "k8s" in u:
+            calls = [ToolCall("list_sysops_automations"),
+                     ToolCall("run_sysops_automation", {
+                         "automation": "Deploy Kubernetes container "
+                                       "(Terraform)"})]
+            text = ("Plan: run the SysOps Terraform automation — "
+                    "terraform plan first, and only after your "
+                    "approval terraform apply deploys the Kubernetes "
+                    "container workload (nginx, 2 replicas), "
+                    "validated against the Kubernetes schemas. The "
+                    "change is registered in the CMDB.")
         elif "whatsapp" in u or ("watcher" in u and "send" in u):
             calls = [ToolCall("get_watcher_status"),
                      ToolCall("run_workflow", {"workflow_id": "watcher-status-whatsapp"})]

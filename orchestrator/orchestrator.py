@@ -78,20 +78,6 @@ def _validate_next_steps(payload: str) -> list[dict]:
     return out
 
 
-def compose_fallback_text(trace: list[dict]) -> str:
-    """Deterministic summary used when the final compose call fails
-    after the tools already ran: says what ran, so the operator is
-    never left without a record of side effects."""
-    lines = ["The approved steps ran, but the summary could not be "
-             "written. What ran:"]
-    for t in trace:
-        res = t.get("result") or {}
-        state = ("error: " + str(res["error"])) if isinstance(res, dict) \
-            and res.get("error") else "done"
-        lines.append(f"- {t['tool']}: {state}")
-    return "\n".join(lines)
-
-
 def parse_next_steps(text: str) -> tuple[str, list[dict]]:
     """Split a trailing NEXT_STEPS: [...] line off Ember's summary.
 
@@ -110,6 +96,28 @@ def parse_next_steps(text: str) -> tuple[str, list[dict]]:
             clean = "\n".join(lines[:i] + lines[i + 1:]).strip()
             return clean, steps
     return text, []
+
+
+def _fallback_summary(trace: list[dict]) -> str:
+    """Deterministic final text when Ember's summary call fails
+    after the approved steps already ran (review fix, Nov 28,
+    2026). The execution record must survive a failed summary:
+    what ran is stated plainly from the trace, never invented."""
+    lines = ["The approved steps ran, but Ember's summary call "
+             "failed — here is the execution record instead:"]
+    for entry in trace or []:
+        result = entry.get("result") or {}
+        if isinstance(result, dict) and result.get("error"):
+            outcome = f"error: {result['error']}"
+        elif isinstance(result, dict) and result.get("status"):
+            outcome = str(result["status"])
+        else:
+            outcome = "done"
+        lines.append(f"- {entry.get('tool', '?')}: {outcome}")
+    lines.append("Nothing was re-run. The trace and verification "
+                 "below are the record of this execution.")
+    return "\n".join(lines)
+
 
 def assess_confidence(steps: list[dict]) -> tuple[str, dict | None]:
     """Deterministic confidence for a proposed plan (Nov 26).
@@ -179,8 +187,25 @@ SYSTEM_PROMPT = (
     "'model-endpoint').\n"
     "- For CVE / security-posture questions, call secops_status. It is "
     "read-only data — never claim an investigation ran.\n"
+    "- For Ansible / Terraform / patching / provisioning requests "
+    "(patch servers or network devices, deploy a Kubernetes "
+    "container, run a SysOps automation), call "
+    "list_sysops_automations AND run_sysops_automation in the same "
+    "plan, with automation set to the matching catalog name (e.g. "
+    "'Patch servers & network devices (Ansible)' for patching, "
+    "'Deploy Kubernetes container (Terraform)' for Kubernetes "
+    "deploys). SysOps dry-runs first (ansible --check / terraform "
+    "plan) and applies only inside the approved plan; never claim "
+    "the patch or deployment already happened before approval.\n"
     "- For capacity / headroom / forecast questions, call "
     "capacity_report and predictions.\n"
+    "- For questions needing current information from the public "
+    "internet (news, latest versions, prices, anything outside the "
+    "Cube's own data and the medical/legal corpora), call "
+    "web_search with a focused query and answer ONLY from its "
+    "results, citing the source URLs. Snippets are leads, not "
+    "proof — never present a snippet as verified fact, and if the "
+    "search returns nothing useful, say so instead of guessing.\n"
     "- For 'full picture' / overall health-and-risk requests, chain "
     "several read tools in one plan (cube_status, graph_dependents "
     "for the brain 'model-endpoint', secops_status, predictions, "
@@ -574,11 +599,32 @@ class Orchestrator:
         return plan
 
     # ------------------------------------------------------------- approve
-    def approve(self, plan_id: str, note_suffix: str = "",
-                param_overrides: dict | None = None) -> dict:
-        """Human approval: mint a fresh single-use token per gated step,
-        execute the plan's tool calls in order, then let Ember compose the
-        final answer from the results.
+    # ------------------------------------------------- staged lifecycle
+    # Rom, Nov 29, 2026: MAC interactions follow Plan -> approve -> Do
+    # -> approve -> Check -> approve -> Modify -> approve, looping
+    # until the user selects Done. approve() below keeps the original
+    # one-shot behavior (execute + check + summarize in one call) for
+    # the recorders, the wizard, the legacy mini-app, and the page's
+    # auto-approve mode. The stage methods split that same work so
+    # the UI can stop at every gate:
+    #   execute_plan()  — Do: run the approved steps, record the trace.
+    #   check_plan()    — Check: deterministic verification ($0).
+    #   summarize_plan()— Done: publish last-run trace, Ember composes
+    #                     the summary + next steps.
+    #   modify_plan()   — Modify: Ember re-plans from the user's
+    #                     feedback; a NEW plan (parent-linked) replaces
+    #                     the old one, which is marked superseded.
+    #   close_plan()    — Done before Do: nothing ran, wrap up.
+    # Stage progress rides on flags (checked / summarized) rather
+    # than new statuses, so approve()'s observable end state stays
+    # exactly "executed" as before.
+
+    def execute_plan(self, plan_id: str, note_suffix: str = "",
+                     param_overrides: dict | None = None) -> dict:
+        """Do stage: mint a fresh single-use token per gated step and
+        execute the plan's tool calls in order. Records the trace and
+        the compose-turn messages on the plan; does NOT verify or
+        summarize (those are the Check and Done stages).
 
         param_overrides ({step_index: arguments}) lets a human edit a
         step's arguments at approval time — the Agent Builder Wizard's
@@ -605,6 +651,10 @@ class Orchestrator:
         self.meter.authorize(plan["purpose"])
         plan["status"] = "approved"
         trace = []
+        # The execution record lives on the plan from the first
+        # step on: if anything later fails — including Ember's
+        # summary call — what ran is still recorded, never lost.
+        plan["trace"] = trace
         messages = list(plan["messages"])
         # Replay the assistant turn WITH its tool_calls: the API rejects
         # tool results that have no matching assistant tool_calls entry.
@@ -642,26 +692,6 @@ class Orchestrator:
                              "tool_call_id": step.get("id")
                              or f"call_{i}_{step['name']}",
                              "content": json.dumps(result)})
-        # Persist what actually ran BEFORE the compose call: the tools
-        # have already fired, so the trace and its verification must
-        # survive even if the compose call fails (network, budget).
-        plan["status"] = "executed"
-        plan["trace"] = trace
-        # Verification loop (Nov 26): deterministic re-reads of what
-        # the execution claims to have done ($0, no extra Ember
-        # call). Failures surface with a fix; nothing auto-retries.
-        from .verifier import verify_trace, verification_summary
-        plan["verification"] = verify_trace(trace, self.tools)
-        plan["verification_summary"] = verification_summary(
-            plan["verification"])
-        # The export_file 'last_run' source reads the previous
-        # completed run's trace from the tools object.
-        self.tools.last_run_trace = trace
-        # One compose call writes the summary AND the NEXT_STEPS
-        # suggestions (parsed + stripped below; absent/malformed ->
-        # [] and the page falls back to Automate + Done).
-        messages.append({"role": "user",
-                         "content": NEXT_STEPS_INSTRUCTION})
         # Medical answers carry one summary block per relevant
         # chapter (up to 5) — they need a larger compose
         # budget than the default 1024 tokens. Legal answers
@@ -672,21 +702,135 @@ class Orchestrator:
                and (t["result"] or {}).get("covered")
                for t in trace):
             compose_tokens = 4096
+        # Execution is complete and recorded BEFORE any later stage:
+        # verification and the last-run trace do not depend on
+        # Ember's prose, and a failed summary must never lose the
+        # record of what ran (review fix, Nov 28, 2026).
+        plan["status"] = "executed"
+        plan["_compose_messages"] = messages
+        plan["_compose_tokens"] = compose_tokens
+        return plan
+
+    def check_plan(self, plan_id: str) -> dict:
+        """Check stage: deterministic re-reads of what the execution
+        claims to have done ($0, no Ember call). Failures surface
+        with a fix; nothing auto-retries."""
+        plan = self.plans[plan_id]
+        if plan["status"] != "executed":
+            raise ValueError(f"plan {plan_id} is {plan['status']}, not executed")
+        from .verifier import verify_trace, verification_summary
+        plan["verification"] = verify_trace(plan.get("trace", []),
+                                            self.tools)
+        plan["verification_summary"] = verification_summary(
+            plan["verification"])
+        plan["checked"] = True
+        return plan
+
+    def summarize_plan(self, plan_id: str, note_suffix: str = "") -> dict:
+        """Done stage (after Do): publish the last-run trace and let
+        Ember compose the final answer + next-step suggestions from
+        the recorded results. Runs the Check stage first if the user
+        went straight from Do to Done — verification is never
+        skipped. A failed summary call leaves the executed record
+        intact with a deterministic fallback text."""
+        plan = self.plans[plan_id]
+        if plan["status"] != "executed":
+            raise ValueError(f"plan {plan_id} is {plan['status']}, not executed")
+        if plan.get("summarized"):
+            return plan
+        if not plan.get("checked"):
+            self.check_plan(plan_id)
+        trace = plan.get("trace", [])
+        # The export_file 'last_run' source reads the previous
+        # completed run's trace from the tools object. Published at
+        # Done time (not at Do time) so a run the user abandons via
+        # Modify never becomes "the last run".
+        self.tools.last_run_trace = trace
+        # One compose call writes the summary AND the NEXT_STEPS
+        # suggestions (parsed + stripped below; absent/malformed ->
+        # [] and the page falls back to Automate + Done).
+        messages = list(plan.pop("_compose_messages", plan["messages"]))
+        compose_tokens = plan.pop("_compose_tokens", 1024)
+        messages.append({"role": "user",
+                         "content": NEXT_STEPS_INSTRUCTION})
         try:
             self.meter.authorize(plan["purpose"])
             resp = self.ember.chat(messages, self.tool_schemas,
                                    max_tokens=compose_tokens)
-        except Exception as e:  # noqa: BLE001 — the run already happened
-            plan["compose_error"] = f"{type(e).__name__}: {e}"
-            plan["final_text"] = compose_fallback_text(trace)
+            self.meter.record(plan["purpose"], resp.prompt_tokens,
+                              resp.completion_tokens,
+                              note="compose-final"
+                              + (f":{note_suffix}" if note_suffix else ""))
+            plan["final_text"], plan["next_steps"] = \
+                parse_next_steps(resp.text)
+        except Exception as e:  # noqa: BLE001 — the record survives
+            plan["summary_error"] = f"{type(e).__name__}: {e}"
+            plan["final_text"] = _fallback_summary(trace)
             plan["next_steps"] = []
-            return plan
-        self.meter.record(plan["purpose"], resp.prompt_tokens,
-                          resp.completion_tokens,
-                          note="compose-final"
-                          + (f":{note_suffix}" if note_suffix else ""))
-        plan["final_text"], plan["next_steps"] = parse_next_steps(resp.text)
+        plan["summarized"] = True
         return plan
+
+    def modify_plan(self, plan_id: str, feedback: str,
+                    note_suffix: str = "") -> dict:
+        """Modify stage: the user reviewed the plan (or its results)
+        and asked for a change. Ember re-plans from the original
+        command + the feedback + a compact record of the previous
+        plan and results. Returns a NEW plan (status "proposed",
+        parent-linked); the old plan is marked superseded and can no
+        longer execute — the revised plan needs its own approval, so
+        nothing re-runs without the human seeing it first."""
+        old = self.plans[plan_id]
+        if old["status"] not in ("proposed", "executed") \
+                or old.get("summarized"):
+            raise ValueError(
+                f"plan {plan_id} is {old['status']}, cannot modify")
+        feedback = str(feedback or "").strip()
+        if not feedback:
+            raise ValueError("modification feedback is required")
+        prev_steps = "; ".join(
+            f"{s['name']}({json.dumps(s['arguments'])[:200]})"
+            for s in old["steps"]) or "(none)"
+        prev_results = ""
+        if old.get("trace"):
+            prev_results = "\nPrevious results: " + "; ".join(
+                f"{t['tool']} -> "
+                f"{json.dumps(t['result'])[:300]}"
+                for t in old["trace"])
+        context = (
+            "The user reviewed the previous plan"
+            + (" and its results" if old.get("trace") else "")
+            + " and requested this modification: " + feedback
+            + "\nPrevious plan steps: " + prev_steps + prev_results
+            + "\nRevise the plan to satisfy the modification. Keep "
+              "everything the user did not ask to change. If a "
+              "previous step already ran, do not repeat a write "
+              "action unless the modification requires it.")
+        new = self.propose(old["user_text"], purpose=old["purpose"],
+                           note_suffix=note_suffix, context=context)
+        new["parent_id"] = plan_id
+        old["status"] = "superseded"
+        return new
+
+    def close_plan(self, plan_id: str) -> dict:
+        """Done before Do: the user wrapped up without executing.
+        Nothing ran; the plan is closed (distinct from rejected —
+        the user chose to stop, not to refuse the plan)."""
+        plan = self.plans[plan_id]
+        if plan["status"] != "proposed":
+            raise ValueError(f"plan {plan_id} is {plan['status']}, not proposed")
+        plan["status"] = "closed"
+        return plan
+
+    def approve(self, plan_id: str, note_suffix: str = "",
+                param_overrides: dict | None = None) -> dict:
+        """One-shot approval (auto-approve mode / legacy callers):
+        execute + check + summarize in a single call — the exact
+        behavior MAC shipped with. The staged UI calls the stage
+        methods instead and stops at every gate."""
+        self.execute_plan(plan_id, note_suffix=note_suffix,
+                          param_overrides=param_overrides)
+        self.check_plan(plan_id)
+        return self.summarize_plan(plan_id, note_suffix=note_suffix)
 
     def reject(self, plan_id: str) -> dict:
         plan = self.plans[plan_id]
