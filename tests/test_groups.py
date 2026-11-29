@@ -34,8 +34,11 @@ def areas_segments(page):
 
 
 EXPECTED = {
-    "AIOps": ["whatsapp", "handover", "fullpicture", "triage",
-              "finops", "cve", "blast", "capacity"],
+    # AIOps order (Rom, Nov 28, 2026): the IT-operations story —
+    # capacity → handover → monitoring → triage → cost → security
+    # → impact → full brief.
+    "AIOps": ["capacity", "handover", "whatsapp", "triage",
+              "finops", "cve", "blast", "fullpicture"],
     "Process Automation": ["agent-builder", "dashboard-builder"],
     "Business Use Cases": ["plc-converter", "intake", "pdf-intake",
                            "audio-intake", "video-intake", "document",
@@ -52,8 +55,8 @@ class TestGroups(unittest.TestCase):
                 'group:"Process Automation", num:2',
                 'group:"Business Use Cases", num:3',
                 'group:"Grounding", num:4',
-                "Ember reads live estate data and acts, "
-                "with your approval.",
+                "Ember watches, reads live data, and acts — "
+                "notify, triage, heal — with your approval.",
                 "Ember designs it, you approve it, Metatron RPA runs it.",
                 "Ember works from long-context reference: "
                 "manuals, code, law.",

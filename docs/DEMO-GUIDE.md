@@ -30,14 +30,14 @@ Judging criteria: **Technicality** (depth of engineering), **Creativity** (novel
 
 | Demo | Primary criterion | What it demonstrates |
 |---|---|---|
-| Watcher Status → WhatsApp | Demo | The complete loop in one tap: live read → approval → real RPA send → verified wamid. The "it actually works" opener. |
+| Capacity Management | Technicality | Deterministic forecasts + per-component failure-risk scoring, narrated by Ember. Opens the operations story: know your headroom first. |
 | Shift Handover Brief | Potential | A daily operational artifact written from facts — the kind of drudgery LLMs should absorb. |
-| Full Picture Brief | Technicality | Five chained tool calls in one plan, consolidated — multi-tool orchestration, not a single lookup. |
+| Monitoring Status → WhatsApp | Demo | The complete loop in one tap: live read → approval → real RPA send → verified wamid. The "it actually works" proof. |
 | Help-desk Triage Desk | Potential | Batch classification + draft replies with a human gate before filing — AI drafts, humans send. |
 | FinOps Summary | Potential | "What is this costing us?" answered from the platform's own cost service. |
 | CVE Exposure Check | Potential | CISO-grade posture from live NVD/KEV/EPSS data, read-only by construction. |
 | Blast Radius | Technicality | Knowledge-graph traversal (transitive dependents) behind one plain question. |
-| Capacity Outlook | Technicality | Deterministic forecasts + per-component failure-risk scoring, narrated by Ember. |
+| Full AIOps Brief | Technicality | Five chained tool calls in one plan, consolidated — multi-tool orchestration, not a single lookup. Closes the story: everything above in one brief. |
 
 ### 2 · Process Automation — automate
 

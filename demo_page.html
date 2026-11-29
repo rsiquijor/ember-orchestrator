@@ -945,15 +945,17 @@ const IC={
 
 /* 4-group structure (Rom, Nov 27): operate → automate → business
    value → trust. Chips (CHIP_GROUPS below) and the USE CASES panel
-   share these groups. */
+   share these groups. AIOps order (Rom, Nov 28) tells the whole
+   IT-operations story: capacity → handover → monitoring → triage
+   → cost → security → impact → full brief, self-healing included. */
 const AREAS=[
- {group:"AIOps", num:1, icon:"activity", promise:"Ember reads live estate data and acts, with your approval.", demos:[
-  {key:"whatsapp",icon:"chat",title:"Watcher Status → WhatsApp",cmd:"Send the Watcher status to my WhatsApp.",
-   scen:"Estate health on the on-call lead's phone — Ember reads live Watcher telemetry, the RPA flow delivers. (Live runs send a real WhatsApp to the configured number.)"},
+ {group:"AIOps", num:1, icon:"activity", promise:"Ember watches, reads live data, and acts — notify, triage, heal — with your approval.", demos:[
+  {key:"capacity",icon:"activity",title:"Capacity Management",cmd:"How is our capacity looking?",
+   scen:"Headroom without a spreadsheet — disk/memory forecasts and the failure-prediction watch list."},
   {key:"handover",icon:"swap",title:"Shift Handover Brief",cmd:"Give me the shift handover brief.",
    scen:"Shift change without the scramble — component health, host load and recent incidents, written up from facts."},
-  {key:"fullpicture",icon:"layers",title:"Full Picture Brief",cmd:"Give me the full picture on the Cube: overall status, what breaks if the brain goes down, CVE exposure, failure predictions, and this month's costs.",
-   scen:"One prompt, five chained reports — status, blast radius, CVEs, predictions, costs — consolidated into a single brief."},
+  {key:"whatsapp",icon:"chat",title:"Monitoring Status → WhatsApp",cmd:"Send the Watcher status to my WhatsApp.",
+   scen:"Estate health on the on-call lead's phone — Ember reads live Watcher telemetry, the RPA flow delivers. (Live runs send a real WhatsApp to the configured number.)"},
   {key:"triage",icon:"inbox",title:"Help-desk Triage Desk",cmd:"Triage these help-desk tickets. Classify each one, draft a reply for each, and file them.",
    scen:"Five tickets at once: Ember classifies, drafts every reply, files only after approval — AI drafts, humans send."},
   {key:"finops",icon:"chart",title:"FinOps Summary",cmd:"What is the Cube costing us this month?",
@@ -962,8 +964,8 @@ const AREAS=[
    scen:"The CISO question from live threat data — critical/high counts, KEV exposure, top priorities. Read-only."},
   {key:"blast",icon:"nodes",title:"Blast Radius",cmd:"What breaks if the brain goes down?",
    scen:"Before you restart anything, know what depends on it — Ember walks the knowledge graph and names every dependent."},
-  {key:"capacity",icon:"activity",title:"Capacity Outlook",cmd:"How is our capacity looking?",
-   scen:"Headroom without a spreadsheet — disk/memory forecasts and the failure-prediction watch list."}]},
+  {key:"fullpicture",icon:"layers",title:"Full AIOps Brief",cmd:"Give me the full picture on the Cube: overall status, what breaks if the brain goes down, CVE exposure, failure predictions, and this month's costs.",
+   scen:"One prompt, five chained reports — status, blast radius, CVEs, predictions, costs — consolidated into a single brief."}]},
  {group:"Process Automation", num:2, icon:"gear", promise:"Ember designs it, you approve it, Metatron RPA runs it.", demos:[
   {key:"agent-builder",icon:"wrench",title:"Agent Builder",cmd:"Build a new automated agentic workflow.",
    scen:"Describe an automated agentic workflow in plain words — Ember proposes the process steps, a validator checks them, the Cube builds a DISABLED RPA draft. No AI inside the flow."},
@@ -998,14 +1000,14 @@ const AREAS=[
    auto-runs. The attach chip mirrors the intake demo's Live path. */
 const CHIP_GROUPS=[
  {group:0, chips:[
-  {demo:"whatsapp"},
+  {demo:"capacity"},
   {demo:"handover"},
-  {demo:"fullpicture",label:"Give me the full picture on the Cube: overall status."},
+  {demo:"whatsapp"},
   {demo:"triage",label:"Triage these help-desk tickets. Classify each one."},
   {demo:"finops"},
   {demo:"cve"},
   {demo:"blast"},
-  {demo:"capacity"}]},
+  {demo:"fullpicture",label:"Give me the full picture on the Cube: overall status."}]},
  {group:1, chips:[
   {demo:"agent-builder"},
   {demo:"dashboard-builder"},

@@ -354,18 +354,20 @@ Grouped by capability area (the same grouping the page's [capabilities table](#c
 
 The page's DEMO panel holds 19 recorded replays of real runs (free, no login) — each also runnable live with a Cube login. Groups tell one story: **operate → automate → business value → trust**.
 
-**1 · AIOps** — *Ember reads live estate data and acts, with your approval.*
+**1 · AIOps** — *Ember watches, reads live data, and acts — notify, triage, heal — with your approval.*
+
+The sequence tells the whole IT-operations story: capacity → handover → monitoring → triage → cost → security → impact → full brief.
 
 | Demo | What it proves |
 |---|---|
-| Watcher Status → WhatsApp | Live telemetry read + a real RPA send to a phone, gated by approval |
+| Capacity Management | Forecasts + failure-prediction watch list |
 | Shift Handover Brief | A written brief composed only from returned facts |
-| Full Picture Brief | Five chained read tools consolidated into one brief |
+| Monitoring Status → WhatsApp | Live telemetry read + a real RPA send to a phone, gated by approval |
 | Help-desk Triage Desk | Classify + draft replies for 5 tickets; file only after approval |
 | FinOps Summary | Cost question answered from the Cube's own FinOps service |
 | CVE Exposure Check | CISO question from live threat data (read-only) |
 | Blast Radius | Knowledge-graph walk: everything that depends on the brain |
-| Capacity Outlook | Forecasts + failure-prediction watch list |
+| Full AIOps Brief | Five chained read tools consolidated into one brief |
 
 **2 · Process Automation** — *Ember designs it, you approve it, Metatron RPA runs it.*
 
