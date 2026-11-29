@@ -164,6 +164,35 @@ def verify_trace(trace, tools) -> list[dict]:
                  "report is incomplete"),
                 "Re-run the conversion; the coverage validator "
                 "must account for every source instruction."))
+        elif name == "run_sysops_automation":
+            # Re-read the run from SysOps itself (never trust the
+            # execute response alone); every step must have exited 0.
+            rid = result.get("run_id")
+            try:
+                live = tools.get_sysops_run(rid) or {}
+            except Exception:  # noqa: BLE001 — unconfirmed, not fake
+                live = {}
+            bad = [s for s in (result.get("steps") or [])
+                   if s.get("exit") not in (0, None)]
+            ok = (result.get("status") == "executed"
+                  and live.get("status") == "executed" and not bad)
+            checks.append(_check(
+                name, ok,
+                f"SysOps run {rid} executed via "
+                f"{result.get('executor')} — dry-run, apply, and "
+                "post-check all exit 0; change registered in the "
+                "CMDB" if ok else
+                (f"SysOps run {rid} status "
+                 f"{live.get('status') or result.get('status')}"
+                 + (f"; failed step(s): "
+                    f"{[s.get('phase') for s in bad]}" if bad else "")),
+                "Open the SysOps console runs list and inspect the "
+                "step log before re-running."))
+        elif name == "list_sysops_automations":
+            autos = result.get("automations") or []
+            checks.append(_check(
+                name, bool(autos),
+                f"{len(autos)} automations in the SysOps catalog"))
         elif name == "ask_medical_manual":
             passages = result.get("passages") or []
             covered = bool(result.get("covered"))

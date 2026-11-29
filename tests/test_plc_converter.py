@@ -452,7 +452,7 @@ class TestCatalog(unittest.TestCase):
     def test_thirty_two_tools_and_budget(self):
         cat = load_catalog()
         # 33 since the Paralegal Assistant (Nov 27, 2026).
-        self.assertEqual(len(cat["tools"]), 33)
+        self.assertEqual(len(cat["tools"]), 35)
         total = sum(len(t["description"]) for t in cat["tools"])
         self.assertLess(total // 4, 600)
         tool = next(t for t in cat["tools"]

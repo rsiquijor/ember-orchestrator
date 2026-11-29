@@ -4,7 +4,7 @@
 
 > **You prompt. MAC checks. You approve. Metatron Cube executes.**
 
-![Tests](https://img.shields.io/badge/tests-495%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-502%20passing-brightgreen)
 ![Tools](https://img.shields.io/badge/tools-33-blue)
 ![Demos](https://img.shields.io/badge/demos-19-blue)
 ![Python](https://img.shields.io/badge/python-3.11%2B%20stdlib%20only-yellow)
@@ -38,8 +38,8 @@ Built for the **Muse Ember Hackathon** (Cerebral Valley, Nov–Dec 2026). Applic
   - [When no tool fits — the honest no](#when-no-tool-fits--the-honest-no)
   - [Deriving parameters from context](#deriving-parameters-from-context)
 - 🧰 [Feature catalog](#feature-catalog)
-  - [All 33 tools](#all-33-tools)
-  - [The 19 demos in 4 groups](#the-19-demos-in-4-groups)
+  - [All 35 tools](#all-35-tools)
+  - [The 21 demos in 4 groups](#the-21-demos-in-4-groups)
   - [Agent Builder Wizard](#agent-builder-wizard)
   - [Dashboard Builder](#dashboard-builder)
   - [Multimodal intake](#multimodal-intake)
@@ -193,14 +193,14 @@ This is the heart of MAC: Ember never touches the Cube directly. It speaks in **
 
 ### The tool catalog
 
-Everything Ember may do is enumerated in [`tools/catalog.json`](tools/catalog.json) (version `1.2.0-paralegal`, **33 tools**). Each entry has a name, a one-line description, and a JSON Schema for its parameters — the same function-calling format the Meta Model API accepts. The catalog is the contract: if a capability is not in it, Ember cannot propose it, and the system prompt tells Ember to say so plainly (see [When no tool fits](#when-no-tool-fits--the-honest-no)).
+Everything Ember may do is enumerated in [`tools/catalog.json`](tools/catalog.json) (version `1.3.0-iac`, **35 tools**). Each entry has a name, a one-line description, and a JSON Schema for its parameters — the same function-calling format the Meta Model API accepts. The catalog is the contract: if a capability is not in it, Ember cannot propose it, and the system prompt tells Ember to say so plainly (see [When no tool fits](#when-no-tool-fits--the-honest-no)).
 
-The 33 tools split into two kinds:
+The 35 tools split into two kinds:
 
-- **24 read-only tools** — pure data fetches (status, capacity, costs, CVEs, CMDB assets, blast radius…). They change nothing, so they need no token — but they still only execute inside an approved plan.
-- **9 gated tools** — anything with a side effect: `run_workflow`, `file_tickets`, `create_agent_flow`, `enable_agent_flow`, `file_intake`, `file_document_report`, `export_file`, `create_dashboard`, `convert_plc_code`. Each gated step requires a [single-use approval token](#the-approval-gate) that only the human approval step can mint. Ember never sees the token.
+- **25 read-only tools** — pure data fetches (status, capacity, costs, CVEs, CMDB assets, blast radius…). They change nothing, so they need no token — but they still only execute inside an approved plan.
+- **10 gated tools** — anything with a side effect: `run_workflow`, `file_tickets`, `create_agent_flow`, `enable_agent_flow`, `file_intake`, `file_document_report`, `export_file`, `create_dashboard`, `convert_plc_code`, `run_sysops_automation`. Each gated step requires a [single-use approval token](#the-approval-gate) that only the human approval step can mint. Ember never sees the token.
 
-See [All 33 tools](#all-33-tools) for the full table.
+See [All 35 tools](#all-35-tools) for the full table.
 
 ### Tool discovery over the MCP Bus
 
@@ -278,11 +278,11 @@ One subtle rule, learned from a real failure (Nov 26): when a user says *"Build 
 
 ## Feature catalog
 
-### All 33 tools
+### All 35 tools
 
 Grouped by capability area (the same grouping the page's [capabilities table](#capabilities-table-0) shows). 🔒 = gated (needs human approval + single-use token); all others are read-only.
 
-#### IT Operations (14)
+#### IT Operations (16)
 
 | Tool | What it does | Try saying |
 |---|---|---|
@@ -298,6 +298,8 @@ Grouped by capability area (the same grouping the page's [capabilities table](#c
 | `list_connectors` | CMDB connectors configured in SysOps and their status | "Which CMDB connectors are configured?" |
 | `list_dashboards` | List dashboards from the Dashboard Generator | "List the dashboards." |
 | `list_flows` | List Metatron RPA flows with status | "List the Metatron RPA flows." |
+| `list_sysops_automations` | The SysOps automation catalog (Ansible/Terraform/local/RPA) with checkpoint policies | "What automations can SysOps run?" |
+| 🔒 `run_sysops_automation` | Run a SysOps automation — dry-run (ansible --check / terraform plan), then apply; change registered in the CMDB | "Patch the servers and network devices with Ansible." |
 | `graph_search` | Search the knowledge graph by label | "Search the knowledge graph for the brain." |
 | `list_rca` | Root-cause and auto-heal records from ITSM | "List the RCA records." |
 
@@ -350,13 +352,13 @@ Grouped by capability area (the same grouping the page's [capabilities table](#c
 | 🔒 `file_document_report` | File a document-analysis report with line-referenced findings | "Paste a log file — Ember finds the anomalies and files a report." |
 | 🔒 `export_file` | Export filed data as CSV, Excel, Word, TXT, or JSON — deterministic, $0 | "Save that transcript as a Word file." |
 
-### The 19 demos in 4 groups
+### The 21 demos in 4 groups
 
-The page's DEMO panel holds 19 recorded replays of real runs (free, no login) — each also runnable live with a Cube login. Groups tell one story: **operate → automate → business value → trust**.
+The page's DEMO panel holds 21 recorded replays of real runs (free, no login) — each also runnable live with a Cube login. Groups tell one story: **operate → automate → business value → trust**.
 
 **1 · AIOps** — *Ember watches, reads live data, and acts — notify, triage, heal — with your approval.*
 
-The sequence tells the whole IT-operations story: capacity → handover → monitoring → triage → cost → security → impact → full brief.
+The sequence tells the whole IT-operations story: capacity → handover → monitoring → triage → cost → security → impact → heal (Ansible) → provision (Terraform) → full brief.
 
 | Demo | What it proves |
 |---|---|
@@ -367,6 +369,8 @@ The sequence tells the whole IT-operations story: capacity → handover → moni
 | FinOps Summary | Cost question answered from the Cube's own FinOps service |
 | CVE Exposure Check | CISO question from live threat data (read-only) |
 | Blast Radius | Knowledge-graph walk: everything that depends on the brain |
+| Patch Servers & Network Devices | Real Ansible patching run — inventory, --check dry-run, approval, apply + patch report; CMDB change registered |
+| Deploy Kubernetes Container | Real Terraform run — plan, approval, apply deploys the Kubernetes workload (nginx ×2), schema-validated |
 | Full AIOps Brief | Five chained read tools consolidated into one brief |
 
 **2 · Process Automation** — *Ember designs it, you approve it, Metatron RPA runs it.*
@@ -448,7 +452,7 @@ Every run ends with three buttons: **Take action** (Ember's specific follow-up s
 
 ### Capabilities table ($0)
 
-Ask *"What can you do?"* and MAC answers with a grouped table of all 33 tools — built from the catalog by deterministic code, **before** any Ember call, consuming no budget and no daily-cap slot. The match is whole-command only, so "What can you do about capacity?" still goes to Ember as a real question.
+Ask *"What can you do?"* and MAC answers with a grouped table of all 35 tools — built from the catalog by deterministic code, **before** any Ember call, consuming no budget and no daily-cap slot. The match is whole-command only, so "What can you do about capacity?" still goes to Ember as a real question.
 
 ### Medical and legal reference
 
@@ -501,7 +505,7 @@ No dependencies beyond the **Python 3.11+ standard library** (the Excel/Word exp
 ```bash
 git clone https://github.com/rsiquijor/ember-orchestrator.git
 cd ember-orchestrator
-python3 -m unittest discover -s tests      # 495 tests, stub client, $0
+python3 -m unittest discover -s tests      # 502 tests, stub client, $0
 python3 run_demo.py                        # two scripted demos in the terminal
 python3 serve.py                           # demo UI (recorded-only mode without a key)
 ```
@@ -552,7 +556,7 @@ On the Cube, `run_live.sh` sources the key and bus credentials from the box's en
 | `tools/catalog.json` | The 33-tool catalog (v1.2.0-paralegal) — the only things Ember may call |
 | `demos/recorded.json` | The 19 recorded demo runs (real runs, replayed free) |
 | `fixtures/` | Reproducible demo data (tickets, invoices, logs) |
-| `tests/` | 495 unit/integration tests (stub-backed, $0) |
+| `tests/` | 502 unit/integration tests (stub-backed, $0) |
 | `docs/` | [ARCHITECTURE.md](docs/ARCHITECTURE.md), [DEMO-GUIDE.md](docs/DEMO-GUIDE.md), spend-meter spec, screenshots |
 
 ## Hackathon compliance
@@ -565,7 +569,7 @@ On the Cube, `run_live.sh` sources the key and bus credentials from the box's en
 ## More documentation
 
 - 📐 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — orchestrator internals: token lifecycle, validation layers, MCP merge rules, retrieval design, ledger schema, failure modes and honest limits.
-- 🎬 [docs/DEMO-GUIDE.md](docs/DEMO-GUIDE.md) — the 19 demos mapped to the judging criteria (Technicality / Creativity / Demo / Potential), the refreshed 3-minute video script, and the submission checklist.
+- 🎬 [docs/DEMO-GUIDE.md](docs/DEMO-GUIDE.md) — the 21 demos mapped to the judging criteria (Technicality / Creativity / Demo / Potential), the refreshed 3-minute video script, and the submission checklist.
 - 💸 [docs/spend-meter.md](docs/spend-meter.md) — spend meter spec and budget buckets.
 - 🧊 The platform underneath: [metatroncube.online](https://metatroncube.online) · [AIOps console](https://aiops.metatroncube.online) · [ITSM](https://itsm.metatroncube.online) · [Dashboards](https://dashboards.metatroncube.online) · [Metagen Group](https://metagengroup.com)
 

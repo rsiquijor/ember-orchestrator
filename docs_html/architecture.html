@@ -147,7 +147,7 @@
 <p><code>orchestrator/ember_client.py</code>:</p>
 <ul>
 <li><code>MetaEmberClient</code> — OpenAI-compatible Chat Completions against <code>https://api.meta.ai/v1</code>, model <code>muse-ember-1.0</code>, <code>reasoning_effort: "minimal"</code> (the API rejects <code>"none"</code> — Ember always reasons), 120 s timeout in the live service. Multimodal content parts probed live Nov 26: PDF = <code>file</code> part, audio = <code>input_audio</code>, video = <code>video_url</code> object.</li>
-<li><code>StubEmberClient</code> — deterministic scripted responses for tests/offline runs; the entire 495-test suite runs against it at $0.</li>
+<li><code>StubEmberClient</code> — deterministic scripted responses for tests/offline runs; the entire 502-test suite runs against it at $0.</li>
 <li>Truncation surfacing: responses carry <code>finish_reason</code> and per-call <code>args_truncated</code>, which drives the orchestrator's budget-escalating retry.</li>
 </ul>
 <h2 id="arch-failure-modes-and-honest-limits">Failure modes and honest limits</h2>

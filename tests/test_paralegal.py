@@ -291,12 +291,12 @@ class TestTool(LegalCase):
 
 # ----------------------------------------------------------- catalog
 class TestCatalog(unittest.TestCase):
-    def test_thirty_three_tools_and_budget(self):
+    def test_thirty_five_tools_and_budget(self):
         cat = load_catalog()
-        self.assertEqual(len(cat["tools"]), 33)
+        self.assertEqual(len(cat["tools"]), 35)
         total = sum(len(t["description"]) for t in cat["tools"])
         self.assertLess(total // 4, 600)
-        self.assertEqual(cat["version"], "1.2.0-paralegal")
+        self.assertEqual(cat["version"], "1.3.0-iac")
 
     def test_legal_tool_shape(self):
         cat = load_catalog()

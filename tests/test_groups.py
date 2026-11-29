@@ -2,7 +2,7 @@
 
 The page's prompt chips and USE CASES panel share four numbered
 groups: 1 AIOps, 2 Process Automation, 3 Business Use Cases,
-4 Grounding. All 19 demos stay reachable; chips load text into the
+4 Grounding. All 21 demos stay reachable; chips load text into the
 composer (never auto-run) except the invoice-photo attach chip,
 which mirrors the intake demo's Live file-picker path.
 """
@@ -36,9 +36,10 @@ def areas_segments(page):
 EXPECTED = {
     # AIOps order (Rom, Nov 28, 2026): the IT-operations story —
     # capacity → handover → monitoring → triage → cost → security
-    # → impact → full brief.
+    # → impact → heal (Ansible) → provision (Terraform) → full brief.
     "AIOps": ["capacity", "handover", "whatsapp", "triage",
-              "finops", "cve", "blast", "fullpicture"],
+              "finops", "cve", "blast", "ansible-patch",
+              "terraform-k8s", "fullpicture"],
     "Process Automation": ["agent-builder", "dashboard-builder"],
     "Business Use Cases": ["plc-converter", "intake", "pdf-intake",
                            "audio-intake", "video-intake", "document",
@@ -63,12 +64,12 @@ class TestGroups(unittest.TestCase):
                 "Ember refuses what it can't do, and says why."):
             self.assertIn(marker, page, marker)
 
-    def test_demo_mapping_all_19(self):
+    def test_demo_mapping_all_21(self):
         segs = areas_segments(read_page())
         self.assertEqual(segs, EXPECTED)
         all_keys = [k for keys in segs.values() for k in keys]
-        self.assertEqual(len(all_keys), 19)
-        self.assertEqual(len(set(all_keys)), 19)
+        self.assertEqual(len(all_keys), 21)
+        self.assertEqual(len(set(all_keys)), 21)
 
     def test_recorded_demos_all_mapped(self):
         with open(os.path.join(ROOT, "demos", "recorded.json"),
@@ -88,7 +89,7 @@ class TestGroups(unittest.TestCase):
         self.assertEqual(len(groups), 4)
         counts = [len(re.findall(r"\{(?:demo|label):", g))
                   for g in groups]
-        self.assertEqual(counts, [8, 4, 4, 3])
+        self.assertEqual(counts, [10, 4, 4, 3])
         for label in (
                 "Give me the full picture on the Cube: overall status.",
                 "Triage these help-desk tickets. Classify each one.",

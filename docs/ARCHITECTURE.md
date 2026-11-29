@@ -147,7 +147,7 @@ Not retrieval — **long-context injection**: `load_manual_context()` assembles 
 `orchestrator/ember_client.py`:
 
 - `MetaEmberClient` — OpenAI-compatible Chat Completions against `https://api.meta.ai/v1`, model `muse-ember-1.0`, `reasoning_effort: "minimal"` (the API rejects `"none"` — Ember always reasons), 120 s timeout in the live service. Multimodal content parts probed live Nov 26: PDF = `file` part, audio = `input_audio`, video = `video_url` object.
-- `StubEmberClient` — deterministic scripted responses for tests/offline runs; the entire 495-test suite runs against it at $0.
+- `StubEmberClient` — deterministic scripted responses for tests/offline runs; the entire 502-test suite runs against it at $0.
 - Truncation surfacing: responses carry `finish_reason` and per-call `args_truncated`, which drives the orchestrator's budget-escalating retry.
 
 ## Failure modes and honest limits

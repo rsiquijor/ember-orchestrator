@@ -680,6 +680,29 @@ class StubEmberClient(EmberClient):
             text = ("Plan: chain five read-only reports — estate status, "
                     "brain blast radius, CVE posture, failure "
                     "predictions, and FinOps costs — into one brief.")
+        elif "ansible" in u or ("patch" in u and (
+                "server" in u or "network" in u or "device" in u)):
+            calls = [ToolCall("list_sysops_automations"),
+                     ToolCall("run_sysops_automation", {
+                         "automation": "Patch servers & network "
+                                       "devices (Ansible)"})]
+            text = ("Plan: run the SysOps Ansible patching automation "
+                    "— it inventories pending updates, dry-runs with "
+                    "--check --diff, and only after your approval "
+                    "applies and writes the patch report. Every step "
+                    "is logged and the change is registered in the "
+                    "CMDB.")
+        elif "terraform" in u or "kubernetes" in u or "k8s" in u:
+            calls = [ToolCall("list_sysops_automations"),
+                     ToolCall("run_sysops_automation", {
+                         "automation": "Deploy Kubernetes container "
+                                       "(Terraform)"})]
+            text = ("Plan: run the SysOps Terraform automation — "
+                    "terraform plan first, and only after your "
+                    "approval terraform apply deploys the Kubernetes "
+                    "container workload (nginx, 2 replicas), "
+                    "validated against the Kubernetes schemas. The "
+                    "change is registered in the CMDB.")
         elif "whatsapp" in u or ("watcher" in u and "send" in u):
             calls = [ToolCall("get_watcher_status"),
                      ToolCall("run_workflow", {"workflow_id": "watcher-status-whatsapp"})]

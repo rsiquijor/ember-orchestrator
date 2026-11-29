@@ -838,7 +838,7 @@ try{if(localStorage.getItem("ember-theme")==="light")document.documentElement.da
   <div class="model-strip">
     <div class="controls-row">
       <span class="model-line font-mono2">MODEL · <b class="ember">MUSE-EMBER-1.0 — VIA META MODEL API</b></span>
-      <span class="model-line font-mono2">TOOLS · <b id="toolCount">29 DETERMINISTIC</b></span>
+      <span class="model-line font-mono2">TOOLS · <b id="toolCount">35 DETERMINISTIC</b></span>
       <span class="model-line font-mono2">SPEND · <b id="spendChip">$0.000000 / $10</b></span>
       <span class="controls-hint font-mono2">Enter to check · Shift+Enter for a new line</span>
     </div>
@@ -853,7 +853,7 @@ try{if(localStorage.getItem("ember-theme")==="light")document.documentElement.da
   <div class="how-wrap" id="howWrap">
     <div class="af-head font-mono2 coll-head">HOW IT WORKS<span class="coll-chev">▾</span></div>
   <div class="how-strip coll-body">
-    <div class="box"><span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5c.8 3.2-1.2 5-2.6 6.6C8.1 10.6 7 12 7 14a5 5 0 0 0 10 0c0-1.7-.7-3-1.6-4.2-.3 1-1 1.8-2 2.2.4-2.9.2-6.2-1.4-9.5z"/></svg></span><div><b>Ember checks</b><p>A plan over <span id="toolCount2">32</span> deterministic Cube tools. Ember itself executes nothing.</p></div></div>
+    <div class="box"><span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5c.8 3.2-1.2 5-2.6 6.6C8.1 10.6 7 12 7 14a5 5 0 0 0 10 0c0-1.7-.7-3-1.6-4.2-.3 1-1 1.8-2 2.2.4-2.9.2-6.2-1.4-9.5z"/></svg></span><div><b>Ember checks</b><p>A plan over <span id="toolCount2">35</span> deterministic Cube tools. Ember itself executes nothing.</p></div></div>
     <div class="box"><span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5.5"/></svg></span><div><b>A human approves</b><p>Side-effect tools need a single-use approval token. Reject — nothing runs.</p></div></div>
     <div class="box"><span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.7l8.5 4.9v9.8L12 22.3 3.5 17.4V7.6z"/><path d="M12 22V12M3.5 7.6L12 12l8.5-4.4"/></svg></span><div><b>The Cube executes</b><p>Watcher, MCP Bus, RPA, FinOps, SecOps, knowledge graph. No Cube-side model in this path.</p></div></div>
     <div class="box"><span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M15 9.2c-.6-1-1.7-1.4-3-1.4-1.7 0-3 .9-3 2.2 0 2.9 6 1.6 6 4.3 0 1.3-1.3 2.2-3 2.2-1.4 0-2.6-.6-3.2-1.7"/></svg></span><div><b>Every cent metered</b><p>Tokens, cost, purpose — logged per call. Gates at $7 / $9 / $9.75 of the $10 cap.</p></div></div>
@@ -947,7 +947,8 @@ const IC={
    value → trust. Chips (CHIP_GROUPS below) and the USE CASES panel
    share these groups. AIOps order (Rom, Nov 28) tells the whole
    IT-operations story: capacity → handover → monitoring → triage
-   → cost → security → impact → full brief, self-healing included. */
+   → cost → security → impact → heal (Ansible) → provision
+   (Terraform) → full brief, self-healing included. */
 const AREAS=[
  {group:"AIOps", num:1, icon:"activity", promise:"Ember watches, reads live data, and acts — notify, triage, heal — with your approval.", demos:[
   {key:"capacity",icon:"activity",title:"Capacity Management",cmd:"How is our capacity looking?",
@@ -964,6 +965,10 @@ const AREAS=[
    scen:"The CISO question from live threat data — critical/high counts, KEV exposure, top priorities. Read-only."},
   {key:"blast",icon:"nodes",title:"Blast Radius",cmd:"What breaks if the brain goes down?",
    scen:"Before you restart anything, know what depends on it — Ember walks the knowledge graph and names every dependent."},
+  {key:"ansible-patch",icon:"wrench",title:"Patch Servers & Network Devices",cmd:"Patch the servers and network devices with Ansible.",
+   scen:"Self-healing with a paper trail — SysOps runs a real Ansible patching playbook: pre-patch inventory, --check dry-run, your approval, then apply + patch report. Every step logged, the change registered in the CMDB."},
+  {key:"terraform-k8s",icon:"gear",title:"Deploy Kubernetes Container",cmd:"Deploy a Kubernetes container with Terraform.",
+   scen:"Provisioning the same governed way — terraform plan first, your approval, then terraform apply deploys the Kubernetes container workload (nginx, 2 replicas), validated against the Kubernetes schemas. State stays on the Cube."},
   {key:"fullpicture",icon:"layers",title:"Full AIOps Brief",cmd:"Give me the full picture on the Cube: overall status, what breaks if the brain goes down, CVE exposure, failure predictions, and this month's costs.",
    scen:"One prompt, five chained reports — status, blast radius, CVEs, predictions, costs — consolidated into a single brief."}]},
  {group:"Process Automation", num:2, icon:"gear", promise:"Ember designs it, you approve it, Metatron RPA runs it.", demos:[
@@ -1007,6 +1012,8 @@ const CHIP_GROUPS=[
   {demo:"finops"},
   {demo:"cve"},
   {demo:"blast"},
+  {demo:"ansible-patch"},
+  {demo:"terraform-k8s"},
   {demo:"fullpicture",label:"Give me the full picture on the Cube: overall status."}]},
  {group:1, chips:[
   {demo:"agent-builder"},

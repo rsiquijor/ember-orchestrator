@@ -41,7 +41,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # single-use token for each gated step; Ember never sees the token.
 GATED_TOOLS = {"run_workflow", "file_tickets", "create_agent_flow",
                "enable_agent_flow", "file_intake", "file_document_report",
-               "export_file", "create_dashboard", "convert_plc_code"}
+               "export_file", "create_dashboard", "convert_plc_code",
+               "run_sysops_automation"}
 
 # Phase 3 read-only report tools (MCP Bus data reads; no model runs).
 # Deliberately EXCLUDED from the bus: create_ticket (Axion auto-triage),
@@ -66,6 +67,7 @@ LOCAL_ONLY_TOOLS = {
     "enable_agent_flow", "file_intake", "file_document_report",
     "export_file", "create_dashboard", "convert_plc_code",
     "ask_medical_manual", "ask_paralegal",
+    "list_sysops_automations", "run_sysops_automation",
 }
 
 TICKET_CATEGORIES = {"Network", "Billing", "Access", "Hardware",
@@ -1409,6 +1411,43 @@ class CubeTools:
         nothing), and results are shaped/trimmed before Ember sees them."""
         raise NotImplementedError
 
+    # ------------------------------------------------ SysOps IaC tools
+    def list_sysops_automations(self) -> dict:
+        """The SysOps automation catalog (Ansible/Terraform/local/RPA
+        executors, each with a checkpoint policy). Read-only."""
+        return self._sysops_automations()
+
+    def _sysops_automations(self) -> dict:
+        raise NotImplementedError
+
+    def run_sysops_automation(self, automation: str,
+                              approval_token: str = "") -> dict:
+        """Run one SysOps automation by name or id. Same gate as
+        run_workflow: no valid single-use approval token, no run.
+        SysOps dry-runs first (ansible --check / terraform plan),
+        then applies; every step is logged and the change is
+        registered in the CMDB. human_only automations are refused
+        by SysOps itself."""
+        if not self.tokens.consume(approval_token):
+            raise ApprovalError(
+                "run_sysops_automation refused: no valid human "
+                "approval token. Ember proposes; a human approves; "
+                "only then does this unlock.")
+        if not str(automation or "").strip():
+            raise ValueError(
+                "run_sysops_automation needs an automation name or id")
+        return self._run_sysops(str(automation).strip())
+
+    def _run_sysops(self, automation: str) -> dict:
+        raise NotImplementedError
+
+    def get_sysops_run(self, run_id) -> dict:
+        """Re-read a SysOps run's status (verifier ground truth)."""
+        return self._sysops_run(run_id)
+
+    def _sysops_run(self, run_id) -> dict:
+        raise NotImplementedError
+
     # ------------------------------------------------------------- dispatch
     def call(self, name: str, arguments: dict) -> dict:
         if name == "list_workflows":
@@ -1476,6 +1515,12 @@ class CubeTools:
         if name == "ask_paralegal":
             return self.ask_paralegal(
                 arguments.get("question", ""))
+        if name == "list_sysops_automations":
+            return self.list_sysops_automations()
+        if name == "run_sysops_automation":
+            return self.run_sysops_automation(
+                arguments.get("automation", ""),
+                arguments.get("approval_token", ""))
         if name in READ_TOOLS or name in self._extra_read_tools:
             return self._read_tool(name, arguments or {})
         raise ValueError(f"unknown tool: {name}")
@@ -1529,6 +1574,59 @@ class FixtureCubeTools(CubeTools):
 
     def get_run_status(self, run_id: str) -> dict:
         return self.runs.get(run_id, {"run_id": run_id, "status": "UNKNOWN"})
+
+    _FIXTURE_AUTOS = [
+        {"id": 7, "name": "Patch servers & network devices (Ansible)",
+         "executor": "ansible", "checkpoint": "supervisor",
+         "risk": "low",
+         "description": "Fixture Ansible patching automation."},
+        {"id": 8, "name": "Deploy Kubernetes container (Terraform)",
+         "executor": "terraform", "checkpoint": "supervisor",
+         "risk": "low",
+         "description": "Fixture Terraform Kubernetes automation."},
+        {"id": 4, "name": "Provision server (Terraform)",
+         "executor": "terraform", "checkpoint": "human_only",
+         "risk": "high",
+         "description": "Fixture human-only automation."},
+    ]
+
+    def _sysops_automations(self) -> dict:
+        autos = json.loads(json.dumps(self._FIXTURE_AUTOS))
+        return {"automations": autos, "count": len(autos),
+                "note": "fixture catalog"}
+
+    def _run_sysops(self, automation: str) -> dict:
+        match = next(
+            (a for a in self._FIXTURE_AUTOS
+             if str(a["id"]) == automation
+             or a["name"].lower() == automation.lower()), None)
+        if match is None:
+            raise ValueError(f"unknown SysOps automation: {automation}")
+        if match["checkpoint"] == "human_only":
+            raise ValueError(
+                "human-only automation: cannot be run by the agent")
+        self._seq += 1
+        run_id = f"sysops-sim-{self._seq:03d}"
+        result = {
+            "run_id": run_id, "automation": match["name"],
+            "executor": match["executor"], "status": "executed",
+            "steps": [
+                {"phase": "pre_checks", "exit": 0,
+                 "output_tail": "fixture dry-run: no failures"},
+                {"phase": "actions", "exit": 0,
+                 "output_tail": "fixture apply: complete"},
+                {"phase": "post_checks", "exit": 0,
+                 "output_tail": "fixture post-check: ok"}],
+            "note": "fixture SysOps run — simulated, nothing executed."}
+        self.runs[run_id] = result
+        return result
+
+    def _sysops_run(self, run_id) -> dict:
+        r = self.runs.get(str(run_id))
+        if r is None:
+            return {"run_id": run_id, "status": "UNKNOWN"}
+        return {"run_id": r["run_id"], "status": r["status"],
+                "automation": r.get("automation")}
 
     def _create_agent(self, clean: dict) -> dict:
         self._seq += 1
@@ -1793,6 +1891,10 @@ class HttpCubeTools(CubeTools):
             "AP_PROJECT_ID", "R4KLbLXTv040pofVBOvkz")
         self.ap_token_path = os.environ.get(
             "AP_TOKEN_PATH", "/root/metatron/.ap-admin-token")
+        # SysOps IaC tools (Nov 29, 2026): direct HTTP to the SysOps
+        # service — its automation catalog + gated run endpoint.
+        self.sysops_url = os.environ.get(
+            "SYSOPS_URL", "http://127.0.0.1:8016")
         # MCP discovery (Nov 26, 2026): eligible bus tools discovered
         # at startup, cached, refreshed on TTL. None = not (yet)
         # discovered -> static catalog fallback.
@@ -1914,6 +2016,50 @@ class HttpCubeTools(CubeTools):
         with urllib.request.urlopen(req, timeout=300) as r:
             raw = r.read().decode()
             return json.loads(raw) if raw else {}
+
+    # ------------------------------------------------ SysOps IaC (HTTP)
+    def _sysops_automations(self) -> dict:
+        data = self._get_json(self.sysops_url + "/api/automations")
+        autos = [{k: a.get(k) for k in
+                  ("id", "name", "executor", "checkpoint", "risk",
+                   "description")}
+                 for a in data.get("automations", [])]
+        return {"automations": autos, "count": len(autos)}
+
+    def _run_sysops(self, automation: str) -> dict:
+        autos = self._sysops_automations()["automations"]
+        match = next(
+            (a for a in autos
+             if str(a["id"]) == automation
+             or str(a["name"]).lower() == automation.lower()), None)
+        if match is None:
+            raise ValueError(f"unknown SysOps automation: {automation}")
+        if match.get("checkpoint") == "human_only":
+            raise ValueError(
+                "human-only automation: cannot be run by the agent")
+        # MAC's human approval IS the supervisor approval: SysOps runs
+        # the dry-run (pre_checks) and then applies in one execution,
+        # logging every step and registering the CMDB change.
+        out = self._post_json(
+            f"{self.sysops_url}/api/automations/{match['id']}/run",
+            {"asset_id": 1, "approved_by": "MAC (human-approved)"})
+        steps = [{"phase": e.get("phase"), "exit": e.get("exit"),
+                  "output_tail": str(e.get("out") or e.get("err")
+                                     or "")[-400:]}
+                 for e in out.get("log", [])]
+        return {"run_id": out.get("run_id"),
+                "automation": match["name"],
+                "executor": match.get("executor"),
+                "status": out.get("status"), "steps": steps}
+
+    def _sysops_run(self, run_id) -> dict:
+        data = self._get_json(self.sysops_url + "/api/runs")
+        for r in data.get("runs", []):
+            if str(r.get("id")) == str(run_id):
+                return {"run_id": r.get("id"),
+                        "status": r.get("status"),
+                        "automation_id": r.get("automation_id")}
+        return {"run_id": run_id, "status": "UNKNOWN"}
 
     def get_watcher_status(self) -> dict:
         data = self._get_json(self.overview_url)

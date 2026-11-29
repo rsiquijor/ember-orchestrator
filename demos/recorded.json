@@ -1,5 +1,5 @@
 {
- "recorded_at": "2026-11-27T13:56:40Z",
+ "recorded_at": "2026-11-29T07:58:50Z",
  "model": "muse-ember-1.0",
  "note": "Recorded from real live runs on the production Cube. Live runs execute for real (the WhatsApp demo sends); Agent Builder recordings created a real DISABLED draft that was deleted after capture. All reads are real Cube data.",
  "demos": [
@@ -2508,6 +2508,293 @@
     }
    ],
    "automate_command": "Build a new automated agentic workflow."
+  },
+  {
+   "key": "ansible-patch",
+   "command": "Patch the servers and network devices with Ansible.",
+   "rationale": "Patching via Ansible \u2014 proposing the SysOps plan for your approval (dry-run first, apply only inside the approved plan).",
+   "steps": [
+    {
+     "name": "list_sysops_automations",
+     "arguments": {}
+    },
+    {
+     "name": "run_sysops_automation",
+     "arguments": {
+      "automation": "Patch servers & network devices (Ansible)"
+     }
+    }
+   ],
+   "trace": [
+    {
+     "tool": "list_sysops_automations",
+     "arguments": {},
+     "result": {
+      "automations": [
+       {
+        "id": 1,
+        "name": "Estate health sweep (read-only)",
+        "executor": "local",
+        "checkpoint": "auto",
+        "risk": "low",
+        "description": "Reads the AIOps estate overview for {asset}. Read-only; safe to run automatically."
+       },
+       {
+        "id": 2,
+        "name": "Restart Cube service",
+        "executor": "local",
+        "checkpoint": "supervisor",
+        "risk": "medium",
+        "description": "Restarts a Cube service via its start script (asset name must match the script suffix, e.g. secops, itsm). Supervisor approval required."
+       },
+       {
+        "id": 3,
+        "name": "Software inventory (pre-patch)",
+        "executor": "local",
+        "checkpoint": "supervisor",
+        "risk": "low",
+        "description": "Inventories installed packages ahead of a patch window. For CVE-driven patching use SecOps Prepare Patch (supervisor-gated, hash-locked)."
+       },
+       {
+        "id": 4,
+        "name": "Provision server (Terraform)",
+        "executor": "terraform",
+        "checkpoint": "human_only",
+        "risk": "high",
+        "description": "Agent generates a dry-run Terraform plan (IaC Plans tab). Applying requires a human with target credentials \u2014 the agent never applies."
+       },
+       {
+        "id": 5,
+        "name": "Configure host (Ansible)",
+        "executor": "ansible",
+        "checkpoint": "human_only",
+        "risk": "high",
+        "description": "Agent generates a dry-run Ansible playbook (IaC Plans tab). Execution requires a human with target access."
+       },
+       {
+        "id": 6,
+        "name": "Retire asset",
+        "executor": "local",
+        "checkpoint": "human_only",
+        "risk": "high",
+        "description": "Retirement (decommission, data wipe, DNS removal) is irreversible \u2014 human-only. The agent prepares the checklist and registers the change."
+       },
+       {
+        "id": 7,
+        "name": "Patch servers & network devices (Ansible)",
+        "executor": "ansible",
+        "checkpoint": "supervisor",
+        "risk": "low",
+        "description": "Real Ansible patching run: pre-patch inventory, dry-run (--check --diff), supervisor approval, then apply + patch report. Demo targets are local (demo-server + demo-switch); on a customer site the same playbook runs over SSH/WinRM and network_cli against real estate. The apt-upgrade task is present but gated off by default so the demo never upgrades the live box."
+       },
+       {
+        "id": 8,
+        "name": "Deploy Kubernetes container (Terraform)",
+        "executor": "terraform",
+        "checkpoint": "supervisor",
+        "risk": "low",
+        "description": "Real Terraform run deploying a Kubernetes container workload: plan first, supervisor approval, then apply. Terraform provisions the Deployment manifest (nginx, 2 replicas) and kubectl validates it client-side; point the kubernetes provider at a cluster kubeconfig to deploy the same config for real. State stays on-box."
+       }
+      ],
+      "count": 8
+     }
+    },
+    {
+     "tool": "run_sysops_automation",
+     "arguments": {
+      "automation": "Patch servers & network devices (Ansible)"
+     },
+     "result": {
+      "run_id": 8,
+      "automation": "Patch servers & network devices (Ansible)",
+      "executor": "ansible",
+      "status": "executed",
+      "steps": [
+       {
+        "phase": "pre_checks",
+        "exit": 0,
+        "output_tail": "intenance window)\n+Report written by playbook patch.yml.\n\nchanged: [demo-server]\n\nPLAY RECAP *********************************************************************\ndemo-server                : ok=3    changed=2    unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   \ndemo-switch                : ok=1    changed=1    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   \n\n"
+       },
+       {
+        "phase": "actions",
+        "exit": 0,
+        "output_tail": "*********************************************************\nchanged: [demo-server]\n\nPLAY RECAP *********************************************************************\ndemo-server                : ok=4    changed=2    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   \ndemo-switch                : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   \n\n"
+       },
+       {
+        "phase": "post_checks",
+        "exit": 0,
+        "output_tail": "Patch run complete (Ansible via Metatron SysOps).\nServers patched: demo-server (baseline policy applied; OS upgrade gated off in demo)\nNetwork devices staged: demo-switch (firmware 17.12.1 staged for maintenance window)\nReport written by playbook patch.yml.\n"
+       }
+      ]
+     }
+    }
+   ],
+   "final_text": "Patch run complete (Ansible via Metatron SysOps, run_id 8, status: executed).\n\n- Pre-checks and actions phases exited 0.\n- Post-checks: Patch run complete (Ansible via Metatron SysOps).\n  - Servers patched: demo-server (baseline policy applied; OS upgrade gated off in demo)\n  - Network devices staged: demo-switch (firmware 17.12.1 staged for maintenance window)\n  - Report written by playbook patch.yml.\n- Play recap (actions): demo-server ok=4 changed=2 failed=0; demo-switch ok=2 changed=1 failed=0.",
+   "next_steps": [
+    {
+     "label": "Check Watcher status after patch run",
+     "kind": "action",
+     "command": "What is the Watcher status?"
+    },
+    {
+     "label": "Review SecOps posture",
+     "kind": "action",
+     "command": "What is the CVE and security posture of the Cube?"
+    },
+    {
+     "label": "Automate a post-patch health check",
+     "kind": "automate",
+     "command": "Build a new automated agentic workflow."
+    }
+   ],
+   "automate_command": "Build a new automated agentic workflow.",
+   "refusal": false,
+   "tokens_in": 17069,
+   "tokens_out": 484,
+   "calls": 2,
+   "cost_usd": 0.001949,
+   "recorded_at": "2026-11-29T07:58:45Z"
+  },
+  {
+   "key": "terraform-k8s",
+   "command": "Deploy a Kubernetes container with Terraform.",
+   "rationale": "Plan: Deploy Kubernetes container via Terraform using the SysOps automation \u2014 proposing listing the catalog and running the dry-run-then-apply for your approval.",
+   "steps": [
+    {
+     "name": "list_sysops_automations",
+     "arguments": {}
+    },
+    {
+     "name": "run_sysops_automation",
+     "arguments": {
+      "automation": "Deploy Kubernetes container (Terraform)"
+     }
+    }
+   ],
+   "trace": [
+    {
+     "tool": "list_sysops_automations",
+     "arguments": {},
+     "result": {
+      "automations": [
+       {
+        "id": 1,
+        "name": "Estate health sweep (read-only)",
+        "executor": "local",
+        "checkpoint": "auto",
+        "risk": "low",
+        "description": "Reads the AIOps estate overview for {asset}. Read-only; safe to run automatically."
+       },
+       {
+        "id": 2,
+        "name": "Restart Cube service",
+        "executor": "local",
+        "checkpoint": "supervisor",
+        "risk": "medium",
+        "description": "Restarts a Cube service via its start script (asset name must match the script suffix, e.g. secops, itsm). Supervisor approval required."
+       },
+       {
+        "id": 3,
+        "name": "Software inventory (pre-patch)",
+        "executor": "local",
+        "checkpoint": "supervisor",
+        "risk": "low",
+        "description": "Inventories installed packages ahead of a patch window. For CVE-driven patching use SecOps Prepare Patch (supervisor-gated, hash-locked)."
+       },
+       {
+        "id": 4,
+        "name": "Provision server (Terraform)",
+        "executor": "terraform",
+        "checkpoint": "human_only",
+        "risk": "high",
+        "description": "Agent generates a dry-run Terraform plan (IaC Plans tab). Applying requires a human with target credentials \u2014 the agent never applies."
+       },
+       {
+        "id": 5,
+        "name": "Configure host (Ansible)",
+        "executor": "ansible",
+        "checkpoint": "human_only",
+        "risk": "high",
+        "description": "Agent generates a dry-run Ansible playbook (IaC Plans tab). Execution requires a human with target access."
+       },
+       {
+        "id": 6,
+        "name": "Retire asset",
+        "executor": "local",
+        "checkpoint": "human_only",
+        "risk": "high",
+        "description": "Retirement (decommission, data wipe, DNS removal) is irreversible \u2014 human-only. The agent prepares the checklist and registers the change."
+       },
+       {
+        "id": 7,
+        "name": "Patch servers & network devices (Ansible)",
+        "executor": "ansible",
+        "checkpoint": "supervisor",
+        "risk": "low",
+        "description": "Real Ansible patching run: pre-patch inventory, dry-run (--check --diff), supervisor approval, then apply + patch report. Demo targets are local (demo-server + demo-switch); on a customer site the same playbook runs over SSH/WinRM and network_cli against real estate. The apt-upgrade task is present but gated off by default so the demo never upgrades the live box."
+       },
+       {
+        "id": 8,
+        "name": "Deploy Kubernetes container (Terraform)",
+        "executor": "terraform",
+        "checkpoint": "supervisor",
+        "risk": "low",
+        "description": "Real Terraform run deploying a Kubernetes container workload: plan first, supervisor approval, then apply. Terraform provisions the Deployment manifest (nginx, 2 replicas) and kubectl validates it client-side; point the kubernetes provider at a cluster kubeconfig to deploy the same config for real. State stays on-box."
+       }
+      ],
+      "count": 8
+     }
+    },
+    {
+     "tool": "run_sysops_automation",
+     "arguments": {
+      "automation": "Deploy Kubernetes container (Terraform)"
+     },
+     "result": {
+      "run_id": 9,
+      "automation": "Deploy Kubernetes container (Terraform)",
+      "executor": "terraform",
+      "status": "executed",
+      "steps": [
+       {
+        "phase": "pre_checks",
+        "exit": 0,
+        "output_tail": " to destroy.\n\nChanges to Outputs:\n  + deployment_manifest = \"/opt/cube/sysops/demo/k8s-deployment.yaml\"\n  + workload            = \"metatron-demo (nginx:1.27) x2 replicas\"\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\nNote: You didn't use the -out option to save this plan, so Terraform can't\nguarantee to take exactly these actions if you run \"terraform apply\" now.\n"
+       },
+       {
+        "phase": "actions",
+        "exit": 0,
+        "output_tail": "ml\"\n  + workload            = \"metatron-demo (nginx:1.27) x2 replicas\"\nlocal_file.k8s_deployment: Creating...\nlocal_file.k8s_deployment: Creation complete after 0s [id=628da520484b8d6a943211c7c6f800d1689a306a]\n\nApply complete! Resources: 1 added, 0 changed, 0 destroyed.\n\nOutputs:\n\ndeployment_manifest = \"/opt/cube/sysops/demo/k8s-deployment.yaml\"\nworkload = \"metatron-demo (nginx:1.27) x2 replicas\"\n"
+       },
+       {
+        "phase": "post_checks",
+        "exit": 0,
+        "output_tail": "le - Valid: 2, Invalid: 0, Errors: 0, Skipped: 0\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: metatron-demo\n  labels:\n    app: metatron-demo\n    managed-by: metatron-sysops\nspec:\n  replicas: 2\n  selector:\n    matchLabels:\n      app: metatron-demo\n  template:\n    metadata:\n      labels:\n        app: metatron-demo\n    spec:\n      containers:\n        - name: web\n          image: nginx:1.27\n"
+       }
+      ]
+     }
+    }
+   ],
+   "final_text": "Kubernetes container deployment executed via Terraform (run_id: 9):\n\n- **Workload:** metatron-demo (nginx:1.27) x2 replicas\n- **Manifest:** /opt/cube/sysops/demo/k8s-deployment.yaml\n- **Terraform plan:** 1 resource to add, 0 changed, 0 destroyed\n- **Apply:** Complete \u2014 1 added, validation valid (2 valid, 0 invalid)",
+   "next_steps": [
+    {
+     "label": "Check Watcher status",
+     "kind": "action",
+     "command": "Send the Watcher status to my WhatsApp."
+    },
+    {
+     "label": "Automate a daily capacity check",
+     "kind": "automate",
+     "command": "Build a new automated agentic workflow."
+    }
+   ],
+   "automate_command": "Build a new automated agentic workflow.",
+   "refusal": false,
+   "tokens_in": 17409,
+   "tokens_out": 367,
+   "calls": 2,
+   "cost_usd": 0.001924,
+   "recorded_at": "2026-11-29T07:58:50Z"
   }
  ]
 }
