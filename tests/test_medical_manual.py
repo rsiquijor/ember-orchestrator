@@ -280,10 +280,10 @@ class TestCatalog(unittest.TestCase):
         cat = load_catalog()
         # 35 tools / v1.3.0 since the SysOps IaC tools
         # (Nov 29, 2026).
-        self.assertEqual(len(cat["tools"]), 35)
+        self.assertEqual(len(cat["tools"]), 36)
         total = sum(len(t["description"]) for t in cat["tools"])
         self.assertLess(total // 4, 600)
-        self.assertEqual(cat["version"], "1.3.0-iac")
+        self.assertEqual(cat["version"], "1.4.0-web")
 
     def test_medical_tool_shape(self):
         cat = load_catalog()

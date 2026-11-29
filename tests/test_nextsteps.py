@@ -288,7 +288,7 @@ class TestRecordedData(unittest.TestCase):
         # 18 since Medical Manual Q&A (Nov 27, 2026); 19 since
         # the Paralegal Assistant (Nov 27, 2026); 21 since the
         # SysOps IaC demos (Nov 29, 2026).
-        self.assertEqual(len(data["demos"]), 21)
+        self.assertEqual(len(data["demos"]), 22)
         for d in data["demos"]:
             self.assertIsInstance(d["next_steps"], list, d["key"])
             self.assertEqual(

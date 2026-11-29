@@ -4,9 +4,9 @@
 
 > **You prompt. MAC checks. You approve. Metatron Cube executes.**
 
-![Tests](https://img.shields.io/badge/tests-517%20passing-brightgreen)
-![Tools](https://img.shields.io/badge/tools-33-blue)
-![Demos](https://img.shields.io/badge/demos-19-blue)
+![Tests](https://img.shields.io/badge/tests-536%20passing-brightgreen)
+![Tools](https://img.shields.io/badge/tools-36-blue)
+![Demos](https://img.shields.io/badge/demos-22-blue)
 ![Python](https://img.shields.io/badge/python-3.11%2B%20stdlib%20only-yellow)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Hackathon](https://img.shields.io/badge/Muse%20Ember%20Hackathon-accepted-purple)
@@ -38,8 +38,8 @@ Built for the **Muse Ember Hackathon** (Cerebral Valley, Nov–Dec 2026). Applic
   - [When no tool fits — the honest no](#when-no-tool-fits--the-honest-no)
   - [Deriving parameters from context](#deriving-parameters-from-context)
 - 🧰 [Feature catalog](#feature-catalog)
-  - [All 35 tools](#all-35-tools)
-  - [The 21 demos in 4 groups](#the-21-demos-in-4-groups)
+  - [All 36 tools](#all-36-tools)
+  - [The 22 demos in 4 groups](#the-22-demos-in-4-groups)
   - [Agent Builder Wizard](#agent-builder-wizard)
   - [Dashboard Builder](#dashboard-builder)
   - [Multimodal intake](#multimodal-intake)
@@ -193,14 +193,14 @@ This is the heart of MAC: Ember never touches the Cube directly. It speaks in **
 
 ### The tool catalog
 
-Everything Ember may do is enumerated in [`tools/catalog.json`](tools/catalog.json) (version `1.3.0-iac`, **35 tools**). Each entry has a name, a one-line description, and a JSON Schema for its parameters — the same function-calling format the Meta Model API accepts. The catalog is the contract: if a capability is not in it, Ember cannot propose it, and the system prompt tells Ember to say so plainly (see [When no tool fits](#when-no-tool-fits--the-honest-no)).
+Everything Ember may do is enumerated in [`tools/catalog.json`](tools/catalog.json) (version `1.4.0-web`, **36 tools**). Each entry has a name, a one-line description, and a JSON Schema for its parameters — the same function-calling format the Meta Model API accepts. The catalog is the contract: if a capability is not in it, Ember cannot propose it, and the system prompt tells Ember to say so plainly (see [When no tool fits](#when-no-tool-fits--the-honest-no)).
 
-The 35 tools split into two kinds:
+The 36 tools split into two kinds:
 
 - **25 read-only tools** — pure data fetches (status, capacity, costs, CVEs, CMDB assets, blast radius…). They change nothing, so they need no token — but they still only execute inside an approved plan.
 - **10 gated tools** — anything with a side effect: `run_workflow`, `file_tickets`, `create_agent_flow`, `enable_agent_flow`, `file_intake`, `file_document_report`, `export_file`, `create_dashboard`, `convert_plc_code`, `run_sysops_automation`. Each gated step requires a [single-use approval token](#the-approval-gate) that only the human approval step can mint. Ember never sees the token.
 
-See [All 35 tools](#all-35-tools) for the full table.
+See [All 36 tools](#all-36-tools) for the full table.
 
 ### Tool discovery over the MCP Bus
 
@@ -270,7 +270,7 @@ The ledger exports JSON + CSV — which doubles as the submission's required pro
 
 ### When no tool fits — the honest no
 
-If a request matches no tool, Ember says so plainly, names what it *can* do, and executes nothing. The [Grounding demo group](#the-19-demos-in-4-groups) proves it: *"Order a pizza for the office and book a flight to Denver"* → a clean refusal. The same honesty applies inside tools: the medical and legal reference tools return `covered=false` with **no passages** when the corpus doesn't cover a question, and Ember must say so rather than answer from general knowledge.
+If a request matches no tool, Ember says so plainly, names what it *can* do, and executes nothing. The [Grounding demo group](#the-22-demos-in-4-groups) proves it: *"Order a pizza for the office and book a flight to Denver"* → a clean refusal. The same honesty applies inside tools: the medical and legal reference tools return `covered=false` with **no passages** when the corpus doesn't cover a question, and Ember must say so rather than answer from general knowledge.
 
 ### Deriving parameters from context
 
@@ -280,7 +280,7 @@ One subtle rule, learned from a real failure (Nov 26): when a user says *"Build 
 
 ## Feature catalog
 
-### All 35 tools
+### All 36 tools
 
 Grouped by capability area (the same grouping the page's [capabilities table](#capabilities-table-0) shows). 🔒 = gated (needs human approval + single-use token); all others are read-only.
 
@@ -339,12 +339,13 @@ Grouped by capability area (the same grouping the page's [capabilities table](#c
 | 🔒 `convert_plc_code` | Convert PLC code Allen-Bradley ⇄ Siemens using vendor manuals — DRAFT, nothing deploys | "Convert the sample Allen-Bradley conveyor program to Siemens SCL." |
 | 🔒 `enable_agent_flow` | Publish + enable a DISABLED agent draft from the registry | "Enable the automation flow I just built." |
 
-#### Medical Reference (1) · Legal Reference (1)
+#### Medical Reference (1) · Legal Reference (1) · Web Search (1)
 
 | Tool | What it does | Try saying |
 |---|---|---|
 | `ask_medical_manual` | Ask The Merck Manual (19th Ed.) — cited passages; says so when not covered. Not medical advice | "What does the manual say about the symptoms of acute viral hepatitis?" |
 | `ask_paralegal` | Ask over the U.S. Code, Federal Rules, Constitution, CFR — per-section citations. Not legal advice | "What does the law say about federal-question jurisdiction?" |
+| `web_search` | Search the public internet (DuckDuckGo → Bing → Wikipedia chain, relevance-gated) — answers only from results, with source citations | "Search the internet for what Kubernetes is used for." |
 
 #### Document Intake (3)
 
@@ -354,9 +355,9 @@ Grouped by capability area (the same grouping the page's [capabilities table](#c
 | 🔒 `file_document_report` | File a document-analysis report with line-referenced findings | "Paste a log file — Ember finds the anomalies and files a report." |
 | 🔒 `export_file` | Export filed data as CSV, Excel, Word, TXT, or JSON — deterministic, $0 | "Save that transcript as a Word file." |
 
-### The 21 demos in 4 groups
+### The 22 demos in 4 groups
 
-The page's DEMO panel holds 21 recorded replays of real runs (free, no login) — each also runnable live with a Cube login. Groups tell one story: **operate → automate → business value → trust**.
+The page's DEMO panel holds 22 recorded replays of real runs (free, no login) — each also runnable live with a Cube login. Groups tell one story: **operate → automate → business value → trust**.
 
 **1 · AIOps** — *Ember watches, reads live data, and acts — notify, triage, heal — with your approval.*
 
@@ -400,6 +401,7 @@ The sequence tells the whole IT-operations story: capacity → handover → moni
 | Demo | What it proves |
 |---|---|
 | The Honest "No" | Out-of-catalog request refused plainly; nothing executed |
+| Search the Internet | Current information from outside the Cube — deterministic web search, relevance-gated, answered only from cited results |
 
 Recordings live in `demos/recorded.json` (recorded Nov 27, 2026, model `muse-ember-1.0`); each card shows the run's real cost and token counts. How the demos map to the judging criteria is in [docs/DEMO-GUIDE.md](docs/DEMO-GUIDE.md).
 
@@ -454,7 +456,7 @@ Every run ends with three buttons: **Take action** (Ember's specific follow-up s
 
 ### Capabilities table ($0)
 
-Ask *"What can you do?"* and MAC answers with a grouped table of all 35 tools — built from the catalog by deterministic code, **before** any Ember call, consuming no budget and no daily-cap slot. The match is whole-command only, so "What can you do about capacity?" still goes to Ember as a real question.
+Ask *"What can you do?"* and MAC answers with a grouped table of all 36 tools — built from the catalog by deterministic code, **before** any Ember call, consuming no budget and no daily-cap slot. The match is whole-command only, so "What can you do about capacity?" still goes to Ember as a real question.
 
 ### Medical and legal reference
 
@@ -507,7 +509,7 @@ No dependencies beyond the **Python 3.11+ standard library** (the Excel/Word exp
 ```bash
 git clone https://github.com/rsiquijor/ember-orchestrator.git
 cd ember-orchestrator
-python3 -m unittest discover -s tests      # 517 tests, stub client, $0
+python3 -m unittest discover -s tests      # 536 tests, stub client, $0
 python3 run_demo.py                        # two scripted demos in the terminal
 python3 serve.py                           # demo UI (recorded-only mode without a key)
 ```
@@ -558,7 +560,7 @@ On the Cube, `run_live.sh` sources the key and bus credentials from the box's en
 | `tools/catalog.json` | The 33-tool catalog (v1.2.0-paralegal) — the only things Ember may call |
 | `demos/recorded.json` | The 19 recorded demo runs (real runs, replayed free) |
 | `fixtures/` | Reproducible demo data (tickets, invoices, logs) |
-| `tests/` | 517 unit/integration tests (stub-backed, $0) |
+| `tests/` | 536 unit/integration tests (stub-backed, $0) |
 | `docs/` | [ARCHITECTURE.md](docs/ARCHITECTURE.md), [DEMO-GUIDE.md](docs/DEMO-GUIDE.md), spend-meter spec, screenshots |
 
 ## Hackathon compliance
@@ -571,7 +573,7 @@ On the Cube, `run_live.sh` sources the key and bus credentials from the box's en
 ## More documentation
 
 - 📐 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — orchestrator internals: token lifecycle, validation layers, MCP merge rules, retrieval design, ledger schema, failure modes and honest limits.
-- 🎬 [docs/DEMO-GUIDE.md](docs/DEMO-GUIDE.md) — the 21 demos mapped to the judging criteria (Technicality / Creativity / Demo / Potential), the refreshed 3-minute video script, and the submission checklist.
+- 🎬 [docs/DEMO-GUIDE.md](docs/DEMO-GUIDE.md) — the 22 demos mapped to the judging criteria (Technicality / Creativity / Demo / Potential), the refreshed 3-minute video script, and the submission checklist.
 - 💸 [docs/spend-meter.md](docs/spend-meter.md) — spend meter spec and budget buckets.
 - 🧊 The platform underneath: [metatroncube.online](https://metatroncube.online) · [AIOps console](https://aiops.metatroncube.online) · [ITSM](https://itsm.metatroncube.online) · [Dashboards](https://dashboards.metatroncube.online) · [Metagen Group](https://metagengroup.com)
 

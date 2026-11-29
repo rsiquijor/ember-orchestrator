@@ -41,7 +41,20 @@ def verify_trace(trace, tools) -> list[dict]:
                 "Fix the cause, then re-run the command — gated "
                 "steps need a fresh approval."))
             continue
-        if name == "create_agent_flow":
+        if name == "web_search":
+            results = result.get("results") or []
+            cited = [r for r in results
+                     if isinstance(r, dict)
+                     and str(r.get("url", "")).startswith(
+                         ("http://", "https://"))]
+            ok = bool(cited) and len(cited) == len(results)
+            checks.append(_check(
+                name, ok,
+                f"web search returned {len(cited)} result(s) with "
+                "source URLs to cite" if ok else
+                "web search returned no citable results",
+                "Retry with a broader or reworded query."))
+        elif name == "create_agent_flow":
             fid = result.get("flow_id")
             reg = tools.agent_flows.get(fid) if fid else None
             checks.append(_check(

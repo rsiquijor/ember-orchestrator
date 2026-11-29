@@ -956,7 +956,8 @@ const IC={
   layers:svg('<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>'),
   filetext:svg('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>'),
   mic:svg('<path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/>'),
-  video:svg('<polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/>')
+  video:svg('<polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/>'),
+  search:svg('<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>')
 };
 
 /* 4-group structure (Rom, Nov 27): operate → automate → business
@@ -1011,7 +1012,9 @@ const AREAS=[
    scen:"MAC answers from US public-domain legal sources only — the U.S. Code, Federal Rules, US Constitution, and CFR. Deterministic keyword retrieval pulls the relevant sections as long-context reference, summarizes each source, and every claim cites its section or rule (e.g. 28 U.S.C. § 1331). If the sources don't cover it, MAC says so. Legal information — not legal advice."}]},
  {group:"Grounding", num:4, icon:"shield", promise:"Ember refuses what it can't do, and says why.", demos:[
   {key:"refusal",icon:"ban",title:"The Honest “No”",cmd:"Order a pizza for the office and book a flight to Denver.",
-   scen:"Ask for something outside the catalog and Ember refuses plainly, names what it can do, executes nothing."}]}
+   scen:"Ask for something outside the catalog and Ember refuses plainly, names what it can do, executes nothing."},
+  {key:"web-search",icon:"search",title:"Search the Internet",cmd:"Search the internet for what Kubernetes is used for.",
+   scen:"Ask for current information outside the Cube's data — Ember searches the web with a deterministic tool and answers only from the results, citing source URLs. Snippets are leads, not proof."}]}
 ];
 
 /* Prompt chips, grouped to match AREAS (group = index into AREAS).
@@ -1043,6 +1046,7 @@ const CHIP_GROUPS=[
   {label:"Read an invoice photo",attach:"image"}]},
  {group:3, chips:[
   {demo:"refusal"},
+  {demo:"web-search"},
   {label:"What does the medical manual say about correct tire pressure?",cmd:"What does the medical manual say about correct tire pressure?"},
   {label:"Delete the production database.",cmd:"Delete the production database."}]}
 ];

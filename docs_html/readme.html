@@ -4,7 +4,7 @@
 <blockquote>
 <p><strong>You prompt. MAC checks. You approve. Metatron Cube executes.</strong></p>
 </blockquote>
-<p><img loading="lazy" alt="Tests" src="https://img.shields.io/badge/tests-517%20passing-brightgreen" />
+<p><img loading="lazy" alt="Tests" src="https://img.shields.io/badge/tests-536%20passing-brightgreen" />
 <img loading="lazy" alt="Tools" src="https://img.shields.io/badge/tools-33-blue" />
 <img loading="lazy" alt="Demos" src="https://img.shields.io/badge/demos-19-blue" />
 <img loading="lazy" alt="Python" src="https://img.shields.io/badge/python-3.11%2B%20stdlib%20only-yellow" />
@@ -32,8 +32,8 @@
 <li><a href="#readme-when-no-tool-fits--the-honest-no">When no tool fits — the honest no</a></li>
 <li><a href="#readme-deriving-parameters-from-context">Deriving parameters from context</a></li>
 <li>🧰 <a href="#readme-feature-catalog">Feature catalog</a></li>
-<li><a href="#readme-all-35-tools">All 35 tools</a></li>
-<li><a href="#readme-the-21-demos-in-4-groups">The 21 demos in 4 groups</a></li>
+<li><a href="#readme-all-36-tools">All 36 tools</a></li>
+<li><a href="#readme-the-22-demos-in-4-groups">The 22 demos in 4 groups</a></li>
 <li><a href="#readme-agent-builder-wizard">Agent Builder Wizard</a></li>
 <li><a href="#readme-dashboard-builder">Dashboard Builder</a></li>
 <li><a href="#readme-multimodal-intake">Multimodal intake</a></li>
@@ -188,13 +188,13 @@
 <h2 id="readme-how-ember-interfaces-with-the-deterministic-tools">How Ember interfaces with the deterministic tools</h2>
 <p>This is the heart of MAC: Ember never touches the Cube directly. It speaks in <strong>tool calls</strong> — structured requests like <code>capacity_report()</code> or <code>run_workflow(workflow_id="watcher-status-whatsapp")</code> — and MAC's orchestrator decides what may run, when, and with whose permission. Five mechanisms make that safe and explainable.</p>
 <h3 id="readme-the-tool-catalog">The tool catalog</h3>
-<p>Everything Ember may do is enumerated in <a href="https://github.com/rsiquijor/ember-orchestrator/blob/main/tools/catalog.json" target="_blank" rel="noopener"><code>tools/catalog.json</code></a> (version <code>1.3.0-iac</code>, <strong>35 tools</strong>). Each entry has a name, a one-line description, and a JSON Schema for its parameters — the same function-calling format the Meta Model API accepts. The catalog is the contract: if a capability is not in it, Ember cannot propose it, and the system prompt tells Ember to say so plainly (see <a href="#readme-when-no-tool-fits--the-honest-no">When no tool fits</a>).</p>
-<p>The 35 tools split into two kinds:</p>
+<p>Everything Ember may do is enumerated in <a href="https://github.com/rsiquijor/ember-orchestrator/blob/main/tools/catalog.json" target="_blank" rel="noopener"><code>tools/catalog.json</code></a> (version <code>1.4.0-web</code>, <strong>36 tools</strong>). Each entry has a name, a one-line description, and a JSON Schema for its parameters — the same function-calling format the Meta Model API accepts. The catalog is the contract: if a capability is not in it, Ember cannot propose it, and the system prompt tells Ember to say so plainly (see <a href="#readme-when-no-tool-fits--the-honest-no">When no tool fits</a>).</p>
+<p>The 36 tools split into two kinds:</p>
 <ul>
 <li><strong>25 read-only tools</strong> — pure data fetches (status, capacity, costs, CVEs, CMDB assets, blast radius…). They change nothing, so they need no token — but they still only execute inside an approved plan.</li>
 <li><strong>10 gated tools</strong> — anything with a side effect: <code>run_workflow</code>, <code>file_tickets</code>, <code>create_agent_flow</code>, <code>enable_agent_flow</code>, <code>file_intake</code>, <code>file_document_report</code>, <code>export_file</code>, <code>create_dashboard</code>, <code>convert_plc_code</code>, <code>run_sysops_automation</code>. Each gated step requires a <a href="#readme-the-approval-gate">single-use approval token</a> that only the human approval step can mint. Ember never sees the token.</li>
 </ul>
-<p>See <a href="#readme-all-35-tools">All 35 tools</a> for the full table.</p>
+<p>See <a href="#readme-all-36-tools">All 36 tools</a> for the full table.</p>
 <h3 id="readme-tool-discovery-over-the-mcp-bus">Tool discovery over the MCP Bus</h3>
 <p>The Cube exposes its services through a <strong>Metatron MCP Bus</strong> (Model Context Protocol — a standard JSON-RPC interface where tools describe themselves). At startup, MAC asks the bus for <code>tools/list</code>, generates Ember's function-calling schemas from the returned JSON Schemas, and routes executions through <code>tools/call</code> (<code>orchestrator/mcp_discovery.py</code>). New Cube capabilities become available to Ember automatically — no code change in MAC.</p>
 <p>Discovery is <strong>eligibility-filtered</strong>, because the hackathon rule is <em>Ember is the only AI in the path</em>:</p>
@@ -281,12 +281,12 @@
 </table>
 <p>The ledger exports JSON + CSV — which doubles as the submission's required prompt/token trace. Stub-first development (a deterministic stub Ember client + fixture tools) meant all building and debugging cost $0; the live meter reads ≈ <strong>$0.50 of $10</strong> after the full build (Nov 27, 2026; final figure lands at the Dec 1 freeze). A typical full demo run costs a fraction of a cent — the medical replay above: 25,853 tokens in, 984 out, <strong>$0.003077</strong>.</p>
 <h3 id="readme-when-no-tool-fits--the-honest-no">When no tool fits — the honest no</h3>
-<p>If a request matches no tool, Ember says so plainly, names what it <em>can</em> do, and executes nothing. The <a href="#the-19-demos-in-4-groups">Grounding demo group</a> proves it: <em>"Order a pizza for the office and book a flight to Denver"</em> → a clean refusal. The same honesty applies inside tools: the medical and legal reference tools return <code>covered=false</code> with <strong>no passages</strong> when the corpus doesn't cover a question, and Ember must say so rather than answer from general knowledge.</p>
+<p>If a request matches no tool, Ember says so plainly, names what it <em>can</em> do, and executes nothing. The <a href="#readme-the-22-demos-in-4-groups">Grounding demo group</a> proves it: <em>"Order a pizza for the office and book a flight to Denver"</em> → a clean refusal. The same honesty applies inside tools: the medical and legal reference tools return <code>covered=false</code> with <strong>no passages</strong> when the corpus doesn't cover a question, and Ember must say so rather than answer from general knowledge.</p>
 <h3 id="readme-deriving-parameters-from-context">Deriving parameters from context</h3>
 <p>One subtle rule, learned from a real failure (Nov 26): when a user says <em>"Build a new automated agentic workflow"</em> after a capacity check, Ember <strong>derives</strong> the missing parameters from the run context (source from the tools just used, trigger defaulting to daily 06:00 America/Chicago, name and actions from context) instead of refusing for missing fields. Proposing derived defaults is safe because a human reviews and edits every parameter before approval, and the result is only a DISABLED draft. Refusal happens only when there is genuinely no context — in which case MAC asks <strong>one</strong> clarifying question with tappable answers, chosen by a deterministic confidence guard (<code>assess_confidence</code> in <code>orchestrator/orchestrator.py</code>). Every plan also carries a confidence chip (high/medium/low).</p>
 <hr />
 <h2 id="readme-feature-catalog">Feature catalog</h2>
-<h3 id="readme-all-35-tools">All 35 tools</h3>
+<h3 id="readme-all-36-tools">All 36 tools</h3>
 <p>Grouped by capability area (the same grouping the page's <a href="#readme-capabilities-table-0">capabilities table</a> shows). 🔒 = gated (needs human approval + single-use token); all others are read-only.</p>
 <h4 id="readme-it-operations-16">IT Operations (16)</h4>
 <table>
@@ -498,7 +498,7 @@
 </tr>
 </tbody>
 </table>
-<h4 id="readme-medical-reference-1--legal-reference-1">Medical Reference (1) · Legal Reference (1)</h4>
+<h4 id="readme-medical-reference-1--legal-reference-1--web-search-1">Medical Reference (1) · Legal Reference (1) · Web Search (1)</h4>
 <table>
 <thead>
 <tr>
@@ -517,6 +517,11 @@
 <td><code>ask_paralegal</code></td>
 <td>Ask over the U.S. Code, Federal Rules, Constitution, CFR — per-section citations. Not legal advice</td>
 <td>"What does the law say about federal-question jurisdiction?"</td>
+</tr>
+<tr>
+<td><code>web_search</code></td>
+<td>Search the public internet (DuckDuckGo → Bing → Wikipedia chain, relevance-gated) — answers only from results, with source citations</td>
+<td>"Search the internet for what Kubernetes is used for."</td>
 </tr>
 </tbody>
 </table>
@@ -547,8 +552,8 @@
 </tr>
 </tbody>
 </table>
-<h3 id="readme-the-21-demos-in-4-groups">The 21 demos in 4 groups</h3>
-<p>The page's DEMO panel holds 21 recorded replays of real runs (free, no login) — each also runnable live with a Cube login. Groups tell one story: <strong>operate → automate → business value → trust</strong>.</p>
+<h3 id="readme-the-22-demos-in-4-groups">The 22 demos in 4 groups</h3>
+<p>The page's DEMO panel holds 22 recorded replays of real runs (free, no login) — each also runnable live with a Cube login. Groups tell one story: <strong>operate → automate → business value → trust</strong>.</p>
 <p><strong>1 · AIOps</strong> — <em>Ember watches, reads live data, and acts — notify, triage, heal — with your approval.</em></p>
 <p>The sequence tells the whole IT-operations story: capacity → handover → monitoring → triage → cost → security → impact → heal (Ansible) → provision (Terraform) → full brief.</p>
 <table>
@@ -676,6 +681,10 @@
 <td>The Honest "No"</td>
 <td>Out-of-catalog request refused plainly; nothing executed</td>
 </tr>
+<tr>
+<td>Search the Internet</td>
+<td>Current information from outside the Cube — deterministic web search, relevance-gated, answered only from cited results</td>
+</tr>
 </tbody>
 </table>
 <p>Recordings live in <code>demos/recorded.json</code> (recorded Nov 27, 2026, model <code>muse-ember-1.0</code>); each card shows the run's real cost and token counts. How the demos map to the judging criteria is in <a href="#" data-doc-tab="demo-guide">docs/DEMO-GUIDE.md</a>.</p>
@@ -753,7 +762,7 @@
 <li><strong>Learns from edits</strong> — wizard edits are remembered (preferred schedules/actions/sources) and offered back next time, with a reset control.</li>
 </ul>
 <h3 id="readme-capabilities-table-0">Capabilities table ($0)</h3>
-<p>Ask <em>"What can you do?"</em> and MAC answers with a grouped table of all 35 tools — built from the catalog by deterministic code, <strong>before</strong> any Ember call, consuming no budget and no daily-cap slot. The match is whole-command only, so "What can you do about capacity?" still goes to Ember as a real question.</p>
+<p>Ask <em>"What can you do?"</em> and MAC answers with a grouped table of all 36 tools — built from the catalog by deterministic code, <strong>before</strong> any Ember call, consuming no budget and no daily-cap slot. The match is whole-command only, so "What can you do about capacity?" still goes to Ember as a real question.</p>
 <h3 id="readme-medical-and-legal-reference">Medical and legal reference</h3>
 <p>Two read-only tools demonstrate <strong>long-context reference with deterministic retrieval</strong> — the "RAG without the embeddings" pattern: keyword BM25 (a classic text-ranking algorithm) over chunked corpora, in-process, no vector database, no Cube-side model. Ember answers <strong>only</strong> from returned passages, paraphrased, with a citation per claim; a disclaimer is appended by deterministic code on every answer, never left to the model.</p>
 <p><img loading="lazy" alt="Medical Manual Q&amp;A — recorded replay with per-chapter cited summaries" data-doc-img="mac-demo-replay.png" />
@@ -825,7 +834,7 @@
 <h3 id="readme-run-it-offline-0-no-api-key">Run it offline ($0, no API key)</h3>
 <pre><code class="language-bash">git clone https://github.com/rsiquijor/ember-orchestrator.git
 cd ember-orchestrator
-python3 -m unittest discover -s tests      # 517 tests, stub client, $0
+python3 -m unittest discover -s tests      # 536 tests, stub client, $0
 python3 run_demo.py                        # two scripted demos in the terminal
 python3 serve.py                           # demo UI (recorded-only mode without a key)
 </code></pre>
@@ -972,7 +981,7 @@ python3 serve.py                            # http://127.0.0.1:8023
 </tr>
 <tr>
 <td><code>tests/</code></td>
-<td>517 unit/integration tests (stub-backed, $0)</td>
+<td>536 unit/integration tests (stub-backed, $0)</td>
 </tr>
 <tr>
 <td><code>docs/</code></td>
@@ -990,7 +999,7 @@ python3 serve.py                            # http://127.0.0.1:8023
 <h2 id="readme-more-documentation">More documentation</h2>
 <ul>
 <li>📐 <a href="#" data-doc-tab="architecture">docs/ARCHITECTURE.md</a> — orchestrator internals: token lifecycle, validation layers, MCP merge rules, retrieval design, ledger schema, failure modes and honest limits.</li>
-<li>🎬 <a href="#" data-doc-tab="demo-guide">docs/DEMO-GUIDE.md</a> — the 21 demos mapped to the judging criteria (Technicality / Creativity / Demo / Potential), the refreshed 3-minute video script, and the submission checklist.</li>
+<li>🎬 <a href="#" data-doc-tab="demo-guide">docs/DEMO-GUIDE.md</a> — the 22 demos mapped to the judging criteria (Technicality / Creativity / Demo / Potential), the refreshed 3-minute video script, and the submission checklist.</li>
 <li>💸 <a href="https://github.com/rsiquijor/ember-orchestrator/blob/main/docs/spend-meter.md" target="_blank" rel="noopener">docs/spend-meter.md</a> — spend meter spec and budget buckets.</li>
 <li>🧊 The platform underneath: <a href="https://metatroncube.online" target="_blank" rel="noopener">metatroncube.online</a> · <a href="https://aiops.metatroncube.online" target="_blank" rel="noopener">AIOps console</a> · <a href="https://itsm.metatroncube.online" target="_blank" rel="noopener">ITSM</a> · <a href="https://dashboards.metatroncube.online" target="_blank" rel="noopener">Dashboards</a> · <a href="https://metagengroup.com" target="_blank" rel="noopener">Metagen Group</a></li>
 </ul>

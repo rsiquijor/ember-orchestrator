@@ -314,7 +314,7 @@ class TestCatalog(unittest.TestCase):
         # PLC Code Converter (Nov 27); 32 after Medical Manual
         # Q&A (Nov 27); 33 after the Paralegal Assistant
         # (Nov 27).
-        self.assertEqual(len(cat["tools"]), 35)
+        self.assertEqual(len(cat["tools"]), 36)
         total = sum(len(t["description"]) for t in cat["tools"])
         self.assertLess(total // 4, 600)
         tool = next(t for t in cat["tools"]

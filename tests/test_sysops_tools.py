@@ -84,8 +84,8 @@ class TestSysopsTools(unittest.TestCase):
     def test_catalog_entries(self):
         with open(os.path.join(ROOT, "tools", "catalog.json")) as f:
             cat = json.load(f)
-        self.assertEqual(len(cat["tools"]), 35)
-        self.assertEqual(cat["version"], "1.3.0-iac")
+        self.assertEqual(len(cat["tools"]), 36)
+        self.assertEqual(cat["version"], "1.4.0-web")
         names = {t["name"] for t in cat["tools"]}
         self.assertIn("list_sysops_automations", names)
         self.assertIn("run_sysops_automation", names)

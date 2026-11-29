@@ -5,13 +5,13 @@
   "source": "configured"
  },
  "totals": {
-  "spent_usd": 0.759402,
+  "spent_usd": 0.692014,
   "by_bucket": {
+   "final": 0.0,
    "test": 0.0,
-   "rehearsal": 0.010386,
-   "integration": 0.748333,
+   "integration": 0.680945,
    "experiment": 0.00068,
-   "final": 0.0
+   "rehearsal": 0.010386
   }
  },
  "gates": {
@@ -4953,435 +4953,219 @@
    "note": "compose-final:ui-live"
   },
   {
-   "ts": "2026-11-29T08:36:31Z",
-   "purpose": "integration",
-   "prompt_tokens": 7793,
-   "completion_tokens": 143,
-   "cost_usd": 0.000851,
-   "total_after_usd": 0.670738,
-   "note": "propose:ui-live"
-  },
-  {
-   "ts": "2026-11-29T08:36:36Z",
-   "purpose": "integration",
-   "prompt_tokens": 8692,
-   "completion_tokens": 228,
-   "cost_usd": 0.000983,
-   "total_after_usd": 0.671721,
-   "note": "compose-final:ui-live"
-  },
-  {
-   "ts": "2026-11-29T08:36:38Z",
-   "purpose": "integration",
-   "prompt_tokens": 7791,
-   "completion_tokens": 71,
-   "cost_usd": 0.000815,
-   "total_after_usd": 0.672536,
-   "note": "propose:ui-live"
-  },
-  {
-   "ts": "2026-11-29T08:36:41Z",
-   "purpose": "integration",
-   "prompt_tokens": 8557,
-   "completion_tokens": 459,
-   "cost_usd": 0.001085,
-   "total_after_usd": 0.673621,
-   "note": "compose-final:ui-live"
-  },
-  {
-   "ts": "2026-11-29T08:36:43Z",
-   "purpose": "integration",
-   "prompt_tokens": 7805,
-   "completion_tokens": 113,
-   "cost_usd": 0.000837,
-   "total_after_usd": 0.674458,
-   "note": "propose:ui-live"
-  },
-  {
-   "ts": "2026-11-29T08:36:46Z",
-   "purpose": "integration",
-   "prompt_tokens": 9036,
-   "completion_tokens": 1024,
-   "cost_usd": 0.001416,
-   "total_after_usd": 0.675874,
-   "note": "compose-final:ui-live"
-  },
-  {
-   "ts": "2026-11-29T08:36:47Z",
-   "purpose": "integration",
-   "prompt_tokens": 7792,
-   "completion_tokens": 58,
-   "cost_usd": 0.000808,
-   "total_after_usd": 0.676682,
-   "note": "propose:ui-live"
-  },
-  {
-   "ts": "2026-11-29T08:36:49Z",
-   "purpose": "integration",
-   "prompt_tokens": 8412,
-   "completion_tokens": 168,
-   "cost_usd": 0.000925,
-   "total_after_usd": 0.677607,
-   "note": "compose-final:ui-live"
-  },
-  {
-   "ts": "2026-11-29T08:36:50Z",
-   "purpose": "integration",
-   "prompt_tokens": 7792,
-   "completion_tokens": 57,
-   "cost_usd": 0.000808,
-   "total_after_usd": 0.678415,
-   "note": "propose:ui-live"
-  },
-  {
-   "ts": "2026-11-29T08:36:54Z",
-   "purpose": "integration",
-   "prompt_tokens": 8872,
-   "completion_tokens": 805,
-   "cost_usd": 0.00129,
-   "total_after_usd": 0.679705,
-   "note": "compose-final:ui-live"
-  },
-  {
-   "ts": "2026-11-29T08:36:55Z",
-   "purpose": "integration",
-   "prompt_tokens": 7791,
-   "completion_tokens": 93,
-   "cost_usd": 0.000826,
-   "total_after_usd": 0.680531,
-   "note": "propose:ui-live"
-  },
-  {
-   "ts": "2026-11-29T08:36:57Z",
-   "purpose": "integration",
-   "prompt_tokens": 8717,
-   "completion_tokens": 286,
-   "cost_usd": 0.001015,
-   "total_after_usd": 0.681546,
-   "note": "compose-final:ui-live"
-  },
-  {
-   "ts": "2026-11-29T08:36:58Z",
+   "ts": "2026-11-29T08:49:56Z",
    "purpose": "integration",
    "prompt_tokens": 7789,
-   "completion_tokens": 97,
-   "cost_usd": 0.000827,
-   "total_after_usd": 0.682373,
+   "completion_tokens": 103,
+   "cost_usd": 0.00083,
+   "total_after_usd": 0.670717,
    "note": "propose:ui-live"
   },
   {
-   "ts": "2026-11-29T08:37:01Z",
+   "ts": "2026-11-29T08:50:33Z",
    "purpose": "integration",
    "prompt_tokens": 9432,
-   "completion_tokens": 280,
-   "cost_usd": 0.001083,
-   "total_after_usd": 0.683456,
+   "completion_tokens": 376,
+   "cost_usd": 0.001131,
+   "total_after_usd": 0.671848,
    "note": "compose-final:ui-live"
   },
   {
-   "ts": "2026-11-29T08:37:03Z",
+   "ts": "2026-11-29T08:51:33Z",
    "purpose": "integration",
-   "prompt_tokens": 7796,
-   "completion_tokens": 192,
-   "cost_usd": 0.000876,
-   "total_after_usd": 0.684332,
+   "prompt_tokens": 7791,
+   "completion_tokens": 74,
+   "cost_usd": 0.000816,
+   "total_after_usd": 0.672664,
    "note": "propose:ui-live"
   },
   {
-   "ts": "2026-11-29T08:37:04Z",
+   "ts": "2026-11-29T08:51:58Z",
    "purpose": "integration",
-   "prompt_tokens": 8015,
-   "completion_tokens": 45,
-   "cost_usd": 0.000824,
-   "total_after_usd": 0.685156,
-   "note": "propose-retry:ui-live"
-  },
-  {
-   "ts": "2026-11-29T08:37:05Z",
-   "purpose": "integration",
-   "prompt_tokens": 7867,
-   "completion_tokens": 412,
-   "cost_usd": 0.000993,
-   "total_after_usd": 0.686149,
-   "note": "propose:ui-live"
-  },
-  {
-   "ts": "2026-11-29T08:37:07Z",
-   "purpose": "integration",
-   "prompt_tokens": 8600,
-   "completion_tokens": 244,
-   "cost_usd": 0.000982,
-   "total_after_usd": 0.687131,
+   "prompt_tokens": 8559,
+   "completion_tokens": 325,
+   "cost_usd": 0.001018,
+   "total_after_usd": 0.673682,
    "note": "compose-final:ui-live"
   },
   {
-   "ts": "2026-11-29T08:37:09Z",
-   "purpose": "integration",
-   "prompt_tokens": 10094,
-   "completion_tokens": 321,
-   "cost_usd": 0.00117,
-   "total_after_usd": 0.688301,
-   "note": "propose:ui-intake"
-  },
-  {
-   "ts": "2026-11-29T08:37:11Z",
-   "purpose": "integration",
-   "prompt_tokens": 5841,
-   "completion_tokens": 218,
-   "cost_usd": 0.000693,
-   "total_after_usd": 0.688994,
-   "note": "compose-final:ui-live"
-  },
-  {
-   "ts": "2026-11-29T08:37:12Z",
-   "purpose": "integration",
-   "prompt_tokens": 7815,
-   "completion_tokens": 245,
-   "cost_usd": 0.000904,
-   "total_after_usd": 0.689898,
-   "note": "propose:ui-live"
-  },
-  {
-   "ts": "2026-11-29T08:37:16Z",
-   "purpose": "integration",
-   "prompt_tokens": 10499,
-   "completion_tokens": 522,
-   "cost_usd": 0.001311,
-   "total_after_usd": 0.691209,
-   "note": "compose-final:ui-live"
-  },
-  {
-   "ts": "2026-11-29T08:37:18Z",
-   "purpose": "integration",
-   "prompt_tokens": 29300,
-   "completion_tokens": 462,
-   "cost_usd": 0.003161,
-   "total_after_usd": 0.69437,
-   "note": "propose:ui-document"
-  },
-  {
-   "ts": "2026-11-29T08:37:19Z",
-   "purpose": "integration",
-   "prompt_tokens": 5477,
-   "completion_tokens": 178,
-   "cost_usd": 0.000637,
-   "total_after_usd": 0.695007,
-   "note": "compose-final:ui-live"
-  },
-  {
-   "ts": "2026-11-29T08:37:23Z",
-   "purpose": "integration",
-   "prompt_tokens": 10531,
-   "completion_tokens": 279,
-   "cost_usd": 0.001193,
-   "total_after_usd": 0.6962,
-   "note": "propose:ui-intake-pdf"
-  },
-  {
-   "ts": "2026-11-29T08:37:25Z",
-   "purpose": "integration",
-   "prompt_tokens": 5801,
-   "completion_tokens": 246,
-   "cost_usd": 0.000703,
-   "total_after_usd": 0.696903,
-   "note": "compose-final:ui-live"
-  },
-  {
-   "ts": "2026-11-29T08:37:28Z",
-   "purpose": "integration",
-   "prompt_tokens": 7935,
-   "completion_tokens": 222,
-   "cost_usd": 0.000905,
-   "total_after_usd": 0.697808,
-   "note": "propose:ui-intake-audio"
-  },
-  {
-   "ts": "2026-11-29T08:37:29Z",
-   "purpose": "integration",
-   "prompt_tokens": 5363,
-   "completion_tokens": 201,
-   "cost_usd": 0.000637,
-   "total_after_usd": 0.698445,
-   "note": "compose-final:ui-live"
-  },
-  {
-   "ts": "2026-11-29T08:37:31Z",
-   "purpose": "integration",
-   "prompt_tokens": 8138,
-   "completion_tokens": 252,
-   "cost_usd": 0.00094,
-   "total_after_usd": 0.699385,
-   "note": "propose:ui-intake-video"
-  },
-  {
-   "ts": "2026-11-29T08:37:33Z",
-   "purpose": "integration",
-   "prompt_tokens": 5372,
-   "completion_tokens": 197,
-   "cost_usd": 0.000636,
-   "total_after_usd": 0.700021,
-   "note": "compose-final:ui-live"
-  },
-  {
-   "ts": "2026-11-29T08:37:36Z",
-   "purpose": "integration",
-   "prompt_tokens": 8711,
-   "completion_tokens": 512,
-   "cost_usd": 0.001127,
-   "total_after_usd": 0.701148,
-   "note": "propose:ui-live"
-  },
-  {
-   "ts": "2026-11-29T08:37:38Z",
-   "purpose": "integration",
-   "prompt_tokens": 8776,
-   "completion_tokens": 615,
-   "cost_usd": 0.001185,
-   "total_after_usd": 0.702333,
-   "note": "propose-retry:ui-live"
-  },
-  {
-   "ts": "2026-11-29T08:37:41Z",
-   "purpose": "integration",
-   "prompt_tokens": 9764,
-   "completion_tokens": 145,
-   "cost_usd": 0.001049,
-   "total_after_usd": 0.703382,
-   "note": "compose-final:ui-live"
-  },
-  {
-   "ts": "2026-11-29T08:37:50Z",
-   "purpose": "integration",
-   "prompt_tokens": 164307,
-   "completion_tokens": 1529,
-   "cost_usd": 0.017195,
-   "total_after_usd": 0.720577,
-   "note": "propose:ui-live"
-  },
-  {
-   "ts": "2026-11-29T08:37:59Z",
-   "purpose": "integration",
-   "prompt_tokens": 164374,
-   "completion_tokens": 1799,
-   "cost_usd": 0.017337,
-   "total_after_usd": 0.737914,
-   "note": "propose:ui-live"
-  },
-  {
-   "ts": "2026-11-29T08:38:02Z",
-   "purpose": "integration",
-   "prompt_tokens": 7313,
-   "completion_tokens": 685,
-   "cost_usd": 0.001074,
-   "total_after_usd": 0.738988,
-   "note": "compose-final:ui-live"
-  },
-  {
-   "ts": "2026-11-29T08:38:03Z",
-   "purpose": "integration",
-   "prompt_tokens": 7796,
-   "completion_tokens": 92,
-   "cost_usd": 0.000826,
-   "total_after_usd": 0.739814,
-   "note": "propose:ui-live"
-  },
-  {
-   "ts": "2026-11-29T08:38:07Z",
-   "purpose": "integration",
-   "prompt_tokens": 26592,
-   "completion_tokens": 856,
-   "cost_usd": 0.003087,
-   "total_after_usd": 0.742901,
-   "note": "compose-final:ui-live"
-  },
-  {
-   "ts": "2026-11-29T08:38:09Z",
+   "ts": "2026-11-29T08:52:32Z",
    "purpose": "integration",
    "prompt_tokens": 7793,
-   "completion_tokens": 99,
-   "cost_usd": 0.000829,
-   "total_after_usd": 0.74373,
+   "completion_tokens": 134,
+   "cost_usd": 0.000846,
+   "total_after_usd": 0.674528,
    "note": "propose:ui-live"
   },
   {
-   "ts": "2026-11-29T08:38:27Z",
+   "ts": "2026-11-29T08:53:00Z",
    "purpose": "integration",
-   "prompt_tokens": 52082,
-   "completion_tokens": 843,
-   "cost_usd": 0.00563,
-   "total_after_usd": 0.74936,
+   "prompt_tokens": 8689,
+   "completion_tokens": 177,
+   "cost_usd": 0.000957,
+   "total_after_usd": 0.675485,
    "note": "compose-final:ui-live"
   },
   {
-   "ts": "2026-11-29T08:38:28Z",
-   "purpose": "integration",
-   "prompt_tokens": 7792,
-   "completion_tokens": 180,
-   "cost_usd": 0.000869,
-   "total_after_usd": 0.750229,
-   "note": "propose:ui-live"
-  },
-  {
-   "ts": "2026-11-29T08:38:35Z",
-   "purpose": "integration",
-   "prompt_tokens": 9280,
-   "completion_tokens": 291,
-   "cost_usd": 0.001074,
-   "total_after_usd": 0.751302,
-   "note": "compose-final:ui-live"
-  },
-  {
-   "ts": "2026-11-29T08:38:37Z",
-   "purpose": "integration",
-   "prompt_tokens": 7790,
-   "completion_tokens": 162,
-   "cost_usd": 0.00086,
-   "total_after_usd": 0.752162,
-   "note": "propose:ui-live"
-  },
-  {
-   "ts": "2026-11-29T08:38:38Z",
-   "purpose": "integration",
-   "prompt_tokens": 9609,
-   "completion_tokens": 278,
-   "cost_usd": 0.0011,
-   "total_after_usd": 0.753262,
-   "note": "compose-final:ui-live"
-  },
-  {
-   "ts": "2026-11-29T08:40:01Z",
+   "ts": "2026-11-29T08:53:54Z",
    "purpose": "integration",
    "prompt_tokens": 7805,
-   "completion_tokens": 132,
-   "cost_usd": 0.000847,
-   "total_after_usd": 0.754108,
+   "completion_tokens": 136,
+   "cost_usd": 0.000849,
+   "total_after_usd": 0.676334,
    "note": "propose:ui-live"
   },
   {
-   "ts": "2026-11-29T08:40:04Z",
+   "ts": "2026-11-29T08:54:23Z",
    "purpose": "integration",
-   "prompt_tokens": 9049,
-   "completion_tokens": 619,
-   "cost_usd": 0.001214,
-   "total_after_usd": 0.755322,
+   "prompt_tokens": 9047,
+   "completion_tokens": 877,
+   "cost_usd": 0.001343,
+   "total_after_usd": 0.677677,
    "note": "compose-final:ui-live"
   },
   {
-   "ts": "2026-11-29T08:40:46Z",
+   "ts": "2026-11-29T08:55:18Z",
    "purpose": "integration",
-   "prompt_tokens": 7796,
-   "completion_tokens": 94,
-   "cost_usd": 0.000827,
-   "total_after_usd": 0.756149,
+   "prompt_tokens": 7792,
+   "completion_tokens": 61,
+   "cost_usd": 0.00081,
+   "total_after_usd": 0.678487,
    "note": "propose:ui-live"
   },
   {
-   "ts": "2026-11-29T08:40:51Z",
+   "ts": "2026-11-29T08:55:31Z",
    "purpose": "integration",
-   "prompt_tokens": 26590,
-   "completion_tokens": 1188,
-   "cost_usd": 0.003253,
-   "total_after_usd": 0.759402,
+   "prompt_tokens": 8876,
+   "completion_tokens": 439,
+   "cost_usd": 0.001107,
+   "total_after_usd": 0.679594,
+   "note": "compose-final:ui-live"
+  },
+  {
+   "ts": "2026-11-29T08:58:29Z",
+   "purpose": "integration",
+   "prompt_tokens": 7794,
+   "completion_tokens": 89,
+   "cost_usd": 0.000824,
+   "total_after_usd": 0.680418,
+   "note": "propose:ui-live"
+  },
+  {
+   "ts": "2026-11-29T08:59:06Z",
+   "purpose": "integration",
+   "prompt_tokens": 8604,
+   "completion_tokens": 77,
+   "cost_usd": 0.000899,
+   "total_after_usd": 0.681317,
+   "note": "compose-final:ui-live"
+  },
+  {
+   "ts": "2026-11-29T09:00:04Z",
+   "purpose": "integration",
+   "prompt_tokens": 7788,
+   "completion_tokens": 187,
+   "cost_usd": 0.000872,
+   "total_after_usd": 0.682189,
+   "note": "propose:ui-live"
+  },
+  {
+   "ts": "2026-11-29T09:00:06Z",
+   "purpose": "integration",
+   "prompt_tokens": 7998,
+   "completion_tokens": 43,
+   "cost_usd": 0.000821,
+   "total_after_usd": 0.68301,
+   "note": "propose-retry:ui-live"
+  },
+  {
+   "ts": "2026-11-29T09:04:23Z",
+   "purpose": "integration",
+   "prompt_tokens": 7945,
+   "completion_tokens": 96,
+   "cost_usd": 0.000843,
+   "total_after_usd": 0.683852,
+   "note": "propose:ui-live"
+  },
+  {
+   "ts": "2026-11-29T09:04:35Z",
+   "purpose": "integration",
+   "prompt_tokens": 8411,
+   "completion_tokens": 108,
+   "cost_usd": 0.000895,
+   "total_after_usd": 0.684747,
+   "note": "compose-final:ui-live"
+  },
+  {
+   "ts": "2026-11-29T09:07:26Z",
+   "purpose": "integration",
+   "prompt_tokens": 7945,
+   "completion_tokens": 100,
+   "cost_usd": 0.000845,
+   "total_after_usd": 0.685592,
+   "note": "propose:ui-live"
+  },
+  {
+   "ts": "2026-11-29T09:07:41Z",
+   "purpose": "integration",
+   "prompt_tokens": 9207,
+   "completion_tokens": 90,
+   "cost_usd": 0.000966,
+   "total_after_usd": 0.686558,
+   "note": "compose-final:ui-live"
+  },
+  {
+   "ts": "2026-11-29T09:09:35Z",
+   "purpose": "integration",
+   "prompt_tokens": 7945,
+   "completion_tokens": 90,
+   "cost_usd": 0.00084,
+   "total_after_usd": 0.687397,
+   "note": "propose:ui-live"
+  },
+  {
+   "ts": "2026-11-29T09:09:50Z",
+   "purpose": "integration",
+   "prompt_tokens": 8704,
+   "completion_tokens": 102,
+   "cost_usd": 0.000921,
+   "total_after_usd": 0.688318,
+   "note": "compose-final:ui-live"
+  },
+  {
+   "ts": "2026-11-29T09:10:32Z",
+   "purpose": "integration",
+   "prompt_tokens": 7946,
+   "completion_tokens": 102,
+   "cost_usd": 0.000846,
+   "total_after_usd": 0.689164,
+   "note": "propose:ui-live"
+  },
+  {
+   "ts": "2026-11-29T09:10:34Z",
+   "purpose": "integration",
+   "prompt_tokens": 9154,
+   "completion_tokens": 147,
+   "cost_usd": 0.000989,
+   "total_after_usd": 0.690153,
+   "note": "compose-final:ui-live"
+  },
+  {
+   "ts": "2026-11-29T09:10:59Z",
+   "purpose": "integration",
+   "prompt_tokens": 7946,
+   "completion_tokens": 76,
+   "cost_usd": 0.000833,
+   "total_after_usd": 0.690986,
+   "note": "propose:ui-live"
+  },
+  {
+   "ts": "2026-11-29T09:11:02Z",
+   "purpose": "integration",
+   "prompt_tokens": 9196,
+   "completion_tokens": 217,
+   "cost_usd": 0.001028,
+   "total_after_usd": 0.692014,
    "note": "compose-final:ui-live"
   }
  ]

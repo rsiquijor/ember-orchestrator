@@ -335,6 +335,9 @@ def derive_automate_command(trace: list[dict]) -> str:
 # normal propose -> approve -> execute loop. None = no sensible
 # default (e.g. a refusal, which ran nothing).
 _DEFAULT_ACTION_BY_TOOL = [
+    ("web_search",
+     {"label": "Export this answer as TXT",
+      "command": "Save the web search answer as TXT."}),
     ("ask_paralegal",
      {"label": "Export this answer as TXT",
       "command": "Save the legal answer as TXT."}),

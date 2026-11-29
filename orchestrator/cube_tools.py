@@ -32,6 +32,7 @@ import secrets
 import time
 import urllib.parse
 import urllib.request
+from html.parser import HTMLParser
 
 from .intake_totals import verify_invoice_totals
 
@@ -68,6 +69,7 @@ LOCAL_ONLY_TOOLS = {
     "export_file", "create_dashboard", "convert_plc_code",
     "ask_medical_manual", "ask_paralegal",
     "list_sysops_automations", "run_sysops_automation",
+    "web_search",
 }
 
 TICKET_CATEGORIES = {"Network", "Billing", "Access", "Hardware",
@@ -307,6 +309,172 @@ def shape_read(name: str, data: dict) -> dict:
     if shaper is not None:
         return shaper(data)
     return _trim(data)
+
+
+class _DdgParser(HTMLParser):
+    """Collect (title, href) from a.result__a and snippet text from
+    a.result__snippet in DuckDuckGo's HTML results page."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.links: list[tuple[str, str]] = []
+        self.snippets: list[str] = []
+        self._href = None
+        self._buf: list[str] = []
+        self._in_snippet = False
+
+    def handle_starttag(self, tag, attrs):
+        if tag != "a":
+            return
+        a = dict(attrs)
+        cls = a.get("class") or ""
+        if "result__a" in cls:
+            self._href = a.get("href") or ""
+            self._buf = []
+        elif "result__snippet" in cls:
+            self._in_snippet = True
+            self._buf = []
+
+    def handle_data(self, data):
+        if self._href is not None or self._in_snippet:
+            self._buf.append(data)
+
+    def handle_endtag(self, tag):
+        if tag != "a":
+            return
+        if self._href is not None:
+            self.links.append(("".join(self._buf).strip(), self._href))
+            self._href = None
+        elif self._in_snippet:
+            self.snippets.append("".join(self._buf).strip())
+            self._in_snippet = False
+
+
+def _parse_ddg_results(page: str, limit: int) -> list[dict]:
+    parser = _DdgParser()
+    parser.feed(page)
+    out = []
+    for i, (title, href) in enumerate(parser.links[:limit]):
+        # DDG wraps targets: //duckduckgo.com/l/?uddg=<urlencoded>
+        if "uddg=" in href:
+            href = urllib.parse.unquote(
+                href.split("uddg=", 1)[1].split("&", 1)[0])
+        if not href.startswith(("http://", "https://")):
+            continue
+        snippet = (parser.snippets[i] if i < len(parser.snippets) else "")
+        out.append({"title": title[:160], "url": href,
+                    "snippet": " ".join(snippet.split())[:280]})
+    return out
+
+
+class _BingParser(HTMLParser):
+    """Collect organic results from Bing's li.b_algo blocks: the h2
+    link (a bing.com/ck/a redirect whose u= param is base64 of the
+    real URL) and the caption paragraph."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.results: list[dict] = []
+        self._in_algo = False
+        self._in_h2 = False
+        self._href = None
+        self._title: list[str] = []
+        self._snippet: list[str] = []
+        self._in_p = False
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        cls = a.get("class") or ""
+        if tag == "li" and "b_algo" in cls:
+            self._in_algo = True
+            self._href = None
+            self._title = []
+            self._snippet = []
+        elif self._in_algo and tag == "h2":
+            self._in_h2 = True
+        elif self._in_algo and self._in_h2 and tag == "a":
+            self._href = a.get("href") or ""
+        elif self._in_algo and tag == "p":
+            self._in_p = True
+
+    def handle_data(self, data):
+        if self._in_h2 and self._href is not None:
+            self._title.append(data)
+        elif self._in_p:
+            self._snippet.append(data)
+
+    def handle_endtag(self, tag):
+        if tag == "h2":
+            self._in_h2 = False
+        elif tag == "p":
+            self._in_p = False
+        elif tag == "li" and self._in_algo:
+            self._in_algo = False
+            url = _unwrap_bing_url(self._href or "")
+            if url:
+                self.results.append({
+                    "title": "".join(self._title).strip()[:160],
+                    "url": url,
+                    "snippet": " ".join(
+                        "".join(self._snippet).split())[:280]})
+
+
+def _unwrap_bing_url(href: str) -> str:
+    if "u=a1" in href:
+        import base64 as _b64
+        enc = href.split("u=a1", 1)[1].split("&", 1)[0]
+        enc += "=" * (-len(enc) % 4)
+        try:
+            return _b64.urlsafe_b64decode(enc).decode("utf-8", "replace")
+        except Exception:  # noqa: BLE001 — fall through to raw href
+            pass
+    return href if href.startswith(("http://", "https://")) else ""
+
+
+def _parse_bing_results(page: str, limit: int) -> list[dict]:
+    parser = _BingParser()
+    parser.feed(page)
+    return [r for r in parser.results if r["title"]][:limit]
+
+
+_SEARCH_STOPWORDS = {"the", "a", "an", "for", "of", "to", "in", "on",
+                     "what", "is", "are", "how", "latest", "current",
+                     "new", "best", "search", "internet", "online"}
+
+
+def _relevant(results: list[dict], query: str) -> list[dict]:
+    """Deterministic relevance gate: keep only results whose title
+    or snippet mentions a significant query term. Datacenter-IP
+    SERPs sometimes return off-topic filler (Bing served Zoom
+    results for a Kubernetes query, Nov 29, 2026) — filtered-out
+    engines fall through to the next one instead of poisoning
+    Ember's answer."""
+    terms = [t for t in "".join(
+        ch if ch.isalnum() else " " for ch in query.lower()).split()
+        if len(t) > 2 and t not in _SEARCH_STOPWORDS]
+    if not terms:
+        return results
+    out = []
+    for r in results:
+        hay = (r.get("title", "") + " " + r.get("snippet", "")).lower()
+        if any(t in hay for t in terms):
+            out.append(r)
+    return out
+
+
+def _shape_wikipedia(data: dict, limit: int) -> list[dict]:
+    """Wikipedia list=search JSON -> title/url/snippet rows."""
+    import re as _re
+    out = []
+    for hit in (data.get("query", {}).get("search") or [])[:limit]:
+        title = hit.get("title") or ""
+        snippet = _re.sub(r"<[^>]+>", "", hit.get("snippet") or "")
+        out.append({
+            "title": title[:160],
+            "url": "https://en.wikipedia.org/wiki/"
+                   + urllib.parse.quote(title.replace(" ", "_")),
+            "snippet": " ".join(snippet.split())[:280]})
+    return out
 
 
 class BoardStore:
@@ -1448,6 +1616,11 @@ class CubeTools:
     def _sysops_run(self, run_id) -> dict:
         raise NotImplementedError
 
+    def web_search(self, query: str, max_results: int = 5) -> dict:
+        """Deterministic web search (no model runs): title/url/snippet
+        rows Ember must cite. Read-only; no approval token needed."""
+        raise NotImplementedError
+
     # ------------------------------------------------------------- dispatch
     def call(self, name: str, arguments: dict) -> dict:
         if name == "list_workflows":
@@ -1460,6 +1633,9 @@ class CubeTools:
                                      arguments.get("approval_token", ""))
         if name == "get_run_status":
             return self.get_run_status(arguments.get("run_id", ""))
+        if name == "web_search":
+            return self.web_search(arguments.get("query", ""),
+                                   arguments.get("max_results") or 5)
         if name == "file_tickets":
             return self.file_tickets(arguments.get("tickets") or [],
                                      arguments.get("approval_token", ""),
@@ -1546,6 +1722,27 @@ class FixtureCubeTools(CubeTools):
                 f"{'s' if open_inc != 1 else ''} (fixture data)")
         return {"line": line, "components_up": int(up), "components_total": int(total),
                 "open_incidents": open_inc}
+
+    def web_search(self, query: str, max_results: int = 5) -> dict:
+        q = (query or "").strip()
+        if not q:
+            raise ValueError("web_search needs a non-empty query")
+        n = max(1, min(int(max_results or 5), 8))
+        results = [
+            {"title": f"{q} — overview (fixture)",
+             "url": "https://example.org/search/overview",
+             "snippet": f"Fixture result about {q}: the deterministic "
+                        "stand-in used by tests and offline runs."},
+            {"title": f"{q} — reference (fixture)",
+             "url": "https://example.org/search/reference",
+             "snippet": f"Second fixture result for {q} with citable "
+                        "detail for the summary."},
+            {"title": f"{q} — changelog (fixture)",
+             "url": "https://example.org/search/changelog",
+             "snippet": f"Third fixture result for {q}."},
+        ][:n]
+        return {"query": q, "count": len(results), "results": results,
+                "source": "fixture (offline stand-in)"}
 
     def _read_tool(self, name: str, arguments: dict) -> dict:
         sample = self.reads_fixture.get(name)
@@ -2007,6 +2204,64 @@ class HttpCubeTools(CubeTools):
         req = urllib.request.Request(url, headers={"User-Agent": "ember-orchestrator/0.1"})
         with urllib.request.urlopen(req, timeout=30) as r:
             return json.load(r)
+
+    _BROWSER_UA = ("Mozilla/5.0 (X11; Linux x86_64) "
+                   "AppleWebKit/537.36 (KHTML, like Gecko) "
+                   "Chrome/124.0 Safari/537.36")
+
+    def _fetch_text(self, url: str) -> str:
+        req = urllib.request.Request(
+            url, headers={"User-Agent": self._BROWSER_UA})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return r.read().decode("utf-8", "replace")
+
+    def web_search(self, query: str, max_results: int = 5) -> dict:
+        """Live web search (no key, no model): deterministic fetch +
+        parse across engines — DuckDuckGo HTML, then Bing organic,
+        then the Wikipedia search API. Datacenter IPs get throttled
+        by the HTML engines, hence the chain; the answering engine
+        is named in `source`. Returns title/url/snippet rows; Ember
+        cites the URLs. Snippets are leads, not proof."""
+        q = (query or "").strip()
+        if not q:
+            raise ValueError("web_search needs a non-empty query")
+        n = max(1, min(int(max_results or 5), 8))
+        errors = []
+        engines = [
+            ("DuckDuckGo web search",
+             "https://html.duckduckgo.com/html/?q="
+             + urllib.parse.quote_plus(q),
+             lambda page: _parse_ddg_results(page, n)),
+            ("Bing web search",
+             "https://www.bing.com/search?q="
+             + urllib.parse.quote_plus(q) + f"&count={n}",
+             lambda page: _parse_bing_results(page, n)),
+        ]
+        for source, url, parse in engines:
+            try:
+                results = _relevant(parse(self._fetch_text(url)), q)
+            except Exception as e:  # noqa: BLE001 — try next engine
+                errors.append(f"{source}: {e}")
+                continue
+            if results:
+                return {"query": q, "count": len(results),
+                        "results": results, "source": source}
+            errors.append(f"{source}: no relevant results")
+        try:
+            data = self._get_json(
+                "https://en.wikipedia.org/w/api.php?action=query"
+                "&list=search&format=json&srlimit=" + str(n)
+                + "&srsearch=" + urllib.parse.quote_plus(q))
+            results = _shape_wikipedia(data, n)
+            if results:
+                return {"query": q, "count": len(results),
+                        "results": results,
+                        "source": "Wikipedia search"}
+            errors.append("Wikipedia search: no results")
+        except Exception as e:  # noqa: BLE001
+            errors.append(f"Wikipedia search: {e}")
+        raise RuntimeError("web search failed on all engines ("
+                           + "; ".join(errors) + ")")
 
     def _post_json(self, url: str, body: dict) -> dict:
         req = urllib.request.Request(

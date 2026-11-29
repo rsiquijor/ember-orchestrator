@@ -1,5 +1,5 @@
 {
- "recorded_at": "2026-11-29T08:40:51Z",
+ "recorded_at": "2026-11-29T09:11:02Z",
  "model": "muse-ember-1.0",
  "note": "Recorded from real live runs on the production Cube through the staged lifecycle (Plan -> Do -> Check -> Done, Nov 29, 2026). Live runs execute for real (the WhatsApp demo sends); Agent Builder recordings created a real DISABLED draft that was deleted after capture. All reads are real Cube data.",
  "demos": [
@@ -3147,6 +3147,87 @@
    "default_action": {
     "label": "Show recent changes",
     "command": "Show recent changes."
+   }
+  },
+  {
+   "key": "web-search",
+   "command": "Search the internet for what Kubernetes is used for.",
+   "rationale": "I'll search the internet for what Kubernetes is used for.",
+   "steps": [
+    {
+     "name": "web_search",
+     "arguments": {
+      "query": "what is Kubernetes used for"
+     }
+    }
+   ],
+   "trace": [
+    {
+     "tool": "web_search",
+     "arguments": {
+      "query": "what is Kubernetes used for"
+     },
+     "result": {
+      "query": "what is Kubernetes used for",
+      "count": 4,
+      "results": [
+       {
+        "title": "Kubernetes",
+        "url": "https://kubernetes.io/",
+        "snippet": "Kubernetes, also known as K8s, is an open source system for automating deployment, scaling, and management of containerized \u2026\uc790\uc138\ud788 \uc77d\uae30"
+       },
+       {
+        "title": "\ucfe0\ubc84\ub124\ud2f0\uc2a4\ub780 \ubb34\uc5c7\uc778\uac00? | Kubernetes",
+        "url": "https://kubernetes.io/ko/docs/concepts/overview/",
+        "snippet": "2026\ub144 9\uc6d4 20\uc77c \u00b7 \uc774 \ud398\uc774\uc9c0\uc5d0\uc11c\ub294 \ucfe0\ubc84\ub124\ud2f0\uc2a4 \uac1c\uc694\ub97c \uc124\uba85\ud55c\ub2e4. \ucfe0\ubc84\ub124\ud2f0\uc2a4\ub780 \uba85\uce6d\uc740 \ud0a4\uc7a1\uc774 (helmsman)\ub098 \ud30c\uc77c\ub7ff\uc744 \ub73b\ud558\ub294 \u2026\uc790\uc138\ud788 \uc77d\uae30"
+       },
+       {
+        "title": "Kubernetes - \ub098\ubb34\uc704\ud0a4",
+        "url": "https://namu.wiki/w/Kubernetes",
+        "snippet": "2026\ub144 9\uc6d4 21\uc77c \u00b7 Kubernetes\ub294 \ucee8\ud14c\uc774\ub108 \uae30\ubc18 \uc560\ud50c\ub9ac\ucf00\uc774\uc158\uc744 \uc5ec\ub7ec \ub178\ub4dc\uc5d0 \uac78\uccd0 \ud6a8\uc728\uc801\uc73c\ub85c \uc2a4\ucf00\uc904\ub9c1\ud558\uace0, \uace0\uac00\uc6a9\uc131\uacfc \uc790\ub3d9 \ubcf5\uad6c\ub97c \u2026\uc790\uc138\ud788 \uc77d\uae30"
+       },
+       {
+        "title": "\ucfe0\ubc84\ub124\ud2f0\uc2a4\ub780 \ubb34\uc5c7\uc778\uac00\uc694? | IBM",
+        "url": "https://www.ibm.com/kr-ko/think/topics/kubernetes",
+        "snippet": "2026\ub144 10\uc6d4 12\uc77c \u00b7 Kubernetes\ub294 2016\ub144 3\uc6d4 CNCF\uc758 \uccab \ubc88\uc9f8 \ud638\uc2a4\ud305 \ud504\ub85c\uc81d\ud2b8\uac00 \ub418\uc5c8\uc2b5\ub2c8\ub2e4. \uc774\ud6c4 Kubernetes\ub294 \uc804 \uc138\uacc4\uc5d0\uc11c \u2026\uc790\uc138\ud788 \uc77d\uae30"
+       }
+      ],
+      "source": "Bing web search"
+     }
+    }
+   ],
+   "final_text": "Based on the search results, Kubernetes (also known as K8s) is described as an open-source system for automating deployment, scaling, and management of containerized applications (https://kubernetes.io/).\n\nNote: these are search-result snippets, which are leads rather than verified proof of the full details.",
+   "next_steps": [
+    {
+     "label": "Check Cube capacity report",
+     "kind": "action",
+     "command": "Run a capacity and headroom report."
+    },
+    {
+     "label": "Automate Kubernetes-related capacity checks",
+     "kind": "automate",
+     "command": "Build a new automated agentic workflow."
+    }
+   ],
+   "automate_command": "Build a new automated agentic workflow.",
+   "refusal": false,
+   "staged": true,
+   "verification": [
+    {
+     "name": "web_search",
+     "ok": true,
+     "detail": "web search returned 4 result(s) with source URLs to cite"
+    }
+   ],
+   "verification_summary": "Verified \u2713 \u2014 1/1 checks passed.",
+   "tokens_in": 17142,
+   "tokens_out": 293,
+   "calls": 2,
+   "cost_usd": 0.001861,
+   "recorded_at": "2026-11-29T09:11:02Z",
+   "default_action": {
+    "label": "Export this answer as TXT",
+    "command": "Save the web search answer as TXT."
    }
   }
  ]

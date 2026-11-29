@@ -2,7 +2,7 @@
 
 The page's prompt chips and USE CASES panel share four numbered
 groups: 1 AIOps, 2 Process Automation, 3 Business Use Cases,
-4 Grounding. All 21 demos stay reachable; chips load text into the
+4 Grounding. All 22 demos stay reachable; chips load text into the
 composer (never auto-run) except the invoice-photo attach chip,
 which mirrors the intake demo's Live file-picker path.
 """
@@ -44,7 +44,7 @@ EXPECTED = {
     "Business Use Cases": ["plc-converter", "intake", "pdf-intake",
                            "audio-intake", "video-intake", "document",
                            "medical-manual", "paralegal"],
-    "Grounding": ["refusal"],
+    "Grounding": ["refusal", "web-search"],
 }
 
 
@@ -64,12 +64,12 @@ class TestGroups(unittest.TestCase):
                 "Ember refuses what it can't do, and says why."):
             self.assertIn(marker, page, marker)
 
-    def test_demo_mapping_all_21(self):
+    def test_demo_mapping_all_22(self):
         segs = areas_segments(read_page())
         self.assertEqual(segs, EXPECTED)
         all_keys = [k for keys in segs.values() for k in keys]
-        self.assertEqual(len(all_keys), 21)
-        self.assertEqual(len(set(all_keys)), 21)
+        self.assertEqual(len(all_keys), 22)
+        self.assertEqual(len(set(all_keys)), 22)
 
     def test_recorded_demos_all_mapped(self):
         with open(os.path.join(ROOT, "demos", "recorded.json"),
@@ -89,7 +89,7 @@ class TestGroups(unittest.TestCase):
         self.assertEqual(len(groups), 4)
         counts = [len(re.findall(r"\{(?:demo|label):", g))
                   for g in groups]
-        self.assertEqual(counts, [10, 4, 4, 3])
+        self.assertEqual(counts, [10, 4, 4, 4])
         for label in (
                 "Give me the full picture on the Cube: overall status.",
                 "Triage these help-desk tickets. Classify each one.",

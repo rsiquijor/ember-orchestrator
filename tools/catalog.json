@@ -122,7 +122,7 @@
   },
   {
    "backend": "MCP Bus cube_status",
-   "description": "Live estate status: components up/down, host vitals, open incidents. Read-only.",
+   "description": "Live estate status: components up/down, host vitals, incidents.",
    "name": "cube_status",
    "parameters": {
     "properties": {},
@@ -190,7 +190,7 @@
   },
   {
    "backend": "MCP Bus list_tickets",
-   "description": "List ITSM tickets (read-only; never creates). Optional status filter and limit.",
+   "description": "List ITSM tickets (read-only). Optional status filter and limit.",
    "name": "list_tickets",
    "parameters": {
     "properties": {
@@ -217,7 +217,7 @@
   },
   {
    "backend": "MCP Bus secops_status",
-   "description": "SecOps posture: CVE/KEV/EPSS counts and top CVEs. Read-only; never investigates.",
+   "description": "SecOps posture: CVE/KEV/EPSS counts, top CVEs. Read-only.",
    "name": "secops_status",
    "parameters": {
     "properties": {},
@@ -284,7 +284,7 @@
   },
   {
    "backend": "MCP Bus graph_dependents",
-   "description": "Blast radius: what depends on a component slug (e.g. model-endpoint). Read-only.",
+   "description": "Blast radius: what depends on a component slug. Read-only.",
    "name": "graph_dependents",
    "parameters": {
     "properties": {
@@ -301,7 +301,7 @@
   },
   {
    "backend": "MCP Bus predictions",
-   "description": "Failure predictions: per-component risk scores, bands, and reasons. Read-only.",
+   "description": "Failure predictions: per-component risk scores and reasons.",
    "name": "predictions",
    "parameters": {
     "properties": {},
@@ -341,7 +341,7 @@
   },
   {
    "backend": "MCP Bus finclose_summary",
-   "description": "FinClose DEMO month-end KPIs (simulated): revenue, margins, EBITDA. Read-only.",
+   "description": "FinClose DEMO month-end KPIs (simulated). Read-only.",
    "name": "finclose_summary",
    "parameters": {
     "properties": {},
@@ -962,9 +962,28 @@
    },
    "returns": "Run id, status, and per-step exit codes with output tails.",
    "backend": "SysOps /api/automations/{id}/run (direct)"
+  },
+  {
+   "name": "web_search",
+   "description": "Search the public internet (DuckDuckGo); returns cited title/url/snippet rows.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "query": {
+      "type": "string"
+     },
+     "max_results": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "query"
+    ]
+   },
+   "returns": "Matching web results with source URLs for citation."
   }
  ],
- "version": "1.3.0-iac",
+ "version": "1.4.0-web",
  "workflows": [
   {
    "dependency": "WhatsApp template watcher_status_update (UTILITY, approved Nov 24, 2026; delivery confirmed). Flow verified Nov 26, 2026 via the Activepieces API: webhook trigger -> HTTP (AIOps overview) -> CODE (deterministic compose) -> WhatsApp send -> webhook return. No LLM steps.",
