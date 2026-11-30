@@ -236,7 +236,8 @@ ASSET_TYPES = {".jpg": "image/jpeg", ".jpeg": "image/jpeg",
 # panel (built by build_docs_html.py from the markdown docs;
 # lazy-loaded by the page on first expand). Whitelisted names only.
 DOCS_HTML_DIR = os.path.join(ROOT, "docs_html")
-DOCS_HTML_FILES = {"readme.html", "architecture.html", "demo-guide.html"}
+DOCS_HTML_FILES = {"readme.html", "architecture.html", "demo-guide.html",
+                   "about.html"}
 CAP_USD = 10.0
 INTAKE_MEDIA_TYPES = {"image/png", "image/jpeg", "image/webp", "image/gif"}
 INTAKE_MAX_BYTES = 5_000_000          # decoded image cap (5 MB)
@@ -3598,9 +3599,13 @@ def make_handler(service: DemoService):
                 self.send_response(200)
                 self.send_header("Content-Type", "text/html; charset=utf-8")
                 self.send_header("Content-Length", str(len(body)))
+                # Pages change often during development; without this,
+                # browsers heuristically cache stale copies (Rom's iPhone
+                # kept showing pre-edit pages on Nov 30).
+                self.send_header("Cache-Control", "no-store")
                 self.end_headers()
                 self.wfile.write(body)
-            elif path.startswith("/assets/"):
+            elif path.startswith("/assets/") or path == "/favicon.ico":
                 name = os.path.basename(path)
                 fpath = os.path.join(ASSETS_DIR, name)
                 ctype = ASSET_TYPES.get(os.path.splitext(name)[1].lower())
