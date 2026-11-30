@@ -18,7 +18,7 @@
 Built for the **Muse Ember Hackathon** (Cerebral Valley, Nov–Dec 2026). Application **accepted** Nov 25, 2026. Everything in this repo runs on Muse Ember as the **only** AI — see [Hackathon compliance](#hackathon-compliance).
 
 ![MAC hero — the Metatron Agentic Commander front page](docs/img/IMG_9248.png)
-*The MAC front page: hero, the orchestration rail, the composer, and the live spend meter in the MODEL strip. Screenshot captured Nov 27, 2026 from a locally served copy of the production page (recorded-only mode) — the live site now opens on the macOS-style shell (this classic page lives at `/classic`, see [The interface](#the-interface-shell-chat-and-classic-page)); the live deployment's meter reads ≈ $0.76 of $10 (as of Nov 30, 2026; final figure lands at the Dec 1 freeze).*
+*The MAC front page: hero, the orchestration rail, the composer, and the live spend meter in the MODEL strip. Screenshot captured Nov 27, 2026 from a locally served copy of the production page (recorded-only mode) — the live site now opens on the macOS-style shell (this classic page lives at `/classic`, see [The interface](#the-interface-shell-chat-and-classic-page)); the live deployment's meter reads $0.767457 of $10 (648 calls — final figure, exported Nov 30, 2026).*
 
 ---
 
@@ -74,7 +74,7 @@ MAC's answer is a strict division of labor:
 | **Executor** | Metatron Cube (deterministic services + RPA) | Runs the approved steps exactly as specified — no model, no improvisation |
 | **Verifier** | Deterministic code | Re-reads the resulting state and reports ✓/✗ per step |
 
-**Why Ember?** Muse Ember is Meta's execution-tier model: fast, cheap ($0.10 per million input tokens, $0.50 per million output at ≤200K context), multimodal (text, image, audio, video, PDF in), with a 1M-token context window and native tool calling. MAC leans on exactly those strengths: tool-call planning, multimodal reading, and long-context reference (vendor manuals, a 4,114-page medical manual, ~187M tokens of US law) — all inside a hard **$10** hackathon budget. The entire build so far — every experiment, test, and live run — has cost ≈ **$0.76 of $10** (638 calls, as of Nov 30, 2026; final figure lands at the Dec 1 freeze — see [Spend meter and audit ledger](#spend-meter-and-audit-ledger)).
+**Why Ember?** Muse Ember is Meta's execution-tier model: fast, cheap ($0.10 per million input tokens, $0.50 per million output at ≤200K context), multimodal (text, image, audio, video, PDF in), with a 1M-token context window and native tool calling. MAC leans on exactly those strengths: tool-call planning, multimodal reading, and long-context reference (vendor manuals, a 4,114-page medical manual, ~187M tokens of US law) — all inside a hard **$10** hackathon budget. The entire build so far — every experiment, test, and live run — has cost **$0.767457 of $10** (648 calls, final export Nov 30, 2026 — see [Spend meter and audit ledger](#spend-meter-and-audit-ledger)).
 
 **Why deterministic execution?** Because an LLM should never be the thing that sends the WhatsApp, files the ticket, or converts the PLC program unsupervised. Ember *proposes*; deterministic Cube workflows *execute*; a human *decides*. That pattern is what makes MAC safe to point at real operations.
 
@@ -284,7 +284,7 @@ Every Ember call passes through `orchestrator/spend.py` **before** it is made an
 | **$9.00** | Non-essential purposes (experiment/test/rehearsal) halt |
 | **$9.75** | Absolute stop — no further Ember calls, any purpose |
 
-The ledger exports JSON + CSV — which doubles as the submission's required prompt/token trace. Stub-first development (a deterministic stub Ember client + fixture tools) meant all building and debugging cost $0; the live meter reads ≈ **$0.76 of $10** (638 calls, as of Nov 30, 2026; final figure lands at the Dec 1 freeze). A typical full demo run costs a fraction of a cent — the medical replay above: 25,853 tokens in, 984 out, **$0.003077**.
+The ledger exports JSON + CSV — which doubles as the submission's required prompt/token trace. Stub-first development (a deterministic stub Ember client + fixture tools) meant all building and debugging cost $0; the live meter reads **$0.767457 of $10** (648 calls, final export Nov 30, 2026). A typical full demo run costs a fraction of a cent — the medical replay above: 25,853 tokens in, 984 out, **$0.003077**.
 
 ### When no tool fits — the honest no
 
@@ -587,7 +587,7 @@ On the Cube, `run_live.sh` sources the key and bus credentials from the box's en
 ## Hackathon compliance
 
 - **Ember-only AI functionality.** The submitted project's AI runs exclusively on Muse Ember (`muse-ember-1.0`, Meta Model API). Cube-side models are excluded by construction: three bus tools filtered at discovery, no LLM steps in built flows, deterministic retrieval (BM25/FTS5) instead of embeddings, Ember-authored dashboards with Cube insight/chat disabled, Ember itself reading images/audio/video/PDFs (no OCR/STT engines in the path).
-- **$10 budget discipline.** Stub-first development ($0), a spend meter authorizing every call before it is made, gates at $7/$9/$9.75, an 8-step plan cap, deterministic payload trimming, and binary-scrubbing so attachments are never re-sent (or re-paid for) on the compose turn. **Total spend ≈ $0.76 of $10** (638 calls, live meter as of Nov 30, 2026; final figure at the Dec 1 freeze).
+- **$10 budget discipline.** Stub-first development ($0), a spend meter authorizing every call before it is made, gates at $7/$9/$9.75, an 8-step plan cap, deterministic payload trimming, and binary-scrubbing so attachments are never re-sent (or re-paid for) on the compose turn. **Total spend $0.767457 of $10** (648 calls, final export Nov 30, 2026).
 - **Prompt/token trace.** The spend ledger exports JSON + CSV (`spend/trace.json`, `spend/trace.csv`) with per-call purpose, tokens, and cost. *Note: the copy in this repo is a Nov 29 snapshot (572 entries, $0.692014); the submission trace is exported fresh from the live deployment after the final rehearsal.*
 - **Submission.** Public repo + 3-minute demo video + trace via the Cerebral Valley portal. Feature freeze **Dec 1**; submit **Dec 2 by noon ET**. See [docs/DEMO-GUIDE.md](docs/DEMO-GUIDE.md#submission-checklist).
 

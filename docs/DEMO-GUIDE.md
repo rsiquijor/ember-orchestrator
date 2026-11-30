@@ -16,7 +16,7 @@ Companion to the [README](../README.md) and [ARCHITECTURE.md](ARCHITECTURE.md). 
 Open **[ember.metatroncube.online](https://ember.metatroncube.online)** — it opens on the macOS-style shell (dock: MAC · Classic View · Tools · Documentation · Demo Guide · Architecture · About). The classic page is at **`/classic`**; the chat is **Classic View** (2nd dock icon, also `/chat`). The **About** window plays the 3-minute demo video.
 
 - **▶ Recorded** — replays a real run (recorded Nov 27–29, 2026) beat by beat: prompt → plan → approval → execution → verification → summary → next steps. Free, no login. This is the fastest way for a judge to see everything.
-- **⚡ Live** — runs Ember now against the live Cube (Cube login, Operator+). Live runs are metered; each costs a fraction of a cent.
+- **⚡ Live** — runs Ember now against the live Cube (Cube login, Operator+). Live runs are metered; each costs a fraction of a cent. To run live demo, login as operator@metatroncube.online with password 'Operator' — the same line is shown in cyan at the prompt on the Full UI and in the Classic UI (Chat) greeting.
 - **Chips** under USE CASES (classic page) load a prompt into the composer — editable, never auto-run. Press **CHECK** to propose. In the chat, the **All demos** sheet lists all 22 demos (searchable) and the categorized chips send on tap.
 - **"What can you do?"** returns the full 36-tool capabilities table instantly ($0).
 - **`/`** in any chat surface opens the slash app launcher — `/rpa`, `/ansible`, `/watcher`… open that tool's UI; the list auto-discovers new Cube applications, MCP systems, and connectors. Signed-in **Admins** can also direct-launch from the MAC chat ("run Ansible", "show Dashboard") — a $0 deterministic plan that still passes the approval gates; non-admins get a plain refusal.
@@ -93,15 +93,15 @@ All screen segments are recorded replays of real runs ($0 new Ember spend). One 
 
 ## Submission checklist
 
-Submission = public GitHub repo + 3-minute demo video + prompt/token trace, via cerebralvalley.ai/e/muse-ember-hackathon/hackathon/submit. **Feature freeze Dec 1; submit Dec 2 by noon ET** (9 PM ET is buffer, not target).
+Submission = public GitHub repo + 3-minute demo video + prompt/token trace, via cerebralvalley.ai/e/muse-ember-hackathon/hackathon/submit. **Feature freeze + submit Nov 30, 2026** (moved up from Dec 2 at Rom's direction; 9 PM ET Dec 2 remains the hard deadline).
 
 - [x] **Build complete** — 36 tools, 22 demos, 549/549 tests green (verified Nov 30, 2026; SysOps IaC demos Nov 29; admin direct launch + slash launcher Nov 30)
 - [x] **Live deployment** — https://ember.metatroncube.online (shell at `/`, chat at `/chat`, classic at `/classic`; recorded replays public; live Operator+)
 - [x] **README.md** — refreshed Nov 30, 2026 (this documentation set: README + ARCHITECTURE + DEMO-GUIDE, with real screenshots in `docs/img/`)
 - [x] **Push to GitHub** — pushed Nov 30, 2026 (docs refresh; all work since 6f8ae0f — shell, chat, direct launch, slash launcher, video v4); remote head `dea4f98dd9ab4299044e0016644618f2e75f9030` read-back verified (this checklist update rides in the following commit). Final freeze push (trace) still to go Dec 1 with Rom present
 - [x] **Record the 3-minute video** — v4 (Digi-Cortex cut, 2:58, 1080p, captions) built Nov 30, 2026 from Rom's edited script ([VIDEO-SCRIPT-V4.md](VIDEO-SCRIPT-V4.md)); embedded in the shell About window (`/assets/mac-video-v4.mp4`). Supersedes v3
-- [ ] **Final trace export** — export fresh from the live deployment after Rom's last rehearsal on Dec 1 (local `spend/` copy is a Nov 29 snapshot: 572 entries, last 2026-11-29T09:11:02Z, $0.692014; live meter Nov 30 ≈ $0.76 / 638 calls — do not quote the local total as final)
-- [ ] **Final meter figure** — read from the live MODEL strip at the Dec 1 freeze; update README/compliance numbers if moved. Re-run tests once (expect 549/549)
+- [x] **Final trace export** — exported fresh from the live deployment Nov 30, 2026 into `spend/trace.json` + `spend/trace.csv`: 648 entries, $0.767457 (matches the live meter exactly; last entry 2026-11-30T18:00:01Z)
+- [x] **Final meter figure** — $0.767457 of $10 (648 calls), read from the live meter Nov 30, 2026 and matched by the trace export; README numbers updated. Tests re-run Nov 30: 549/549 green
 - [ ] **Submit** via the Cerebral Valley portal by Dec 2, noon ET (9 PM ET hard deadline; submit once — rules do not state resubmission); complete the organizer survey when it arrives
 - [ ] **Discord join** — unconfirmed (Rom's action)
 
