@@ -2,6 +2,9 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MAC (Metatron Agentic Commander) — Meta's Muse Ember × Metatron Cube</title>
+<link rel="icon" href="/assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <meta name="theme-color" content="#05070d" id="themeColorMeta">
 <script>/* apply saved theme before first paint (no flash) */
 try{if(localStorage.getItem("ember-theme")==="light")document.documentElement.dataset.theme="light";}catch(e){}
@@ -124,6 +127,7 @@ try{if(localStorage.getItem("ember-theme")==="light")document.documentElement.da
 
   /* ── Composer (white box, cyan ring — same as the main page) ── */
   .composer-zone { border-bottom: 1px solid var(--border); padding: 12px 16px; }
+  .demo-login-hint { color: var(--accent); font-size: 13px; margin: 8px 0 10px; }
   .composer-row { display: flex; align-items: flex-end; gap: 8px; }
   .composer-row textarea {
     min-width: 0; flex: 1; resize: vertical; border-radius: 8px; border: 1px solid var(--border);
@@ -765,6 +769,7 @@ try{if(localStorage.getItem("ember-theme")==="light")document.documentElement.da
     </div>
     <div class="composer-zone">
       <div class="auth-banner" id="authBanner" role="status"><span class="ab-text" id="authText"></span><button class="ab-link" id="authLink" type="button">Sign in to run live</button></div>
+      <div class="demo-login-hint">To run live demo, login as operator@metatroncube.online with password 'Operator'.</div>
       <div id="slashPop" hidden></div>
       <div class="composer-row">
         <textarea id="cmd" rows="4" maxlength="4000" enterkeyhint="send" autocomplete="off" placeholder="Ask for something the Cube can do… (type / for applications)" aria-label="Command for Ember"></textarea>
@@ -889,12 +894,13 @@ try{if(localStorage.getItem("ember-theme")==="light")document.documentElement.da
        open (collapsed by default; static content, never
        auto-expanded by run refreshes) ── -->
   <section class="af-panel" id="docPanel">
-    <div class="panel-head coll-head"><div><span class="panel-title font-display">DOCUMENTATION</span><span class="panel-hint">The full MAC documentation — README, architecture deep-dive, and demo guide. Same docs as the GitHub repo; loaded on first open.</span></div><span class="coll-chev">▾</span></div>
+    <div class="panel-head coll-head"><div><span class="panel-title font-display">DOCUMENTATION</span><span class="panel-hint">The full MAC documentation — README, architecture deep-dive, demo guide, and about. Same docs as the GitHub repo; loaded on first open.</span></div><span class="coll-chev">▾</span></div>
     <div class="coll-body">
       <div class="doc-tabs" role="tablist" aria-label="Documentation">
         <button type="button" class="doc-tab active" data-doc="readme" role="tab" aria-selected="true">README</button>
         <button type="button" class="doc-tab" data-doc="architecture" role="tab" aria-selected="false">ARCHITECTURE</button>
         <button type="button" class="doc-tab" data-doc="demo-guide" role="tab" aria-selected="false">DEMO GUIDE</button>
+        <button type="button" class="doc-tab" data-doc="about" role="tab" aria-selected="false">ABOUT</button>
       </div>
       <div class="doc-body" id="docBody"><div class="doc-loading">Loading documentation…</div></div>
     </div>
@@ -3114,6 +3120,7 @@ function fixDocMedia(root){
      In-doc anchors scroll the doc container only (no page jump);
      cross-doc links switch tabs. */
   root.querySelectorAll("img[data-doc-img]").forEach(im=>{im.src=BASE+"/assets/"+im.dataset.docImg;});
+  root.querySelectorAll("video[data-doc-video]").forEach(v=>{v.src=BASE+"/assets/"+v.dataset.docVideo;});
   root.querySelectorAll("a[data-doc-tab]").forEach(a=>{a.onclick=e=>{e.preventDefault();loadDoc(a.dataset.docTab,a.dataset.docAnchor||"");};});
   root.querySelectorAll('a[href^="#"]').forEach(a=>{
     if(a.dataset.docTab)return;

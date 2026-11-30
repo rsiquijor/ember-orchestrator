@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MAC — Metatron Agentic Commander</title>
+<link rel="icon" href="/assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; overflow: hidden; }
@@ -298,7 +301,7 @@ function openWindow(id) {
   if (app.tools) buildTools(el);
   if (app.doc) {
     // ?v= busts the 1h HTTP cache on /docs/ fragments after updates.
-    fetch(app.doc + "?v=3").then(function (r) { return r.text(); }).then(function (html) {
+    fetch(app.doc + "?v=4").then(function (r) { return r.text(); }).then(function (html) {
       var dv = el.querySelector(".docview");
       if (!dv) return;
       dv.innerHTML = html;
@@ -306,6 +309,41 @@ function openWindow(id) {
       // JS against /assets/); resolve them here the same way.
       dv.querySelectorAll("img[data-doc-img]").forEach(function (im) {
         im.src = "/assets/" + im.getAttribute("data-doc-img");
+      });
+      // Cloudflare obfuscates email addresses in fetched fragments (its
+      // decode script only runs on the shell document itself, so injected
+      // fragments would show "[email protected]"); decode them here.
+      dv.querySelectorAll("a.__cf_email__[data-cfemail]").forEach(function (a) {
+        try {
+          var hex = a.getAttribute("data-cfemail"), out = "";
+          var key = parseInt(hex.substr(0, 2), 16);
+          for (var i = 2; i < hex.length; i += 2) {
+            out += String.fromCharCode(parseInt(hex.substr(i, 2), 16) ^ key);
+          }
+          a.replaceWith(document.createTextNode(out));
+        } catch (e) { /* leave the obfuscated link as-is */ }
+      });
+      // Cross-document links (data-doc-tab / data-doc-anchor, emitted by
+      // build_docs_html.py) open the matching doc window (Rom, Nov 30:
+      // "In the Demo Guide, Architecture.md must launch the Architecture
+      // page").
+      var DOC_TABS = { readme: "docs", architecture: "arch", "demo-guide": "guide" };
+      dv.querySelectorAll("a[data-doc-tab]").forEach(function (a) {
+        a.addEventListener("click", function (e) {
+          e.preventDefault();
+          var target = DOC_TABS[a.getAttribute("data-doc-tab")];
+          if (!target) return;
+          openWindow(target);
+          var anchor = a.getAttribute("data-doc-anchor");
+          if (anchor) {
+            setTimeout(function () {
+              var w = open[target];
+              if (!w) return;
+              var el2 = w.el.querySelector('[id="' + anchor + '"]');
+              if (el2) el2.scrollIntoView();
+            }, 700);
+          }
+        });
       });
     }).catch(function () {
       var dv = el.querySelector(".docview");
@@ -475,7 +513,7 @@ document.querySelectorAll(".menu").forEach(function (m) {
     var act = e.target.getAttribute && e.target.getAttribute("data-act");
     if (act) {
       if (act === "classic") openWindow("chat");
-      if (act === "fullclassic") window.open("/classic", "_blank");
+      if (act === "fullclassic") openWindow("mac");
       if (act === "close-window" && focusedId) closeWindow(focusedId);
       if (act === "min-window" && focusedId) minimizeWindow(focusedId);
       if (act === "zoom-window" && focusedId && open[focusedId]) open[focusedId].el.classList.toggle("maximized");
