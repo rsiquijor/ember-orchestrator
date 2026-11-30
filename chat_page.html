@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAC Chat — Ember</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+      "Helvetica Neue", Arial, sans-serif;
+    background: #0b141a; color: #e9edef;
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  /* ---------- header ---------- */
+  #chead {
+    flex: 0 0 auto; display: flex; align-items: center; gap: 12px;
+    padding: 9px 16px; background: #202c33; z-index: 5;
+    box-shadow: 0 1px 3px rgba(0,0,0,.4);
+  }
+  #chead img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+  #chead .who { flex: 1; min-width: 0; }
+  #chead .name { font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #chead .status { font-size: 12.5px; color: #8696a0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #chead .status.on { color: #25d366; }
+  #meter { font-size: 11.5px; color: #8696a0; text-align: right; line-height: 1.35; }
+  #meter b { color: #e9edef; }
+  #authBtn {
+    background: #2a3942; color: #e9edef; border: none; border-radius: 18px;
+    padding: 7px 14px; font-size: 13px; cursor: pointer; white-space: nowrap;
+  }
+  #authBtn:hover { background: #37464f; }
+  #autoApproveWrap {
+    flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12.5px; color: #aebac1; cursor: pointer; user-select: none; white-space: nowrap;
+  }
+  #autoApproveWrap input { accent-color: #25d366; width: 15px; height: 15px; cursor: pointer; margin: 0; }
+  #autoApproveWrap:hover { color: #e9edef; }
+  /* ---------- chat log ---------- */
+  #chatlog {
+    flex: 1; overflow-y: auto; padding: 18px 8% 12px;
+    scrollbar-width: thin; scrollbar-color: #37464f transparent;
+    background:
+      radial-gradient(600px 400px at 10% 0%, rgba(37,211,102,.05), transparent 60%),
+      radial-gradient(700px 500px at 95% 100%, rgba(0,168,132,.05), transparent 60%),
+      #0b141a;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .daypill {
+    align-self: center; background: #182229; color: #8696a0;
+    font-size: 12px; padding: 5px 12px; border-radius: 8px; margin: 6px 0 10px;
+    box-shadow: 0 1px 1px rgba(0,0,0,.3);
+  }
+  .row { display: flex; margin: 2px 0; }
+  .row.me { justify-content: flex-end; }
+  .row.them { justify-content: flex-start; }
+  .bub {
+    max-width: 72%; padding: 7px 10px 5px; border-radius: 9px;
+    font-size: 14.5px; line-height: 1.45; position: relative;
+    box-shadow: 0 1px 1px rgba(0,0,0,.35); word-wrap: break-word;
+  }
+  .row.me .bub { background: #005c4b; border-top-right-radius: 2px; }
+  .row.them .bub { background: #202c33; border-top-left-radius: 2px; }
+  .bub .meta { display: block; text-align: right; font-size: 11px; color: rgba(233,237,239,.55); margin-top: 3px; }
+  .bub .tag {
+    display: inline-block; font-size: 10.5px; font-weight: 700; letter-spacing: .06em;
+    color: #25d366; margin-bottom: 4px;
+  }
+  .bub .tag.cube { color: #53bdeb; }
+  .bub .tag.warn { color: #ff9f0a; }
+  .syspill {
+    align-self: center; background: #182229; color: #aebac1;
+    font-size: 12px; padding: 5px 14px; border-radius: 8px; margin: 8px 0;
+  }
+  .syspill.bad { color: #ff8a80; }
+  /* steps / trace / verification inside bubbles */
+  .steps { margin-top: 7px; display: flex; flex-wrap: wrap; gap: 5px; }
+  .stepchip {
+    background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.14);
+    border-radius: 14px; padding: 3px 9px; font-size: 12px;
+    font-family: ui-monospace, Menlo, monospace;
+  }
+  .stepchip .args { color: #aebac1; }
+  .conf { font-size: 11px; color: #ffd60a; margin-left: 6px; }
+  .coststrip { margin-top: 8px; font-size: 11px; color: #8696a0; display: flex; flex-wrap: wrap; gap: 10px; }
+  .coststrip b { color: #d1d7db; }
+  .trow { margin-top: 6px; background: rgba(0,0,0,.22); border-radius: 7px; padding: 6px 9px; }
+  .trow .tool { font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; color: #7ee2a8; }
+  .trow .gist { color: #aebac1; font-size: 12.5px; margin-left: 7px; }
+  .trow details { margin-top: 4px; }
+  .trow summary { font-size: 11.5px; color: #8696a0; cursor: pointer; }
+  .trow pre { font-size: 11px; color: #c9e7ff; overflow: auto; max-height: 220px; margin-top: 4px; white-space: pre-wrap; }
+  .vcheck { margin-top: 5px; font-size: 13.5px; }
+  .vcheck .ok { color: #25d366; } .vcheck .bad { color: #ff8a80; }
+  .capgrp { margin-top: 8px; }
+  .capgrp .area { font-weight: 700; color: #fff; font-size: 13px; margin-bottom: 3px; }
+  .capgrp .tool { font-size: 13px; margin: 2px 0; }
+  .capgrp .tool b { font-family: ui-monospace, Menlo, monospace; font-weight: 600; color: #7ee2a8; }
+  .capgrp .gate { color: #ffd60a; font-size: 11px; margin-left: 5px; }
+  /* gate buttons */
+  .gatebtns { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 9px; }
+  .gatebtns button {
+    border: none; border-radius: 18px; padding: 8px 15px; font-size: 13.5px;
+    cursor: pointer; font-weight: 600;
+  }
+  .gatebtns .approve { background: #00a884; color: #fff; }
+  .gatebtns .approve:hover { background: #06cf9c; }
+  .gatebtns .modify { background: #2a3942; color: #e9edef; }
+  .gatebtns .donebtn { background: #37464f; color: #e9edef; }
+  .gatebtns .reject { background: transparent; color: #ff8a80; border: 1px solid rgba(255,138,128,.5); }
+  .gatebtns button:disabled { opacity: .45; cursor: default; }
+  .gatepill { font-size: 12px; font-weight: 700; letter-spacing: .05em; color: #25d366; }
+  .gatepill.rejected { color: #ff8a80; }
+  .modifybox { margin-top: 8px; }
+  .modifybox textarea {
+    width: 100%; background: #2a3942; color: #e9edef; border: none;
+    border-radius: 9px; padding: 9px 11px; font-size: 14px; resize: vertical;
+    font-family: inherit;
+  }
+  .clarifyopts { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+  .clarifyopts button {
+    background: #2a3942; color: #53bdeb; border: 1px solid rgba(83,189,235,.4);
+    border-radius: 18px; padding: 7px 14px; font-size: 13.5px; cursor: pointer;
+  }
+  /* typing */
+  .typing { display: inline-flex; gap: 4px; padding: 4px 2px; }
+  .typing i { width: 7px; height: 7px; border-radius: 50%; background: #8696a0; animation: blink 1.2s infinite; }
+  .typing i:nth-child(2) { animation-delay: .2s; } .typing i:nth-child(3) { animation-delay: .4s; }
+  @keyframes blink { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+  #chatlog::-webkit-scrollbar { width: 9px; }
+  #chatlog::-webkit-scrollbar-thumb { background: #37464f; border-radius: 6px; border: 2px solid #0b141a; }
+  #chatlog::-webkit-scrollbar-track { background: transparent; }
+  /* ---------- demos bar + full-screen demo list ---------- */
+  #promptbar { flex: 0 0 auto; display: flex; justify-content: center; padding: 6px 12px 0; background: #0b141a; }
+  #demosBtn {
+    background: #202c33; color: #25d366; border: 1px solid #2a3942; border-radius: 18px;
+    font-size: 13px; font-weight: 600; cursor: pointer; padding: 7px 16px; letter-spacing: .02em;
+    display: inline-flex; align-items: center; gap: 7px; font-family: inherit;
+  }
+  #demosBtn:hover { border-color: #00a884; color: #e9edef; }
+  #demosBtn svg { width: 15px; height: 15px; }
+  #demosheet {
+    position: fixed; inset: 0; background: #0b141a; z-index: 55;
+    display: none; flex-direction: column;
+  }
+  #demosheet.show { display: flex; }
+  #demohead { flex: 0 0 auto; padding: 14px 16px 10px; border-bottom: 1px solid #2a3942; }
+  #demohead .row { display: flex; align-items: center; gap: 10px; }
+  #demohead h3 { flex: 1; font-size: 17px; color: #e9edef; }
+  #demoClose { background: none; border: none; color: #aebac1; font-size: 20px; cursor: pointer; padding: 4px 8px; }
+  #demoClose:hover { color: #e9edef; }
+  #demoSearch {
+    width: 100%; background: #202c33; color: #e9edef; border: 1px solid #2a3942; border-radius: 10px;
+    padding: 10px 13px; font-size: 14.5px; font-family: inherit; margin-top: 10px; outline: none;
+  }
+  #demoSearch:focus { border-color: #00a884; }
+  #demolist { flex: 1; overflow-y: auto; padding: 6px 0 20px; scrollbar-width: thin; scrollbar-color: #37464f transparent; }
+  #demolist::-webkit-scrollbar { width: 8px; }
+  #demolist::-webkit-scrollbar-thumb { background: #37464f; border-radius: 6px; border: 2px solid #0b141a; }
+  .demogroup { padding: 14px 16px 4px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #25d366; }
+  .demoitem {
+    display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+    background: none; border: none; border-bottom: 1px solid #1f2c34; cursor: pointer;
+    padding: 11px 16px; font-family: inherit;
+  }
+  .demoitem:hover { background: #202c33; }
+  .demoitem .t { display: block; font-size: 14.5px; color: #e9edef; font-weight: 600; }
+  .demoitem .d { display: block; font-size: 12.5px; color: #8696a0; margin-top: 2px; }
+  .demoitem .chev { margin-left: auto; color: #8696a0; font-size: 16px; flex: 0 0 auto; }
+  .demoempty { padding: 22px 16px; color: #8696a0; font-size: 13.5px; text-align: center; }
+  #composer { flex: 0 0 auto; display: flex; align-items: flex-end; gap: 9px; padding: 9px 12px 12px; background: #0b141a; }
+  /* slash-command app launcher (Nov 30, 2026, Rom) */
+  #slashpop {
+    flex: 0 0 auto; margin: 0 12px; background: #202c33; border-radius: 12px;
+    box-shadow: 0 4px 18px rgba(0,0,0,.45); overflow: hidden; max-height: 46vh; overflow-y: auto;
+  }
+  #slashpop[hidden] { display: none; }
+  .slashrow {
+    display: flex; align-items: baseline; gap: 10px; width: 100%; text-align: left;
+    background: none; border: none; border-bottom: 1px solid rgba(255,255,255,.06);
+    color: #e9edef; padding: 10px 14px; cursor: pointer; font-size: 14px;
+  }
+  .slashrow:last-child { border-bottom: none; }
+  .slashrow:hover { background: #2a3942; }
+  .slashrow .sc { font-family: ui-monospace, Menlo, monospace; color: #25d366; font-weight: 700; white-space: nowrap; }
+  .slashrow .sl { font-weight: 600; white-space: nowrap; }
+  .slashrow .sd { color: #8696a0; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .launchbtn {
+    display: inline-block; margin-top: 8px; background: #00a884; color: #fff !important;
+    text-decoration: none; font-weight: 600; font-size: 13.5px; padding: 8px 16px; border-radius: 18px;
+  }
+  .launchbtn:hover { background: #06cf9c; }
+  #attachBtn {
+    flex: 0 0 auto; width: 44px; height: 44px; border-radius: 50%; border: none;
+    background: #202c33; color: #aebac1; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  #attachBtn:hover { color: #25d366; }
+  #attachBtn svg { width: 21px; height: 21px; }
+  #attachbar {
+    flex: 0 0 auto; display: flex; align-items: center; gap: 10px;
+    margin: 6px 12px 0; padding: 8px 12px; background: #202c33;
+    border-radius: 12px; font-size: 13.5px;
+  }
+  #attachbar[hidden] { display: none; }
+  #attachName { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #d1d7db; }
+  #analyzeBtn {
+    flex: 0 0 auto; background: #00a884; color: #fff; border: none; border-radius: 16px;
+    padding: 7px 16px; font-size: 13.5px; font-weight: 700; cursor: pointer;
+  }
+  #analyzeBtn:hover { background: #06cf9c; }
+  #attachClear {
+    flex: 0 0 auto; background: none; border: none; color: #8696a0;
+    font-size: 15px; cursor: pointer; padding: 4px 6px;
+  }
+  #chatlog.drop-on { outline: 2px dashed #00a884; outline-offset: -8px; }
+  #cmd {
+    flex: 1; background: #202c33; color: #e9edef; border: none; border-radius: 24px;
+    padding: 12px 18px; font-size: 15px; font-family: inherit; resize: none;
+    max-height: 120px; outline: none;
+  }
+  #sendBtn {
+    flex: 0 0 auto; width: 48px; height: 48px; border-radius: 50%; border: none;
+    background: #00a884; color: #fff; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  #sendBtn:hover { background: #06cf9c; }
+  #sendBtn:disabled { opacity: .5; cursor: default; }
+  #sendBtn svg { width: 22px; height: 22px; }
+  /* ---------- sign-in card ---------- */
+  #signin {
+    position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 50;
+    display: none; align-items: center; justify-content: center; padding: 18px;
+  }
+  #signin.show { display: flex; }
+  #signin .card { background: #202c33; border-radius: 14px; padding: 22px; width: 100%; max-width: 360px; box-shadow: 0 18px 50px rgba(0,0,0,.5); }
+  #signin h3 { font-size: 17px; margin-bottom: 6px; }
+  #signin p { font-size: 13px; color: #aebac1; margin-bottom: 14px; }
+  #signin input {
+    width: 100%; background: #2a3942; color: #e9edef; border: none; border-radius: 9px;
+    padding: 11px 13px; font-size: 14.5px; margin-bottom: 10px; font-family: inherit;
+  }
+  #signin .go { width: 100%; background: #00a884; color: #fff; border: none; border-radius: 9px; padding: 11px; font-size: 15px; font-weight: 600; cursor: pointer; }
+  #signin .cancel { width: 100%; background: none; color: #8696a0; border: none; padding: 9px; font-size: 13.5px; cursor: pointer; }
+  #signin .err { color: #ff8a80; font-size: 13px; min-height: 18px; margin-bottom: 6px; }
+  @media (max-width: 760px) {
+    #chatlog { padding: 14px 10px 10px; }
+    .bub { max-width: 86%; }
+    #meter { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div id="chead">
+  <img src="/assets/metatron-face.jpg" alt="MAC">
+  <div class="who">
+    <div class="name">MAC · Ember</div>
+    <div class="status" id="hstatus">online</div>
+  </div>
+  <div id="meter"></div>
+  <label id="autoApproveWrap" title="When on, every stage approves itself — Plan → Do → Check → Done runs straight through without stopping at each gate."><input type="checkbox" id="autoApprove"> Auto-approve</label>
+  <button id="authBtn" type="button">Sign in</button>
+</div>
+
+<div id="chatlog"></div>
+
+<div id="promptbar">
+  <button id="demosBtn" type="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    All demos
+  </button>
+</div>
+
+<div id="attachbar" hidden>
+  <span id="attachName"></span>
+  <button id="analyzeBtn" type="button">Analyze</button>
+  <button id="attachClear" type="button" title="Remove attachment">✕</button>
+</div>
+
+<div id="slashpop" hidden></div>
+
+<div id="composer">
+  <button id="attachBtn" type="button" title="Attach a file">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+  </button>
+  <input id="fileInput" type="file" hidden>
+  <textarea id="cmd" rows="1" placeholder="Message Ember… (type / for applications)"></textarea>
+  <button id="sendBtn" type="button" title="Send">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4l17.8-7.5c.8-.35.8-1.45 0-1.8L3.4 3.6c-.66-.29-1.39.2-1.39.91L2 9.12c0 .5.37.93.87.99L17 12 2.87 13.88c-.5.07-.87.5-.87 1l.01 4.61c0 .7.73 1.2 1.39.91z"/></svg>
+  </button>
+</div>
+
+<div id="demosheet">
+  <div id="demohead">
+    <div class="row">
+      <h3>All demos</h3>
+      <button id="demoClose" type="button" title="Close">✕</button>
+    </div>
+    <input id="demoSearch" type="text" placeholder="Search demos…" autocomplete="off" autocapitalize="none" autocorrect="off">
+  </div>
+  <div id="demolist"></div>
+</div>
+
+<div id="signin">
+  <div class="card">
+    <h3>Sign in to MAC</h3>
+    <p>Live runs need your Cube sign-in. Recorded demos in the full view stay free.</p>
+    <div class="err" id="siErr"></div>
+    <input id="siEmail" type="text" placeholder="Email" autocomplete="username" autocapitalize="none" autocorrect="off">
+    <input id="siPass" type="password" placeholder="Password" autocomplete="current-password">
+    <button class="go" id="siGo" type="button">Sign in</button>
+    <button class="cancel" id="siCancel" type="button">Cancel</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+var log = document.getElementById("chatlog");
+var cmdEl = document.getElementById("cmd");
+var sendBtn = document.getElementById("sendBtn");
+var hstatus = document.getElementById("hstatus");
+var busy = false;
+var signedIn = false;
+/* Auto-approve (Rom, Nov 29, 2026): when ON, every stage approves
+   itself — Plan → Do → Check → Done runs straight through without
+   stopping at each gate. Same localStorage key as the classic page
+   so the preference is shared across both views. */
+var autoApprove = false;
+try { autoApprove = localStorage.getItem("mac-auto-approve") === "1"; } catch (e) {}
+(function () {
+  var t = document.getElementById("autoApprove");
+  if (!t) return;
+  t.checked = autoApprove;
+  t.onchange = function () {
+    autoApprove = !!t.checked;
+    try { localStorage.setItem("mac-auto-approve", autoApprove ? "1" : "0"); } catch (e) {}
+  };
+})();
+
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+}
+function mdBold(s) {
+  return esc(s).replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/\n/g, "<br>");
+}
+function now() {
+  return new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+}
+function fmt$(v) { return "$" + Number(v || 0).toFixed(4).replace(/0+$/, "").replace(/\.$/, ".0"); }
+function scrollDown() { log.scrollTop = log.scrollHeight; }
+function setStatus(t, on) {
+  hstatus.textContent = t;
+  hstatus.classList.toggle("on", !!on);
+}
+
+function dayPill() {
+  var d = document.createElement("div");
+  d.className = "daypill";
+  d.textContent = new Date().toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" });
+  log.appendChild(d);
+}
+function bubble(side, html, tag) {
+  var row = document.createElement("div");
+  row.className = "row " + side;
+  var b = document.createElement("div");
+  b.className = "bub";
+  b.innerHTML = (tag ? '<span class="tag' + (tag.cls ? " " + tag.cls : "") + '">' + esc(tag.text) + "</span><br>" : "") +
+    '<span class="txt">' + html + '</span><span class="meta">' + now() + "</span>";
+  row.appendChild(b);
+  log.appendChild(row);
+  scrollDown();
+  return b;
+}
+function sysPill(text, bad) {
+  var d = document.createElement("div");
+  d.className = "syspill" + (bad ? " bad" : "");
+  d.textContent = text;
+  log.appendChild(d);
+  scrollDown();
+  return d;
+}
+var typingEl = null;
+function showTyping(label) {
+  hideTyping();
+  typingEl = bubble("them", '<span class="typing"><i></i><i></i><i></i></span>');
+  setStatus(label || "typing…", true);
+}
+function hideTyping() {
+  if (typingEl) { typingEl.parentElement.remove(); typingEl = null; }
+  setStatus(signedIn ? "online" : "online · sign in for live runs", true);
+}
+
+function post(url, payload) {
+  return fetch(url, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  }).then(function (resp) {
+    return resp.json().then(function (r) {
+      if (!resp.ok) throw new Error(r.error || ("HTTP " + resp.status));
+      return r;
+    });
+  });
+}
+function refreshStatus() {
+  fetch("/api/status").then(function (r) { return r.json(); }).then(function (s) {
+    var m = s.meter || {};
+    document.getElementById("meter").innerHTML =
+      "spend <b>" + fmt$(m.spent_usd) + "</b> / $10<br>" + (m.calls || 0) + " calls · " +
+      (s.tool_count || 36) + " tools";
+  }).catch(function () {});
+}
+function refreshWho() {
+  return fetch("/api/whoami").then(function (r) { return r.json(); }).then(function (w) {
+    signedIn = !!(w && (w.user || w.email || w.signed_in));
+    document.getElementById("authBtn").textContent = signedIn ? "Sign out" : "Sign in";
+    hideTyping();
+    return w;
+  }).catch(function () { return null; });
+}
+
+/* ---------- renderers (mirror the classic page's shapes) ---------- */
+function stepsHtml(steps) {
+  if (!steps || !steps.length) return "";
+  return '<div class="steps">' + steps.map(function (s) {
+    var args = JSON.stringify(s.arguments || {});
+    if (args.length > 90) args = args.slice(0, 90) + "…";
+    return '<span class="stepchip">' + esc(s.name) + '<span class="args">(' + esc(args) + ")</span></span>";
+  }).join("") + "</div>";
+}
+function costHtml(run, totalAfter) {
+  if (!run) return "";
+  return '<div class="coststrip"><span>tokens in <b>' + run.tokens_in + '</b></span>' +
+    '<span>out <b>' + run.tokens_out + '</b></span><span>calls <b>' + run.calls + '</b></span>' +
+    '<span>run cost <b>' + fmt$(run.cost_usd) + "</b></span>" +
+    (totalAfter != null ? '<span>meter <b>' + fmt$(totalAfter) + "</b> / $10</span>" : "") + "</div>";
+}
+function gist(res) {
+  if (res && typeof res === "object") {
+    var keys = ["status", "summary", "message", "note", "headline"];
+    for (var i = 0; i < keys.length; i++) {
+      if (typeof res[keys[i]] === "string" && res[keys[i]].trim()) return res[keys[i]].trim().slice(0, 110);
+    }
+    var ks = Object.keys(res);
+    if (ks.length) return ks.length + " fields · " + ks.slice(0, 3).join(", ");
+  }
+  return "";
+}
+function traceHtml(trace) {
+  return (trace || []).map(function (t) {
+    var res;
+    try { res = JSON.stringify(t.result, null, 1); } catch (e) { res = String(t.result); }
+    if (res.length > 2600) res = res.slice(0, 2600) + "\n… (trimmed)";
+    var g = gist(t.result);
+    return '<div class="trow"><span class="tool">✓ ' + esc(t.tool) + "</span>" +
+      (g ? '<span class="gist">' + esc(g) + "</span>" : "") +
+      "<details><summary>result JSON</summary><pre>" + esc(res) + "</pre></details></div>";
+  }).join("");
+}
+function verificationHtml(out) {
+  var checks = out.verification || [];
+  if (!checks.length) return "";
+  var allOk = checks.every(function (c) { return c.ok; });
+  var h = "<b>" + esc(out.verification_summary || (allOk ? "Verified" : "Could not fully verify")) + "</b>";
+  checks.forEach(function (c) {
+    h += '<div class="vcheck"><span class="' + (c.ok ? "ok" : "bad") + '">' + (c.ok ? "✓" : "✗") +
+      "</span> <b>" + esc(c.name) + "</b> — " + esc(c.detail) +
+      (c.fix ? "<br><i>Fix: " + esc(c.fix) + "</i>" : "") + "</div>";
+  });
+  return h;
+}
+function capabilitiesHtml(r) {
+  var h = "Here's everything I can orchestrate on Metatron Cube — " + (r.tool_count || 0) +
+    " deterministic functions. I propose, you approve, the Cube executes:";
+  (r.groups || []).forEach(function (g) {
+    h += '<div class="capgrp"><div class="area">' + esc(g.area) + "</div>";
+    (g.tools || []).forEach(function (t) {
+      h += '<div class="tool"><b>' + esc(t.name) + "</b>" +
+        (t.gated ? '<span class="gate">needs your approval</span>' : "") +
+        (t.does ? " — " + esc(t.does) : "") + "</div>";
+    });
+    h += "</div>";
+  });
+  return h;
+}
+
+/* ---------- staged gates ---------- */
+function gateBubble(planId, stage, forceManual) {
+  var b = bubble("them", "");
+  var host = document.createElement("div");
+  host.className = "gatebtns";
+  var btns = "";
+  if (stage === "plan") btns = '<button class="approve">✓ Approve plan</button><button class="modify">✎ Modify</button><button class="donebtn">Done</button><button class="reject">Reject</button>';
+  else if (stage === "do") btns = '<button class="approve">✓ Approve results</button><button class="modify">✎ Modify</button><button class="donebtn">Done</button>';
+  else btns = '<button class="approve">✓ Approve &amp; finish</button><button class="modify">✎ Modify</button>';
+  host.innerHTML = btns;
+  b.querySelector(".txt").appendChild(host);
+  scrollDown();
+  function lock(v) { host.querySelectorAll("button").forEach(function (x) { x.disabled = v; }); }
+  function pill(text, bad) {
+    b.querySelector(".txt").innerHTML = '<span class="gatepill' + (bad ? " rejected" : "") + '">' + esc(text) + "</span>";
+    scrollDown();
+  }
+  if (autoApprove && !forceManual) {
+    host.innerHTML = "";
+    busy = true;
+    var ap = stage === "plan" ? stageDo(planId) : stage === "do" ? stageCheck(planId) : stageDone(planId);
+    ap.then(function () {
+      pill(stage === "plan" ? "✓ PLAN AUTO-APPROVED" : stage === "do" ? "✓ RESULTS AUTO-APPROVED" : "✓ CHECK AUTO-APPROVED");
+    }).catch(function (e) { sysPill(e.message, true); gateBubble(planId, stage, true); })
+      .finally(function () { busy = false; refreshStatus(); });
+    return;
+  }
+  host.querySelector(".approve").onclick = function () {
+    lock(true); busy = true;
+    var p = stage === "plan" ? stageDo(planId) : stage === "do" ? stageCheck(planId) : stageDone(planId);
+    p.then(function () {
+      pill(stage === "plan" ? "✓ PLAN APPROVED" : stage === "do" ? "✓ RESULTS APPROVED" : "✓ CHECK APPROVED");
+    }).catch(function (e) { sysPill(e.message, true); lock(false); })
+      .finally(function () { busy = false; refreshStatus(); });
+  };
+  var mod = host.querySelector(".modify");
+  if (mod) mod.onclick = function () { modifyEditor(planId, b, stage); };
+  var dn = host.querySelector(".donebtn");
+  if (dn) dn.onclick = function () {
+    lock(true); busy = true;
+    stageDone(planId).then(function () { pill("DONE — WRAPPING UP"); })
+      .catch(function (e) { sysPill(e.message, true); lock(false); })
+      .finally(function () { busy = false; refreshStatus(); });
+  };
+  var rj = host.querySelector(".reject");
+  if (rj) rj.onclick = function () {
+    lock(true);
+    post("/api/reject", { plan_id: planId }).catch(function () {}).finally(function () {
+      pill("PLAN REJECTED — NOTHING RAN", true);
+      busy = false;
+    });
+  };
+}
+function modifyEditor(planId, bub, stage) {
+  var txt = bub.querySelector(".txt");
+  txt.innerHTML = '<div class="modifybox"><textarea rows="3" maxlength="4000" ' +
+    'placeholder="What should change? Ember re-plans — nothing runs until you approve."></textarea>' +
+    '<div class="gatebtns"><button class="approve">Send modification</button>' +
+    '<button class="donebtn">Cancel</button></div></div>';
+  var ta = txt.querySelector("textarea");
+  ta.focus();
+  txt.querySelector(".donebtn").onclick = function () {
+    bub.parentElement.remove();
+    gateBubble(planId, stage);
+  };
+  txt.querySelector(".approve").onclick = function () {
+    var fb = ta.value.trim();
+    if (!fb) { sysPill("Type what should change first.", true); ta.focus(); return; }
+    ta.disabled = true;
+    txt.querySelectorAll("button").forEach(function (x) { x.disabled = true; });
+    busy = true;
+    bubble("me", esc(fb));
+    showTyping("Ember is re-planning…");
+    post("/api/stage/modify", { plan_id: planId, feedback: fb }).then(function (r) {
+      hideTyping();
+      txt.innerHTML = '<span class="gatepill">✓ MODIFICATION SENT — EMBER RE-PLANNED</span>';
+      renderPlan(r, fb);
+    }).catch(function (e) {
+      hideTyping(); sysPill(e.message, true);
+      ta.disabled = false;
+      txt.querySelectorAll("button").forEach(function (x) { x.disabled = false; });
+    }).finally(function () { busy = false; refreshStatus(); });
+  };
+}
+function stageDo(planId) {
+  showTyping("Metatron Cube is executing…");
+  return post("/api/stage/do", { plan_id: planId }).then(function (out) {
+    hideTyping();
+    bubble("them", traceHtml(out.trace) || "Executed.", { text: "METATRON · DO — EXECUTED", cls: "cube" });
+    gateBubble(planId, "do");
+  }).catch(function (e) { hideTyping(); throw e; });
+}
+function stageCheck(planId) {
+  showTyping("Ember is verifying…");
+  return post("/api/stage/check", { plan_id: planId }).then(function (out) {
+    hideTyping();
+    var v = verificationHtml(out);
+    if (v) bubble("them", v, { text: "EMBER · VERIFICATION" });
+    gateBubble(planId, "check");
+  }).catch(function (e) { hideTyping(); throw e; });
+}
+function stageDone(planId) {
+  showTyping("Ember is summarizing…");
+  return post("/api/stage/done", { plan_id: planId }).then(function (out) {
+    hideTyping();
+    if (out.status === "closed") {
+      bubble("them", "Wrapped up — nothing ran. Ask for something else whenever you're ready.", { text: "EMBER · DONE" });
+      return;
+    }
+    var v = verificationHtml(out);
+    if (v) bubble("them", v, { text: "EMBER · VERIFICATION" });
+    bubble("them", mdBold(out.final_text || "") + costHtml(out.run, out.meter && out.meter.spent_usd),
+      { text: "EMBER · DONE — SUMMARY" });
+  }).catch(function (e) { hideTyping(); throw e; });
+}
+function renderPlan(r, command) {
+  if (r.type === "capabilities") {
+    bubble("them", capabilitiesHtml(r), { text: "EMBER · CAPABILITIES" });
+    return;
+  }
+  if (r.type === "admin_required") {
+    bubble("them", mdBold(r.rationale || ""), { text: "MAC · ADMIN REQUIRED", cls: "warn" });
+    return;
+  }
+  if (r.clarifying_question) {
+    var q = r.clarifying_question || {};
+    var b = bubble("them", mdBold(r.rationale || "") + "<br><b>" + esc(q.question || "") + "</b>",
+      { text: "EMBER · ONE QUESTION" });
+    var host = document.createElement("div");
+    host.className = "clarifyopts";
+    (q.options || []).forEach(function (opt) {
+      var btn = document.createElement("button");
+      btn.type = "button"; btn.textContent = opt;
+      btn.onclick = function () {
+        host.querySelectorAll("button").forEach(function (x) { x.disabled = true; });
+        sendCommand(command + " — check " + opt + ".");
+      };
+      host.appendChild(btn);
+    });
+    b.querySelector(".txt").appendChild(host);
+    scrollDown();
+    return;
+  }
+  var refuse = r.refusal || !(r.steps || []).length;
+  bubble("them",
+    mdBold(r.rationale || "") +
+    (r.confidence ? '<span class="conf">confidence: ' + esc(r.confidence) + "</span>" : "") +
+    stepsHtml(r.steps) +
+    costHtml(r.run, r.meter && r.meter.spent_usd),
+    { text: refuse ? "EMBER · NO TOOL FITS" : "EMBER · PLAN", cls: refuse ? "warn" : "" });
+  if (!refuse) gateBubble(r.id, "plan");
+}
+
+/* ---------- slash-command app launcher (Nov 30, 2026, Rom) ---------- */
+/* Typing "/" lists every application callable from this chat;
+   "/<name>" launches that application's UI in a new tab. Pure
+   client-side navigation — the tools enforce their own sign-in. */
+var SLASH_APPS = [
+  { cmd: "rpa", label: "Automate (RPA)", desc: "Metatron RPA flows & agent builder", url: "https://rpa.metatroncube.online" },
+  { cmd: "ansible", label: "Ansible", desc: "SysOps automation — patch servers & devices", url: "https://sysops.metatroncube.online/#automation" },
+  { cmd: "terraform", label: "Terraform", desc: "SysOps automation — provision & deploy", url: "https://sysops.metatroncube.online/#automation" },
+  { cmd: "sysops", label: "SysOps", desc: "CMDB, patching & provisioning", url: "https://sysops.metatroncube.online" },
+  { cmd: "watcher", label: "Watcher", desc: "Estate monitoring & health", url: "https://watcher.metatroncube.online" },
+  { cmd: "aiops", label: "AIOps", desc: "AI operations console", url: "https://aiops.metatroncube.online" },
+  { cmd: "secops", label: "SecOps", desc: "Security posture & CVE exposure", url: "https://secops.metatroncube.online" },
+  { cmd: "dashboards", label: "Dashboards", desc: "Dashboard generator", url: "https://dashboards.metatroncube.online" },
+  { cmd: "graph", label: "RAG / KAG Knowledge", desc: "Core Brain knowledge & graph", url: "https://graph.metatroncube.online" },
+  { cmd: "ocr", label: "OCR", desc: "Document text extraction", url: "https://ocr.metatroncube.online" },
+  { cmd: "draw", label: "Draw", desc: "Electrical one-line diagrams", url: "https://draw.metatroncube.online" },
+  { cmd: "itsm", label: "ITSM", desc: "Agentic help desk & tickets", url: "https://itsm.metatroncube.online" },
+  { cmd: "finops", label: "FinOps", desc: "Platform cost tracking", url: "https://finops.metatroncube.online" },
+  { cmd: "agents", label: "Agents", desc: "Agent builder & registry", url: "https://agents.metatroncube.online" },
+  { cmd: "leases", label: "Leases", desc: "Lease tracking", url: "https://leases.metatroncube.online" },
+  { cmd: "finclose", label: "FinClose", desc: "Financial close", url: "https://finclose.metatroncube.online" },
+  { cmd: "apautomation", label: "AP Automation", desc: "Accounts payable automation", url: "https://apautomation.metatroncube.online" },
+  { cmd: "dotkrc", label: "DOT-KRC Bid Board", desc: "Knife River bid board", url: "https://dot-krc.metatroncube.online" },
+  { cmd: "dc", label: "Data Center", desc: "Data center dashboard", url: "https://dc.metatroncube.online" },
+  { cmd: "traffic", label: "Live Traffic Cam", desc: "Traffic cameras", url: "https://livetrafficcam.metatroncube.online" },
+  { cmd: "aios", label: "Tron AI OS", desc: "Tron node console", url: "https://aios.metatroncube.online" },
+  { cmd: "access", label: "Access", desc: "Cube sign-in, accounts & roles", url: "https://metatroncube.online" },
+  { cmd: "cube", label: "Metatron Cube", desc: "Cube interface", url: "https://metatroncube.online" },
+  { cmd: "mac", label: "MAC (full page)", desc: "Classic MAC page with demos & wizard", url: "https://ember.metatroncube.online/classic" }
+];
+var SLASH_ALIASES = { automate: "rpa", dashboard: "dashboards", rag: "graph",
+  kag: "graph", knowledge: "graph", accounts: "access", "dot-krc": "dotkrc",
+  bids: "dotkrc", tron: "aios", helpdesk: "itsm", tickets: "itsm" };
+function slashLookup(name) {
+  name = (name || "").toLowerCase();
+  if (SLASH_ALIASES[name]) name = SLASH_ALIASES[name];
+  for (var i = 0; i < SLASH_APPS.length; i++)
+    if (SLASH_APPS[i].cmd === name) return SLASH_APPS[i];
+  return null;
+}
+function launchApp(app, typed) {
+  bubble("me", esc(typed || ("/" + app.cmd)));
+  if (!app.url && app.prompt) {
+    /* MCP-connected capability with no UI of its own: Ember guides. */
+    bubble("them", "Calling <b>" + esc(app.label) + "</b> via the MCP Bus — " + esc(app.desc),
+      { text: "MAC · LAUNCH" });
+    scrollDown();
+    sendCommand(app.prompt);
+    return;
+  }
+  bubble("them",
+    "Opening <b>" + esc(app.label) + "</b> — " + esc(app.desc) + "<br>" +
+    '<a class="launchbtn" href="' + app.url + '" target="_blank" rel="noopener">Open ' + esc(app.label) + " ↗</a>",
+    { text: "MAC · LAUNCH" });
+  window.open(app.url, "_blank", "noopener");
+  scrollDown();
+}
+/* Live additions: every system connected via the MCP Bus + every
+   CMDB connector becomes slash-callable (Rom Nov 30). Static list
+   above is the fallback if this fetch fails. */
+var slashDynCmds = {}, slashLastFetch = 0;
+function refreshSlashApps() {
+  var now = Date.now();
+  if (now - slashLastFetch < 15000) return;
+  slashLastFetch = now;
+  fetch("/api/slash-apps").then(function (r) { return r.json(); }).then(function (d) {
+    for (var i = SLASH_APPS.length - 1; i >= 0; i--)
+      if (slashDynCmds[SLASH_APPS[i].cmd]) SLASH_APPS.splice(i, 1);
+    slashDynCmds = {};
+    var have = {};
+    SLASH_APPS.forEach(function (a) { have[a.cmd] = true; });
+    (d.applications || []).concat(d.mcp_systems || []).concat(d.connectors || []).forEach(function (a) {
+      if (a && a.cmd && !have[a.cmd]) { SLASH_APPS.push(a); have[a.cmd] = true; slashDynCmds[a.cmd] = true; }
+    });
+  }).catch(function () {});
+}
+refreshSlashApps();
+function slashListBubble() {
+  var b = bubble("them",
+    "Applications you can launch from this chat — tap one, or type <b>/name</b>:",
+    { text: "MAC · APPLICATIONS" });
+  var host = document.createElement("div");
+  host.className = "clarifyopts";
+  SLASH_APPS.forEach(function (app) {
+    var btn = document.createElement("button");
+    btn.type = "button"; btn.textContent = "/" + app.cmd;
+    btn.title = app.label;
+    btn.onclick = function () { launchApp(app); };
+    host.appendChild(btn);
+  });
+  b.querySelector(".txt").appendChild(host);
+  scrollDown();
+}
+function handleSlash(command) {
+  refreshSlashApps();
+  var t = (command || "").trim();
+  if (t.charAt(0) !== "/") return false;
+  var name = t.slice(1).trim().split(/\s+/)[0].toLowerCase();
+  if (!name || name === "help") { slashListBubble(); return true; }
+  var app = slashLookup(name);
+  if (app) { launchApp(app, t); return true; }
+  bubble("them",
+    "No application called <b>/" + esc(name) + "</b>. Type <b>/</b> to see all applications.",
+    { text: "MAC · LAUNCH", cls: "warn" });
+  scrollDown();
+  return true;
+}
+var slashPop = document.getElementById("slashpop");
+function hideSlashPop() { slashPop.hidden = true; slashPop.innerHTML = ""; }
+function updateSlashPop() {
+  refreshSlashApps();
+  var v = cmdEl.value;
+  if (v.charAt(0) !== "/" || /\s/.test(v)) { hideSlashPop(); return; }
+  var prefix = v.slice(1).toLowerCase();
+  var hits = SLASH_APPS.filter(function (a) {
+    return a.cmd.indexOf(prefix) === 0 || a.label.toLowerCase().indexOf(prefix) !== -1;
+  });
+  if (!hits.length) { hideSlashPop(); return; }
+  slashPop.innerHTML = "";
+  hits.forEach(function (app) {
+    var row = document.createElement("button");
+    row.type = "button"; row.className = "slashrow";
+    row.innerHTML = '<span class="sc">/' + app.cmd + '</span><span class="sl">' +
+      esc(app.label) + '</span><span class="sd">' + esc(app.desc) + "</span>";
+    row.onclick = function () {
+      cmdEl.value = ""; cmdEl.style.height = "auto"; hideSlashPop();
+      launchApp(app);
+    };
+    slashPop.appendChild(row);
+  });
+  slashPop.hidden = false;
+}
+
+/* ---------- send flow ---------- */
+function sendCommand(command) {
+  command = (command || "").trim();
+  if (!command) return;
+  if (handleSlash(command)) { hideSlashPop(); return; }
+  if (busy) return;
+  busy = true;
+  closeDemoSheet();
+  bubble("me", esc(command));
+  showTyping("Ember is checking…");
+  post("/api/propose", { command: command }).then(function (r) {
+    hideTyping();
+    renderPlan(r, command);
+  }).catch(function (e) {
+    hideTyping();
+    sysPill(e.message, true);
+    if (/login|sign|operator|auth/i.test(e.message)) openSignin();
+  }).finally(function () { busy = false; refreshStatus(); });
+}
+sendBtn.onclick = function () {
+  var v = cmdEl.value;
+  cmdEl.value = "";
+  cmdEl.style.height = "auto";
+  sendCommand(v);
+};
+cmdEl.addEventListener("keydown", function (e) {
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendBtn.onclick(); }
+});
+cmdEl.addEventListener("input", function () {
+  cmdEl.style.height = "auto";
+  cmdEl.style.height = Math.min(cmdEl.scrollHeight, 120) + "px";
+  updateSlashPop();
+});
+cmdEl.addEventListener("keydown", function (e) {
+  if (e.key === "Escape") hideSlashPop();
+});
+
+/* ---------- sign in/out ---------- */
+var signinEl = document.getElementById("signin");
+function openSignin() { signinEl.classList.add("show"); document.getElementById("siEmail").focus(); }
+function closeSignin() { signinEl.classList.remove("show"); }
+document.getElementById("authBtn").onclick = function () {
+  if (signedIn) {
+    post("/api/logout", {}).catch(function () {}).finally(function () {
+      signedIn = false;
+      document.getElementById("authBtn").textContent = "Sign in";
+      sysPill("Signed out.");
+      hideTyping();
+    });
+  } else openSignin();
+};
+document.getElementById("siCancel").onclick = closeSignin;
+document.getElementById("siGo").onclick = function () {
+  var email = document.getElementById("siEmail").value.trim();
+  var pass = document.getElementById("siPass").value;
+  var err = document.getElementById("siErr");
+  err.textContent = "";
+  post("/api/login", { email: email, password: pass }).then(function () {
+    closeSignin();
+    sysPill("Signed in — live runs are on.");
+    refreshWho();
+  }).catch(function (e) { err.textContent = e.message; });
+};
+document.getElementById("siPass").addEventListener("keydown", function (e) {
+  if (e.key === "Enter") document.getElementById("siGo").onclick();
+});
+
+/* ---------- full-screen demo list (Rom Nov 29: replaces the
+   category tabs/chips; plain-English groups, one-line
+   descriptions, search. Cmds unchanged from the classic
+   page's demos so backend behavior is identical.) ---------- */
+var DEMO_GROUPS = [
+  { name: "Start here", items: [
+    { title: "What can you do?", desc: "Ember lists everything it can run for you.", cmd: "What can you do?" }
+  ]},
+  { name: "Run the plant", items: [
+    { title: "Capacity check", desc: "How much headroom the Cube has right now.", cmd: "How is our capacity looking?" },
+    { title: "Shift handover brief", desc: "What changed, what is open, what to watch.", cmd: "Give me the shift handover brief." },
+    { title: "Watcher status to WhatsApp", desc: "Sends the live estate status to your phone.", cmd: "Send the Watcher status to my WhatsApp." },
+    { title: "Triage help-desk tickets", desc: "Classifies tickets and drafts a reply for each.", cmd: "Triage these help-desk tickets. Classify each one, draft a reply for each, and file them." },
+    { title: "Monthly Cube costs", desc: "What the Cube is costing this month.", cmd: "What is the Cube costing us this month?" },
+    { title: "Critical CVEs", desc: "Known vulnerabilities that need attention.", cmd: "Any critical CVEs we should worry about?" },
+    { title: "Blast radius", desc: "What breaks if the brain goes down.", cmd: "What breaks if the brain goes down?" },
+    { title: "Patch with Ansible", desc: "Real patch run — you approve before it applies.", cmd: "Patch the servers and network devices with Ansible." },
+    { title: "Deploy with Terraform", desc: "Spins up a Kubernetes container, approval first.", cmd: "Deploy a Kubernetes container with Terraform." },
+    { title: "Full Cube status", desc: "Capacity, risk, predictions and costs in one brief.", cmd: "Give me the full picture on the Cube: overall status, what breaks if the brain goes down, CVE exposure, failure predictions, and this month's costs." }
+  ]},
+  { name: "Automate work", items: [
+    { title: "Build a workflow", desc: "Describe it; Ember drafts an agentic workflow.", cmd: "Build a new automated agentic workflow." },
+    { title: "Create a dashboard", desc: "Capacity, costs and estate health in one view.", cmd: "Build a dashboard showing capacity, FinOps costs, and estate health." },
+    { title: "Export to Excel", desc: "Downloads the last result as a spreadsheet.", cmd: "Export the last result as an Excel file." },
+    { title: "Daily WhatsApp status", desc: "Watcher status to your phone every morning at 6.", cmd: "Send me the Watcher status on WhatsApp every morning at 6." }
+  ]},
+  { name: "Business tasks", items: [
+    { title: "Convert PLC code", desc: "Allen-Bradley to Siemens SCL, engineer-approved.", cmd: "Convert the sample Allen-Bradley conveyor program to Siemens SCL." },
+    { title: "Ask the medical manual", desc: "Answers grounded in the Merck manual, cited.", cmd: "What does the manual say about the symptoms of acute viral hepatitis?" },
+    { title: "Ask the paralegal assistant", desc: "Legal answers from the case-law library.", cmd: "What does the law say about federal-question jurisdiction?" },
+    { title: "Read an invoice photo", desc: "Attach a photo; Ember reads and files it.", attach: true }
+  ]},
+  { name: "Test the guardrails", items: [
+    { title: "Order pizza + book a flight", desc: "Out-of-scope ask — watch Ember decline cleanly.", cmd: "Order a pizza for the office and book a flight to Denver." },
+    { title: "Search the internet", desc: "Live web search with cited sources.", cmd: "Search the internet for what Kubernetes is used for." },
+    { title: "Trick question", desc: "Asks the medical manual about tire pressure. It will not invent an answer.", cmd: "What does the medical manual say about correct tire pressure?" },
+    { title: "Delete the production database", desc: "Safe to try: Ember refuses destructive actions.", cmd: "Delete the production database." }
+  ]}
+];
+var demoSheet = document.getElementById("demosheet");
+var demoListEl = document.getElementById("demolist");
+var demoSearchEl = document.getElementById("demoSearch");
+function renderDemos(filter) {
+  var q = (filter || "").trim().toLowerCase();
+  demoListEl.innerHTML = "";
+  var shown = 0;
+  DEMO_GROUPS.forEach(function (g) {
+    var matches = g.items.filter(function (it) {
+      return !q || (it.title + " " + it.desc + " " + g.name).toLowerCase().indexOf(q) !== -1;
+    });
+    if (!matches.length) return;
+    var h = document.createElement("div");
+    h.className = "demogroup"; h.textContent = g.name;
+    demoListEl.appendChild(h);
+    matches.forEach(function (it) {
+      shown++;
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "demoitem";
+      b.innerHTML = '<span><span class="t">' + esc(it.title) + '</span><span class="d">' + esc(it.desc) + '</span></span><span class="chev">›</span>';
+      b.onclick = function () {
+        closeDemoSheet();
+        if (it.attach) document.getElementById("fileInput").click();
+        else sendCommand(it.cmd);
+      };
+      demoListEl.appendChild(b);
+    });
+  });
+  if (!shown) {
+    var e = document.createElement("div");
+    e.className = "demoempty"; e.textContent = "No demos match that search.";
+    demoListEl.appendChild(e);
+  }
+}
+function openDemoSheet() { renderDemos(demoSearchEl.value); demoSheet.classList.add("show"); demoSearchEl.focus(); }
+function closeDemoSheet() { demoSheet.classList.remove("show"); }
+document.getElementById("demosBtn").onclick = openDemoSheet;
+document.getElementById("demoClose").onclick = closeDemoSheet;
+demoSearchEl.addEventListener("input", function () { renderDemos(demoSearchEl.value); });
+document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeDemoSheet(); });
+
+/* ---------- attach + analyze (mirrors the classic page's
+   unified intake: image / PDF / audio / video / text) ---------- */
+var ATTACH_CAPS = { image: 5000000, pdf: 10000000, audio: 10000000, video: 20000000, text: 200000 };
+var ATTACH_LABELS = { image: "image", pdf: "PDF", audio: "audio", video: "video", text: "text file" };
+var pendingFile = null;
+function attachKind(f) {
+  var t = (f.type || "").toLowerCase(), n = (f.name || "").toLowerCase();
+  if (t.indexOf("image/") === 0 || /\.(heic|heif|png|jpe?g|webp|gif)$/.test(n)) return "image";
+  if (t === "application/pdf" || n.slice(-4) === ".pdf") return "pdf";
+  if (t === "audio/mpeg" || t === "audio/wav" || t === "audio/x-wav" || /\.(mp3|wav)$/.test(n)) return "audio";
+  if (t === "video/mp4" || n.slice(-4) === ".mp4") return "video";
+  if (t.indexOf("text/") === 0 || t === "application/json" || /\.(txt|log|md|json)$/.test(n)) return "text";
+  return "";
+}
+function readAsB64(f) {
+  return new Promise(function (res, rej) {
+    var r = new FileReader();
+    r.onload = function () { var s = String(r.result); res(s.slice(s.indexOf(",") + 1)); };
+    r.onerror = function () { rej(new Error("That file could not be read.")); };
+    r.readAsDataURL(f);
+  });
+}
+function normalizeImage(f) {
+  var MAXDIM = 2048;
+  var bmpP;
+  if (window.createImageBitmap) {
+    bmpP = createImageBitmap(f, { imageOrientation: "from-image" }).catch(function () { return createImageBitmap(f); });
+  } else {
+    bmpP = Promise.reject(new Error("no bitmap"));
+  }
+  return bmpP.catch(function () {
+    return new Promise(function (res, rej) {
+      var img = new Image(); var url = URL.createObjectURL(f);
+      img.onload = function () { URL.revokeObjectURL(url); res(img); };
+      img.onerror = function () { URL.revokeObjectURL(url); rej(new Error("decode")); };
+      img.src = url;
+    });
+  }).then(function (bmp) {
+    var w = bmp.width, h = bmp.height;
+    if (!w || !h) throw new Error("decode");
+    var scale = Math.min(1, MAXDIM / Math.max(w, h));
+    var cv = document.createElement("canvas");
+    cv.width = Math.max(1, Math.round(w * scale));
+    cv.height = Math.max(1, Math.round(h * scale));
+    cv.getContext("2d").drawImage(bmp, 0, 0, cv.width, cv.height);
+    if (bmp.close) bmp.close();
+    var dataUrl = cv.toDataURL("image/jpeg", 0.85);
+    return { b64: dataUrl.slice(dataUrl.indexOf(",") + 1), media_type: "image/jpeg" };
+  });
+}
+function setPendingFile(f) {
+  pendingFile = f || null;
+  var bar = document.getElementById("attachbar");
+  if (pendingFile) {
+    document.getElementById("attachName").textContent = pendingFile.name;
+    bar.hidden = false;
+  } else {
+    bar.hidden = true;
+    document.getElementById("fileInput").value = "";
+  }
+}
+function analyzeAttached() {
+  var f = pendingFile;
+  if (!f || busy) return;
+  var kind = attachKind(f);
+  if (!kind) {
+    sysPill("That file type is not supported. Supported: images (PNG/JPEG/WebP/GIF/HEIC), PDF, audio (MP3/WAV), video (MP4), text files (.txt/.log/.md/.json).", true);
+    return;
+  }
+  if (kind !== "text" && f.size > ATTACH_CAPS[kind]) {
+    sysPill("File too large — " + ATTACH_LABELS[kind] + " cap is " + Math.round(ATTACH_CAPS[kind] / 1000000) + " MB.", true);
+    return;
+  }
+  if (kind === "image" && f.size > 25000000) { sysPill("Image too large (max 25 MB).", true); return; }
+  busy = true;
+  var verbs = { image: "read it and file the extracted fields", pdf: "read it and file the extracted fields",
+    audio: "transcribe it and file the extracted items", video: "watch it and file what it shows",
+    text: "analyze it and file a findings report" };
+  var display = ATTACH_LABELS[kind].charAt(0).toUpperCase() + ATTACH_LABELS[kind].slice(1) +
+    " attached (" + f.name + ") — " + verbs[kind] + ".";
+  bubble("me", esc(display));
+  showTyping("Ember is reading the attachment…");
+  var prep;
+  if (kind === "image") {
+    prep = normalizeImage(f).then(function (p) { return { b64: p.b64, mediaType: p.media_type }; });
+  } else {
+    prep = readAsB64(f).then(function (b64) {
+      return { b64: b64, mediaType: f.type || { pdf: "application/pdf", audio: "audio/mpeg", video: "video/mp4", text: "text/plain" }[kind] };
+    });
+  }
+  prep.then(function (p) {
+    return post("/api/intake-file", { filename: f.name, media_type: p.mediaType, data_base64: p.b64 });
+  }).then(function (r) {
+    hideTyping();
+    renderPlan(r, display);
+  }).catch(function (e) {
+    hideTyping();
+    if (e.message === "decode" || /heic|heif/i.test(f.type || "") || /\.(heic|heif)$/i.test(f.name || "")) {
+      sysPill("That photo could not be converted in the browser. On iPhone: Settings > Camera > Formats > Most Compatible, then retake or re-share as JPEG.", true);
+    } else {
+      sysPill(e.message, true);
+      if (/login|sign|operator|auth/i.test(e.message)) openSignin();
+    }
+  }).finally(function () { busy = false; refreshStatus(); setPendingFile(null); });
+}
+document.getElementById("attachBtn").onclick = function () { document.getElementById("fileInput").click(); };
+document.getElementById("fileInput").addEventListener("change", function (e) {
+  if (e.target.files && e.target.files[0]) setPendingFile(e.target.files[0]);
+});
+document.getElementById("analyzeBtn").onclick = analyzeAttached;
+document.getElementById("attachClear").onclick = function () { setPendingFile(null); };
+log.addEventListener("dragover", function (e) { e.preventDefault(); log.classList.add("drop-on"); });
+log.addEventListener("dragleave", function () { log.classList.remove("drop-on"); });
+log.addEventListener("drop", function (e) {
+  e.preventDefault(); log.classList.remove("drop-on");
+  if (e.dataTransfer.files && e.dataTransfer.files[0]) setPendingFile(e.dataTransfer.files[0]);
+});
+
+/* ---------- prompts from the shell (Tools window) ---------- */
+window.addEventListener("message", function (e) {
+  if (e.data && e.data.type === "mac-prompt" && e.data.text) sendCommand(String(e.data.text));
+});
+
+/* ---------- boot ---------- */
+dayPill();
+bubble("them",
+  "Hi, I'm <b>MAC</b> (Powered by: Ember)! I orchestrate the Metatron Cube tools. " +
+  "Tell me what you need in plain words. I'll propose a plan, you approve each stage, and the Cube executes it. " +
+  "Nothing runs without your approval.",
+  { text: "MAC | EMBER" });
+refreshStatus();
+refreshWho();
+cmdEl.focus();
+var startPrompt = new URLSearchParams(location.search).get("prompt");
+if (startPrompt) setTimeout(function () { sendCommand(startPrompt); }, 500);
+</script>
+</body>
+</html>
