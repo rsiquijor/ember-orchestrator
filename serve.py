@@ -223,15 +223,26 @@ CAP_PATH = os.environ.get(
 RECORDED_PATH = os.environ.get(
     "EMBER_RECORDED_PATH", os.path.join(ROOT, "demos", "recorded.json"))
 PAGE_PATH = os.path.join(ROOT, "demo_page.html")
+# macOS-style desktop shell (Nov 29, 2026, Rom-directed): "/" serves
+# the shell, which embeds the classic MAC page (PAGE_PATH) in its main
+# window via /classic. The classic page is unchanged; the shell is a
+# pure presentation layer and falls back to the classic page if the
+# shell file is missing.
+SHELL_PATH = os.path.join(ROOT, "shell_page.html")
+# WhatsApp-style chat view (Nov 29, 2026, Rom-directed): "/chat" serves
+# a chat-only page (bubbles + inline stage approvals) over the same
+# propose/stage APIs. The shell's Classic View button opens it.
+CHAT_PATH = os.path.join(ROOT, "chat_page.html")
 ASSETS_DIR = os.path.join(ROOT, "assets")
 ASSET_TYPES = {".jpg": "image/jpeg", ".jpeg": "image/jpeg",
                ".png": "image/png", ".svg": "image/svg+xml",
-               ".ico": "image/x-icon"}
+               ".ico": "image/x-icon", ".mp4": "video/mp4"}
 # Rendered documentation fragments for the page's DOCUMENTATION
 # panel (built by build_docs_html.py from the markdown docs;
 # lazy-loaded by the page on first expand). Whitelisted names only.
 DOCS_HTML_DIR = os.path.join(ROOT, "docs_html")
-DOCS_HTML_FILES = {"readme.html", "architecture.html", "demo-guide.html"}
+DOCS_HTML_FILES = {"readme.html", "architecture.html", "demo-guide.html",
+                   "about.html"}
 CAP_USD = 10.0
 INTAKE_MEDIA_TYPES = {"image/png", "image/jpeg", "image/webp", "image/gif"}
 INTAKE_MAX_BYTES = 5_000_000          # decoded image cap (5 MB)
@@ -552,6 +563,125 @@ def is_dashboard_build_command(command: str) -> bool:
             and "dashboard" in c:
         return True
     return False
+
+
+# ------------------------------------------------ Direct tool launch
+# Admin-only direct commands in the MAC chat (Nov 30, 2026, Rom):
+# "run Ansible", "run Terraform", "run RPA", "show Dashboard", …
+# Deterministic — no Ember call, no daily-cap consumption. The plan
+# is built with propose_deterministic so the normal staged approval
+# gates (Plan → Do → Check → Done, or the Auto-approve toggle) still
+# apply. Non-admins get Rom's exact refusal prompt.
+ADMIN_REQUIRED_TEXT = ("You need an admin account to run or call the "
+                       "Metatron tools directly in this chat interface.")
+
+_DIRECT_VERBS = ("run", "launch", "call", "open", "start", "execute",
+                 "show", "get", "list", "check")
+
+# alias -> (label, tool, arguments)
+_DIRECT_TARGETS = {
+    "ansible": ("Ansible — Patch servers & network devices",
+                "run_sysops_automation",
+                {"automation":
+                 "Patch servers & network devices (Ansible)"}),
+    "terraform": ("Terraform — Deploy Kubernetes container",
+                  "run_sysops_automation",
+                  {"automation":
+                   "Deploy Kubernetes container (Terraform)"}),
+    "sysops": ("SysOps automations", "list_sysops_automations", {}),
+    "automations": ("SysOps automations", "list_sysops_automations", {}),
+    "rpa": ("RPA workflows", "list_workflows", {}),
+    "automate": ("RPA workflows", "list_workflows", {}),
+    "workflows": ("RPA workflows", "list_workflows", {}),
+    "flows": ("RPA flows", "list_flows", {}),
+    "dashboard": ("Dashboards", "list_dashboards", {}),
+    "dashboards": ("Dashboards", "list_dashboards", {}),
+    "watcher": ("Watcher status", "get_watcher_status", {}),
+    "status": ("Cube status", "cube_status", {}),
+    "capacity": ("Capacity report", "capacity_report", {}),
+    "secops": ("SecOps status", "secops_status", {}),
+    "security": ("SecOps status", "secops_status", {}),
+    "finops": ("FinOps summary", "finops_summary", {}),
+    "costs": ("FinOps summary", "finops_summary", {}),
+    "finclose": ("FinClose summary", "finclose_summary", {}),
+    "leases": ("Leases", "list_leases", {}),
+    "tickets": ("Tickets", "list_tickets", {}),
+    "itsm": ("Tickets", "list_tickets", {}),
+    "helpdesk": ("Tickets", "list_tickets", {}),
+    "predictions": ("Predictions", "predictions", {}),
+    "brain": ("Brain status", "brain_status", {}),
+    "assets": ("Assets", "list_assets", {}),
+    "changes": ("Changes", "list_changes", {}),
+    "rca": ("Root-cause analyses", "list_rca", {}),
+    "sentiment": ("Sentiment summary", "sentiment_summary", {}),
+    "connectors": ("Connectors", "list_connectors", {}),
+}
+
+
+def _resolve_workflow(words: str, workflows: list) -> dict | None:
+    def norm(s: str) -> str:
+        return re.sub(r"[^a-z0-9]+", "", str(s or "").lower())
+    w = norm(words)
+    if not w:
+        return None
+    for wf in workflows or []:
+        if w in (norm(wf.get("id", "")), norm(wf.get("name", ""))):
+            return wf
+    hits = [wf for wf in workflows or []
+            if w in norm(wf.get("id", ""))
+            or w in norm(wf.get("name", ""))]
+    return hits[0] if len(hits) == 1 else None
+
+
+def parse_direct_launch(command: str, workflows: list | None = None):
+    """Parse a direct tool-launch command. Returns
+    {"label", "steps"} or None when the command is not a direct
+    launch (Ember handles it as usual). Tight by design: a launch
+    verb + a known target, short commands only."""
+    c = re.sub(r"\s+", " ", str(command or "").strip().lower())
+    c = c.rstrip("?.!").strip()
+    for lead in ("please ", "hey mac ", "ok mac ", "mac "):
+        if c.startswith(lead):
+            c = c[len(lead):].strip()
+            break
+    parts = [p.strip(",.!?—–-…") for p in c.split(" ")]
+    parts = [p for p in parts if p]
+    # Trailing filler ("run ansible please", "run ansible —") must not
+    # defeat the match — the admin gate has to fire for non-admins too.
+    while len(parts) > 2 and parts[-1] in ("please", "now", "thanks"):
+        parts.pop()
+    if len(parts) < 2 or len(parts) > 8 or parts[0] not in _DIRECT_VERBS:
+        return None
+    rest = " ".join(parts[1:])
+    if rest.startswith("the "):
+        rest = rest[4:].strip()
+    if rest in ("terraform provision", "provision server",
+                "provision a server"):
+        return {"label": "Terraform — Provision server",
+                "steps": [{"name": "run_sysops_automation",
+                           "arguments": {"automation":
+                                         "Provision server (Terraform)"}}]}
+    for prefix in ("rpa ", "flow ", "workflow ", "automate "):
+        if rest.startswith(prefix):
+            wf = _resolve_workflow(rest[len(prefix):], workflows or [])
+            if wf is None:
+                return None  # unresolved — Ember can figure it out
+            return {"label": f"RPA workflow — {wf['name']}",
+                    "steps": [{"name": "run_workflow",
+                               "arguments": {"workflow_id": wf["id"]}}]}
+    if rest.startswith("graph "):
+        comp = rest[len("graph "):].strip()
+        if comp:
+            return {"label": f"Graph dependents — {comp}",
+                    "steps": [{"name": "graph_dependents",
+                               "arguments": {"component": comp}}]}
+        return None
+    hit = _DIRECT_TARGETS.get(rest)
+    if hit is None:
+        return None
+    label, tool, args = hit
+    return {"label": label,
+            "steps": [{"name": tool, "arguments": dict(args)}]}
 
 
 _DASHBOARD_SOURCE_KEYWORDS = (
@@ -920,6 +1050,168 @@ def _services_key() -> str:
     return key
 
 
+# ------------------------------------------------ Slash-app registry
+# Dynamic additions for the MAC chat "/" launcher (Nov 30, 2026,
+# Rom): every system connected to the Cube via the MCP Bus, plus
+# every CMDB connector configured in SysOps, must be slash-callable.
+# The page keeps a static fallback list; this endpoint returns only
+# the live additions (60 s cache, fault-tolerant — failures yield
+# empty lists, never an error page).
+from orchestrator.mcp_discovery import _fetch_tools_list as _bus_tools_list
+
+# MCP Bus tool -> (slash cmd, label, description, UI url)
+_MCP_SYSTEM_MAP = {
+    "cube_status": ("watcher", "Watcher", "Estate monitoring & health (via MCP)", "https://watcher.metatroncube.online"),
+    "capacity_report": ("capacity", "Capacity", "Capacity report — saturation & disk forecast (via MCP)", "https://aiops.metatroncube.online"),
+    "list_assets": ("cmdb", "CMDB Assets", "Configuration items in SysOps (via MCP)", "https://sysops.metatroncube.online"),
+    "get_asset": ("cmdb", "CMDB Assets", "Configuration items in SysOps (via MCP)", "https://sysops.metatroncube.online"),
+    "list_changes": ("changes", "Change Register", "Closed-loop change register (via MCP)", "https://sysops.metatroncube.online/#changes"),
+    "list_connectors": ("connectors", "Connectors", "CMDB connectors in SysOps (via MCP)", "https://sysops.metatroncube.online/#connectors"),
+    "list_tickets": ("itsm", "ITSM", "Agentic help desk & tickets (via MCP)", "https://itsm.metatroncube.online"),
+    "create_ticket": ("itsm", "ITSM", "Agentic help desk & tickets (via MCP)", "https://itsm.metatroncube.online"),
+    "list_rca": ("rca", "RCA & Auto-heal", "Root-cause & auto-heal records (via MCP)", "https://itsm.metatroncube.online"),
+    "sentiment_summary": ("sentiment", "Sentiment", "Ticket sentiment & escalation risk (via MCP)", "https://itsm.metatroncube.online"),
+    "secops_status": ("secops", "SecOps", "Security posture & CVE exposure (via MCP)", "https://secops.metatroncube.online"),
+    "knowledge_search": ("brain", "Core Brain", "Knowledge base & live brain (via MCP)", "https://metatroncube.online"),
+    "brain_status": ("brain", "Core Brain", "Knowledge base & live brain (via MCP)", "https://metatroncube.online"),
+    "ask_cube": ("brain", "Core Brain", "Knowledge base & live brain (via MCP)", "https://metatroncube.online"),
+    "list_dashboards": ("dashboards", "Dashboards", "Dashboard generator (via MCP)", "https://dashboards.metatroncube.online"),
+    "list_flows": ("rpa", "Automate (RPA)", "Metatron RPA flows (via MCP)", "https://rpa.metatroncube.online"),
+    "graph_search": ("graph", "RAG / KAG Knowledge", "Core Brain knowledge & graph (via MCP)", "https://graph.metatroncube.online"),
+    "graph_dependents": ("graph", "RAG / KAG Knowledge", "Core Brain knowledge & graph (via MCP)", "https://graph.metatroncube.online"),
+    "predictions": ("predictions", "Predictions", "Predictive failure detection (via MCP)", "https://aiops.metatroncube.online"),
+    "finops_summary": ("finops", "FinOps", "Platform cost tracking (via MCP)", "https://finops.metatroncube.online"),
+    "list_leases": ("leases", "Leases", "Lease tracking (via MCP)", "https://leases.metatroncube.online"),
+    "finclose_summary": ("finclose", "FinClose", "Financial close (via MCP)", "https://finclose.metatroncube.online"),
+    "ember_status": ("mac", "MAC (full page)", "Ember orchestrator (via MCP)", "https://ember.metatroncube.online/classic"),
+    "ember_propose": ("mac", "MAC (full page)", "Ember orchestrator (via MCP)", "https://ember.metatroncube.online/classic"),
+    "ember_list_automations": ("mac", "MAC (full page)", "Ember orchestrator (via MCP)", "https://ember.metatroncube.online/classic"),
+}
+
+_SLASH_CACHE = {"at": 0.0, "payload": None}
+
+
+def _mcp_systems_live() -> list[dict]:
+    """Slash entries for systems connected via the MCP Bus."""
+    try:
+        tools = _bus_tools_list(
+            os.environ.get("MCP_URL", "http://127.0.0.1:8017/mcp"),
+            _services_key(), timeout=6)
+    except Exception:  # noqa: BLE001 — bus down: static list only
+        return []
+    by_cmd: dict[str, dict] = {}
+    for t in tools or []:
+        name = str(t.get("name") or "")
+        if not name:
+            continue
+        hit = _MCP_SYSTEM_MAP.get(name)
+        if hit:
+            cmd, label, desc, url = hit
+            entry = by_cmd.setdefault(cmd, {
+                "cmd": cmd, "label": label, "desc": desc, "url": url,
+                "via": "MCP", "tools": []})
+            entry["tools"].append(name)
+        else:
+            # A bus system nobody mapped yet: still slash-callable —
+            # launching it asks Ember to guide through the capability.
+            desc = str(t.get("description") or "")[:140]
+            by_cmd[name] = {
+                "cmd": name, "label": name.replace("_", " ").title(),
+                "desc": desc or "Connected via the MCP Bus",
+                "via": "MCP", "tools": [name],
+                "prompt": (f"Guide me through the {name} capability "
+                           "connected via the MCP Bus — what does it "
+                           "do, and show me its current state.")}
+    return list(by_cmd.values())
+
+
+def _cube_service_key() -> str:
+    key_path = os.environ.get("CUBE_SERVICE_KEY_PATH",
+                              "/root/metatron/cube-service.key")
+    with open(key_path) as f:
+        return f.read().strip()
+
+
+# AIOps component slug -> public subdomain, where they differ
+# (evidence-checked Nov 30, 2026). New Cube services follow the
+# slug == subdomain convention and need no entry here.
+_APP_SUBDOMAIN_OVERRIDES = {
+    "aiops-console": "aiops",
+    "ap-automation": "apautomation",
+    "datacat": "watcher",
+    "dc-dashboard": "dc",
+    "draw-service": "draw",
+    "ocr-service": "ocr",
+    "rpa-sandbox": "rpa",
+    "mcp-bus": "mcp",
+}
+# Components with no standalone web UI (APIs, engines, the apex
+# itself, or UIs hosted inside another app).
+_APP_EXCLUDED = {
+    "cube-interface", "front-door", "knowledge", "model-endpoint",
+    "quality", "stt-service", "voice-service", "plc-simulator",
+}
+
+
+def _applications_live() -> list[dict]:
+    """Slash entries auto-discovered from the AIOps component
+    registry: every probed Cube component with a public UI becomes
+    slash-callable as soon as it is added to the registry."""
+    try:
+        svc_key = _cube_service_key()
+        base = os.environ.get("AIOPS_URL", "http://127.0.0.1:8008")
+        req = urllib.request.Request(
+            base.rstrip("/") + "/api/overview",
+            headers={"X-Cube-Service-Key": svc_key,
+                     "User-Agent": "ember-orchestrator-ui/1.0"})
+        with urllib.request.urlopen(req, timeout=6) as r:
+            data = json.loads(r.read().decode("utf-8", "replace"))
+    except Exception:  # noqa: BLE001 — AIOps down: no app entries
+        return []
+    out = []
+    for c in data.get("components") or []:
+        slug = str(c.get("component") or "").strip()
+        if not slug or slug in _APP_EXCLUDED:
+            continue
+        sub = _APP_SUBDOMAIN_OVERRIDES.get(slug, slug)
+        out.append({
+            "cmd": sub,
+            "label": str(c.get("name") or sub),
+            "desc": "Application · auto-discovered",
+            "url": f"https://{sub}.metatroncube.online",
+            "via": "App"})
+    return out
+
+
+def _connectors_live() -> list[dict]:
+    """Slash entries for CMDB connectors configured in SysOps."""
+    try:
+        svc_key = _cube_service_key()
+        base = os.environ.get("SYSOPS_URL", "http://127.0.0.1:8016")
+        req = urllib.request.Request(
+            base.rstrip("/") + "/api/connectors",
+            headers={"X-Cube-Service-Key": svc_key,
+                     "User-Agent": "ember-orchestrator-ui/1.0"})
+        with urllib.request.urlopen(req, timeout=6) as r:
+            data = json.loads(r.read().decode("utf-8", "replace"))
+    except Exception:  # noqa: BLE001 — SysOps down: no connector entries
+        return []
+    out = []
+    for c in data.get("connectors") or []:
+        name = str(c.get("name") or "").strip()
+        if not name:
+            continue
+        slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+        slug = re.sub(r"-(demo|test|prod|production)$", "", slug) or slug
+        out.append({
+            "cmd": slug, "label": name,
+            "desc": (f"CMDB connector · {c.get('type') or ''} · "
+                     f"{c.get('status') or ''}").strip(" ·"),
+            "url": "https://sysops.metatroncube.online/#connectors",
+            "via": "Connector"})
+    return out
+
+
 class UiCubeTools(HttpCubeTools):
     """Real Cube reads AND real workflow execution.
 
@@ -1105,6 +1397,28 @@ class DemoService:
         return {"user": user, "rank": rank,
                 "can_run_live": bool(user) and rank >= MIN_LIVE_RANK
                 and self.orch is not None}
+
+    def slash_apps(self) -> dict:
+        """Live slash-launcher additions: MCP-Bus systems + SysOps
+        CMDB connectors (60 s cache). Public like /api/status — app
+        names and URLs only, no secrets."""
+        now = time.time()
+        if _SLASH_CACHE["payload"] is not None \
+                and now - _SLASH_CACHE["at"] < 30:
+            return _SLASH_CACHE["payload"]
+        mcp_systems = _mcp_systems_live()
+        connectors = _connectors_live()
+        applications = _applications_live()
+        payload = {
+            "mcp_systems": mcp_systems,
+            "connectors": connectors,
+            "applications": applications,
+            "source": "live" if (mcp_systems or connectors
+                                 or applications) else "static",
+        }
+        _SLASH_CACHE["at"] = now
+        _SLASH_CACHE["payload"] = payload
+        return payload
 
     # -- in-page sign-in (proxied to the Cube interface) --------------
     def login(self, email: str, password: str) -> tuple[int, dict, list]:
@@ -1825,6 +2139,52 @@ class DemoService:
                               "calls": 0, "cost_usd": 0.0}
             payload["meter"] = self.status()["meter"]
             return 200, payload
+        # Direct tool launch (Admin-only, deterministic, $0): "run
+        # Ansible", "show Dashboard", … Non-admins get Rom's exact
+        # refusal prompt; admins get a pre-built plan that still
+        # passes the normal staged approval gates.
+        try:
+            _wfs = self.orch.tools.catalog.get("workflows", [])
+        except Exception:  # noqa: BLE001 — catalog shape guard
+            _wfs = []
+        direct = parse_direct_launch(command, _wfs)
+        if direct is not None:
+            if via != "ui-live" or not user \
+                    or user.get("role") != "Admin":
+                return 200, {
+                    "id": None, "steps": [], "status": "refused",
+                    "type": "admin_required",
+                    "executed": False, "via": via,
+                    "refusal": True, "confidence": "high",
+                    "clarifying_question": None,
+                    "rationale": ADMIN_REQUIRED_TEXT,
+                    "run": {"tokens_in": 0, "tokens_out": 0,
+                            "calls": 0, "cost_usd": 0.0},
+                    "meter": self.status()["meter"],
+                }
+            plan = self.orch.propose_deterministic(
+                direct["steps"], command,
+                "Direct launch: " + direct["label"] +
+                " — called directly from chat (Admin). No Ember "
+                "interpretation; your approval gates still apply.",
+                purpose="integration")
+            return 200, {
+                "id": plan["id"],
+                "rationale": plan["rationale"],
+                "steps": [{"name": s["name"],
+                           "arguments": s["arguments"]}
+                          for s in plan["steps"]],
+                "status": plan["status"],
+                "executed": False,
+                "via": "direct-admin",
+                "refusal": False,
+                "confidence": "high",
+                "clarifying_question": None,
+                "plc_context": None,
+                "run": {"tokens_in": 0, "tokens_out": 0,
+                        "calls": 0, "cost_usd": 0.0},
+                "meter": self.status()["meter"],
+            }
         cap = load_cap_state(self.cap_path)
         if int(cap.get("count") or 0) >= self.daily_cap:
             return 429, {"error": f"daily live-run cap reached "
@@ -3281,8 +3641,8 @@ SERVICE_KEY_ROUTES = ("/api/mcp/", "/api/board/file")
 
 # JSON and downloads load nothing; the page keeps its inline scripts
 # and styles but may not be framed or re-based.
-CSP_API = "default-src 'none'; frame-ancestors 'none'"
-CSP_PAGE = "frame-ancestors 'none'; base-uri 'none'; object-src 'none'"
+CSP_API = "default-src 'none'; frame-ancestors 'self'"
+CSP_PAGE = "frame-ancestors 'self'; base-uri 'none'; object-src 'none'"
 
 
 def allowed_origin_hosts() -> set[str]:
@@ -3315,16 +3675,22 @@ def make_handler(service: DemoService):
 
         def end_headers(self):
             self.send_header("X-Content-Type-Options", "nosniff")
-            self.send_header("X-Frame-Options", "DENY")
+            # SAMEORIGIN, not DENY: the desktop shell page embeds our own
+            # pages (/classic, /chat, ...) in iframes.
+            self.send_header("X-Frame-Options", "SAMEORIGIN")
             self.send_header("Referrer-Policy", "same-origin")
             self.send_header("Content-Security-Policy", self._csp)
             super().end_headers()
 
-        def _json(self, code, obj, set_cookies=None):
+        def _json(self, code, obj, set_cookies=None, cors=False):
             body = json.dumps(obj).encode()
             self.send_response(code)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(body)))
+            if cors:
+                # Public read-only data (app names/URLs) consumed by
+                # the main Cube chat on metatroncube.online.
+                self.send_header("Access-Control-Allow-Origin", "*")
             for c in set_cookies or []:
                 self.send_header("Set-Cookie", c)
             self.end_headers()
@@ -3341,9 +3707,18 @@ def make_handler(service: DemoService):
 
         def do_GET(self):
             path = self.path.split("?", 1)[0]
-            if path in ("/", "/index.html"):
+            if path in ("/", "/index.html", "/shell", "/classic", "/chat"):
+                # "/" + "/shell" -> macOS-style shell (embeds /classic);
+                # "/classic" -> the unchanged MAC page; "/chat" -> the
+                # WhatsApp-style chat page. Missing file -> classic
+                # page (never break the front door).
+                want = (PAGE_PATH if path == "/classic"
+                        else CHAT_PATH if path == "/chat"
+                        and os.path.isfile(CHAT_PATH)
+                        else SHELL_PATH if os.path.isfile(SHELL_PATH)
+                        else PAGE_PATH)
                 try:
-                    with open(PAGE_PATH, "rb") as f:
+                    with open(want, "rb") as f:
                         body = f.read()
                 except OSError:
                     self._json(500, {"error": "demo page missing"})
@@ -3352,9 +3727,13 @@ def make_handler(service: DemoService):
                 self.send_response(200)
                 self.send_header("Content-Type", "text/html; charset=utf-8")
                 self.send_header("Content-Length", str(len(body)))
+                # Pages change often during development; without this,
+                # browsers heuristically cache stale copies (Rom's iPhone
+                # kept showing pre-edit pages on Nov 30).
+                self.send_header("Cache-Control", "no-store")
                 self.end_headers()
                 self.wfile.write(body)
-            elif path.startswith("/assets/"):
+            elif path.startswith("/assets/") or path == "/favicon.ico":
                 name = os.path.basename(path)
                 fpath = os.path.join(ASSETS_DIR, name)
                 ctype = ASSET_TYPES.get(os.path.splitext(name)[1].lower())
@@ -3401,6 +3780,8 @@ def make_handler(service: DemoService):
                 self._json(200, service.demos())
             elif path == "/api/whoami":
                 self._json(200, service.whoami(self._cookie()))
+            elif path == "/api/slash-apps":
+                self._json(200, service.slash_apps(), cors=True)
             elif path == "/api/agent-flows":
                 code, obj = service.agent_flows(self._cookie())
                 self._json(code, obj)

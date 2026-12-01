@@ -15,3 +15,10 @@ medical_manual/
 
 # Legal corpus (public domain, but ~GBs — box-only, never commit)
 legal_corpus/
+
+# Submission video (22MB — served from the box assets dir, canonical copy in ~/workspace/mac-video/)
+assets/mac-video-v4.mp4
+
+# Local backups and scratch (never commit/push)
+*.bak-*
+tmp/

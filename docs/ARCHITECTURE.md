@@ -5,6 +5,7 @@ Deep-dive companion to the [README](../README.md). The README explains *what* MA
 **Contents**
 
 - [System overview](#system-overview)
+- [UI surfaces and deterministic fast paths](#ui-surfaces-and-deterministic-fast-paths)
 - [The propose → approve → execute → verify pipeline](#the-propose--approve--execute--verify-pipeline)
 - [Approval-token lifecycle](#approval-token-lifecycle)
 - [Parameter validation layers](#parameter-validation-layers)
@@ -20,7 +21,7 @@ Deep-dive companion to the [README](../README.md). The README explains *what* MA
 
 MAC is two layers:
 
-- **`serve.py`** — the HTTP service (port 8023). Hosts the demo page, enforces the Cube session auth gate (live routes require an Operator+ `cube_session` cookie, validated by forwarding it to the Cube interface's `/api/auth/me`), and implements the UI-facing endpoints: propose/approve/reject, multimodal intake, the Agent Builder Wizard (options/design/template/scratch/validate/create), agent-flow test/enable/autonomy, goals, suggestions, preferences, undo, exports, PLC change-approval, and the service-key `/api/mcp/*` routes.
+- **`serve.py`** — the HTTP service (port 8023). Hosts the three UI surfaces (below), enforces the Cube session auth gate (live routes require an Operator+ `cube_session` cookie, validated by forwarding it to the Cube interface's `/api/auth/me`), and implements the UI-facing endpoints: propose/approve/reject + staged stage endpoints, multimodal intake, the Agent Builder Wizard (options/design/template/scratch/validate/create), agent-flow test/enable/autonomy, goals, suggestions, preferences, undo, exports, PLC change-approval, the service-key `/api/mcp/*` routes, the rendered-docs fragments (`/docs/*.html`), static assets (`/assets/*`, incl. the demo video), and the slash-launcher discovery endpoint (`/api/slash-apps`).
 - **`orchestrator/`** — the core loop and its deterministic machinery. `Orchestrator` (propose/approve/execute/verify) is UI-agnostic: `run_demo.py`, `run_phase2.py`, and the test suite drive it directly with a stub client and fixture tools.
 
 Backends behind the tool API (`orchestrator/cube_tools.py`):
@@ -28,6 +29,28 @@ Backends behind the tool API (`orchestrator/cube_tools.py`):
 - `FixtureCubeTools` — demo data from `fixtures/`, zero side effects (tests, offline runs).
 - `HttpCubeTools` — the real Cube: AIOps `/api/overview` + Activepieces sync webhooks + MCP Bus `tools/call` for reads.
 - `UiCubeTools` (in `serve.py`) — `HttpCubeTools` plus the UI's board/intake/reports/exports/dashboards/plc-conversion stores that the verifier re-reads.
+
+## UI surfaces and deterministic fast paths
+
+Three static surfaces, one API (Nov 29–30, 2026):
+
+- **`shell_page.html` at `/`** — macOS-style desktop (menu bar, dock, draggable windows). Dock order: MAC · Classic View · Tools · Documentation · Demo Guide · Architecture · About. The MAC window embeds the classic page; the docs windows fetch the `docs_html/` fragments (built by `build_docs_html.py`, badges 549 tests / 36 tools / 22 demos); the About window embeds the v4 demo video (`/assets/mac-video-v4.mp4`); the Tools window shows 13 Cube tool cards (Launch with Ember / Open tool).
+- **`chat_page.html` at `/chat`** — WhatsApp-style chat: bubbles with inline stage gates, categorized prompt chips (4 groups), a searchable All-demos sheet (22 demos), Attach + Analyze intake, and a persisted Auto-approve toggle.
+- **`demo_page.html` at `/classic`** — the original single-page UI (stage rail, composer, USE CASES, wizard), unchanged in behavior.
+
+All three call the same propose/stage/approve endpoints and render the same plan payloads (including the `admin_required` refusal type below). Page files are read per GET, so static deploys need no restart.
+
+**Staged endpoints.** Beyond the one-shot `approve()` below, `serve.py` exposes `POST /api/stage/{do,check,modify,done}`: `stage_do` executes a `proposed` plan (tokens minted at that moment), `stage_check` runs verification, `stage_modify` supersedes the plan and re-proposes with feedback, `stage_done` composes the summary (verification always runs first). The Auto-approve toggle (client-side, persisted) chains the stages automatically after one approval — server behavior is identical either way.
+
+**Admin direct launch** (Nov 30, 2026). In `propose()`, after the capability fast path and before the daily-cap check, `parse_direct_launch` matches direct-shaped commands (verb + target, ≤8 words; filler/punctuation-tolerant): `run Ansible` → `run_sysops_automation` (id 7), `run Terraform` → id 8, `provision server` → id 4, `show Dashboard` → `list_dashboards`, `check watcher` → `get_watcher_status`, `run RPA <name>` → `run_workflow` (name resolved against the workflow catalog), `graph <component>` → `graph_dependents`, plus the read tools by name (capacity, secops, finops, finclose, leases, tickets, predictions, brain, assets, changes, rca, sentiment, connectors, sysops automations, workflows, flows). The gate: the request must arrive via the UI **and** the session role must be **Admin** — otherwise `propose` returns a `refused` payload of type `admin_required` with the exact text *"You need an admin account to run or call the Metatron tools directly in this chat interface."* For an Admin, the plan is built with `propose_deterministic` ($0, no Ember call, no cap slot) and flows through the normal staged gates — direct launch skips *interpretation*, never *approval*. Unresolved workflow names fall through to Ember. Natural-language requests from Operators are unaffected (they still go to Ember).
+
+**Slash app launcher** (Nov 30, 2026). `GET /api/slash-apps` (public, CORS `*`, 30-second cache, fault-tolerant — failures yield empty lists) returns `{applications, mcp_systems, connectors}`:
+
+- *applications* — auto-discovered from the AIOps component registry (`GET 127.0.0.1:8008/api/overview`, service key): component slug → subdomain (8 overrides, e.g. `datacat`→`watcher`, `mcp-bus`→`mcp`; 8 no-UI components excluded). A new service whose slug matches its subdomain appears automatically once registered with AIOps.
+- *mcp_systems* — live MCP Bus `tools/list` grouped into systems (capacity, cmdb, changes, connectors, rca, sentiment, brain, predictions…); unmapped bus tools become prompt-guided entries.
+- *connectors* — live from SysOps `GET /api/connectors` (slugified names, deep-linked to SysOps #connectors).
+
+Clients (MAC chat, classic page, and the main Metatron Cube chat) merge these with a static list and refresh whenever `/` is typed (15-second throttle). Launching is client-side navigation only — no admin gate; each tool enforces its own sign-in.
 
 ## The propose → approve → execute → verify pipeline
 
@@ -147,7 +170,7 @@ Not retrieval — **long-context injection**: `load_manual_context()` assembles 
 `orchestrator/ember_client.py`:
 
 - `MetaEmberClient` — OpenAI-compatible Chat Completions against `https://api.meta.ai/v1`, model `muse-ember-1.0`, `reasoning_effort: "minimal"` (the API rejects `"none"` — Ember always reasons), 120 s timeout in the live service. Multimodal content parts probed live Nov 26: PDF = `file` part, audio = `input_audio`, video = `video_url` object.
-- `StubEmberClient` — deterministic scripted responses for tests/offline runs; the entire 536-test suite runs against it at $0.
+- `StubEmberClient` — deterministic scripted responses for tests/offline runs; the entire 549-test suite runs against it at $0.
 - Truncation surfacing: responses carry `finish_reason` and per-call `args_truncated`, which drives the orchestrator's budget-escalating retry.
 
 ## Failure modes and honest limits

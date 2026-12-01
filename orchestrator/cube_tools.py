@@ -2182,6 +2182,40 @@ class HttpCubeTools(CubeTools):
             self._mcp_key_cache = key
         return self._mcp_key_cache
 
+    def _service_key(self) -> str:
+        """Shared Cube service key for direct tool-service calls
+        (cube_gate on gated tools accepts X-Cube-Service-Key).
+        Read from /root/metatron/cube-service.key; never logged."""
+        cache = getattr(self, "_svc_key_cache", None)
+        if cache is None:
+            key = os.environ.get("CUBE_SERVICE_KEY", "")
+            if not key:
+                path = os.environ.get("CUBE_SERVICE_KEY_FILE",
+                                      "/root/metatron/cube-service.key")
+                try:
+                    with open(path) as f:
+                        key = f.read().strip()
+                except OSError:
+                    key = ""
+            self._svc_key_cache = key
+            cache = key
+        return cache
+
+    def _svc_headers(self, url: str = "") -> dict:
+        h = {"User-Agent": "ember-orchestrator/0.1"}
+        # Service key only ever goes to Cube-internal hosts.
+        host = ""
+        try:
+            from urllib.parse import urlparse
+            host = urlparse(url).hostname or ""
+        except Exception:  # noqa: BLE001
+            host = ""
+        if host in ("127.0.0.1", "localhost") or host.endswith("metatroncube.online"):
+            k = self._service_key()
+            if k:
+                h["X-Cube-Service-Key"] = k
+        return h
+
     def _mcp_call(self, name: str, arguments: dict) -> dict:
         body = {"jsonrpc": "2.0", "id": 1, "method": "tools/call",
                 "params": {"name": name, "arguments": arguments or {}}}
@@ -2222,7 +2256,7 @@ class HttpCubeTools(CubeTools):
         return shape_read(name, self._mcp_call(name, args))
 
     def _get_json(self, url: str) -> dict:
-        req = urllib.request.Request(url, headers={"User-Agent": "ember-orchestrator/0.1"})
+        req = urllib.request.Request(url, headers=self._svc_headers(url))
         with urllib.request.urlopen(req, timeout=30) as r:
             return json.load(r)
 
@@ -2287,8 +2321,8 @@ class HttpCubeTools(CubeTools):
     def _post_json(self, url: str, body: dict) -> dict:
         req = urllib.request.Request(
             url, data=json.dumps(body).encode(), method="POST",
-            headers={"Content-Type": "application/json",
-                     "User-Agent": "ember-orchestrator/0.1"})
+            headers={**self._svc_headers(url),
+                     "Content-Type": "application/json"})
         with urllib.request.urlopen(req, timeout=300) as r:
             raw = r.read().decode()
             return json.loads(raw) if raw else {}

@@ -163,6 +163,8 @@ class TestService(UiTestCase):
         self.assertIn("s.tool_count", page)
         self.assertNotIn("27 DETERMINISTIC", page)
         self.assertNotIn("27 deterministic", page)
+        self.assertIn('id="slashPop"', page)
+        self.assertIn("handleSlashCommand", page)
 
     def test_propose_requires_operator(self):
         svc = self.make_service(user=None)
@@ -234,7 +236,48 @@ class TestHttpSurface(UiTestCase):
             self.assertEqual(r.status, 200)
             self.assertEqual(json.loads(r.read())["service"],
                              "metatron-ember")
+            # "/" serves the macOS-style shell (Nov 29, 2026) which
+            # embeds the classic MAC page at /classic; hero assertions
+            # target /classic, shell markers target "/".
             conn.request("GET", "/")
+            r = conn.getresponse()
+            self.assertEqual(r.status, 200)
+            shell = r.read().decode()
+            self.assertIn('id="dock"', shell)
+            self.assertIn('id="menubar"', shell)
+            self.assertIn('src: "/classic"', shell)
+            # Classic View is the 2nd dock app (after MAC), Tools 3rd.
+            self.assertLess(shell.index('id: "mac"'), shell.index('id: "chat"'))
+            self.assertLess(shell.index('id: "chat"'), shell.index('id: "tools"'))
+            self.assertLess(shell.index('id: "tools"'), shell.index('id: "docs"'))
+            self.assertIn('label: "Classic View"', shell)
+            self.assertIn("Launch with Ember", shell)
+            self.assertIn("mac-prompt", shell)
+            # /chat serves the WhatsApp-style chat page (Nov 29, 2026).
+            conn.request("GET", "/chat")
+            r = conn.getresponse()
+            self.assertEqual(r.status, 200)
+            chat = r.read().decode()
+            self.assertIn('id="chatlog"', chat)
+            self.assertIn('id="composer"', chat)
+            self.assertIn("/api/propose", chat)
+            # Attach + Analyze buttons and the All-demos sheet
+            # (Nov 29 redesign replaced the category tabs/chips).
+            self.assertIn('id="attachBtn"', chat)
+            self.assertIn('id="analyzeBtn"', chat)
+            self.assertIn('id="demosheet"', chat)
+            # Slash-command app launcher (Rom Nov 30).
+            self.assertIn('id="slashpop"', chat)
+            self.assertIn("SLASH_APPS", chat)
+            self.assertIn("https://rpa.metatroncube.online", chat)
+            self.assertIn("sysops.metatroncube.online/#automation", chat)
+            self.assertIn("/api/slash-apps", chat)
+            self.assertIn("All demos", chat)
+            self.assertIn("/api/intake-file", chat)
+            self.assertIn("Run the plant", chat)
+            self.assertIn("Business tasks", chat)
+            self.assertIn("mac-prompt", chat)
+            conn.request("GET", "/classic")
             r = conn.getresponse()
             self.assertEqual(r.status, 200)
             body = r.read().decode()
@@ -276,7 +319,7 @@ class TestHttpSurface(UiTestCase):
             r.read()
             self.assertEqual(r.getheader("X-Content-Type-Options"),
                              "nosniff")
-            self.assertEqual(r.getheader("X-Frame-Options"), "DENY")
+            self.assertEqual(r.getheader("X-Frame-Options"), "SAMEORIGIN")
             self.assertEqual(r.getheader("Content-Security-Policy"),
                              serve.CSP_API)
             conn.request("GET", "/")

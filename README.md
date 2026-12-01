@@ -18,7 +18,7 @@
 Built for the **Muse Ember Hackathon** (Cerebral Valley, Nov–Dec 2026). Application **accepted** Nov 25, 2026. Everything in this repo runs on Muse Ember as the **only** AI — see [Hackathon compliance](#hackathon-compliance).
 
 ![MAC hero — the Metatron Agentic Commander front page](docs/img/IMG_9248.png)
-*The MAC front page: hero, the six-stage orchestration rail (Human → Ember orchestrates → Approve → Metatron executes → Ember summarizes → Next), the composer, and the live spend meter in the MODEL strip. Screenshot captured Nov 27, 2026 from a locally served copy of the production page (recorded-only mode); the live deployment's meter reads ≈ $0.50 of $10.*
+*The MAC front page: hero, the orchestration rail, the composer, and the live spend meter in the MODEL strip. Screenshot captured Nov 27, 2026 from a locally served copy of the production page (recorded-only mode) — the live site now opens on the macOS-style shell (this classic page lives at `/classic`, see [The interface](#the-interface-shell-chat-and-classic-page)); the live deployment's meter reads $0.767457 of $10 (648 calls — final figure, exported Nov 30, 2026).*
 
 ---
 
@@ -26,6 +26,7 @@ Built for the **Muse Ember Hackathon** (Cerebral Valley, Nov–Dec 2026). Applic
 
 - 🧭 [What is MAC?](#what-is-mac)
 - ⚡ [How it works in 30 seconds](#how-it-works-in-30-seconds)
+- 🖥️ [The interface: shell, chat, and classic page](#the-interface-shell-chat-and-classic-page)
 - 🏗️ [Architecture](#architecture)
 - 🤝 [How Ember interfaces with the deterministic tools](#how-ember-interfaces-with-the-deterministic-tools)
   - [The tool catalog](#the-tool-catalog)
@@ -73,7 +74,7 @@ MAC's answer is a strict division of labor:
 | **Executor** | Metatron Cube (deterministic services + RPA) | Runs the approved steps exactly as specified — no model, no improvisation |
 | **Verifier** | Deterministic code | Re-reads the resulting state and reports ✓/✗ per step |
 
-**Why Ember?** Muse Ember is Meta's execution-tier model: fast, cheap ($0.10 per million input tokens, $0.50 per million output at ≤200K context), multimodal (text, image, audio, video, PDF in), with a 1M-token context window and native tool calling. MAC leans on exactly those strengths: tool-call planning, multimodal reading, and long-context reference (vendor manuals, a 4,114-page medical manual, ~187M tokens of US law) — all inside a hard **$10** hackathon budget. The entire build so far — every experiment, test, and live run — has cost about **$0.50** (see [Spend meter and audit ledger](#spend-meter-and-audit-ledger)).
+**Why Ember?** Muse Ember is Meta's execution-tier model: fast, cheap ($0.10 per million input tokens, $0.50 per million output at ≤200K context), multimodal (text, image, audio, video, PDF in), with a 1M-token context window and native tool calling. MAC leans on exactly those strengths: tool-call planning, multimodal reading, and long-context reference (vendor manuals, a 4,114-page medical manual, ~187M tokens of US law) — all inside a hard **$10** hackathon budget. The entire build so far — every experiment, test, and live run — has cost **$0.767457 of $10** (648 calls, final export Nov 30, 2026 — see [Spend meter and audit ledger](#spend-meter-and-audit-ledger)).
 
 **Why deterministic execution?** Because an LLM should never be the thing that sends the WhatsApp, files the ticket, or converts the PLC program unsupervised. Ember *proposes*; deterministic Cube workflows *execute*; a human *decides*. That pattern is what makes MAC safe to point at real operations.
 
@@ -91,7 +92,24 @@ Every interaction follows the staged lifecycle on the rail at the top of the pag
 6. **DONE** — Ember summarizes from the actual tool results (verification always runs first, even if you jump straight to Done), then three buttons: **Take action** (a follow-up you can edit first), **Automate** (turn this into a recurring automation via the [Agent Builder Wizard](#agent-builder-wizard)), or **Done**.
 
 ![USE CASES — the four demo groups with prompt chips](docs/img/IMG_9249.png)
-*The USE CASES section: 19 prompt chips in 4 groups — AIOps, Process Automation, Business Use Cases, Grounding. Tapping a chip loads it into the composer (editable); it never auto-runs. Attach / Analyze / Paste Anything sit directly under the chat box.*
+*The USE CASES section: 22 demos in 4 groups — AIOps, Process Automation, Business Use Cases, Grounding. Tapping a chip loads it into the composer (editable); it never auto-runs. Attach / Analyze / Paste Anything sit directly under the chat box. (Nov 27 capture; the chat at `/chat` now opens the same demos from an "All demos" sheet.)*
+
+---
+
+## The interface: shell, chat, and classic page
+
+Since Nov 29, 2026 the live site opens on a **macOS-style shell** at `/` — menu bar, magnifying dock, and draggable traffic-light windows over a desktop. The classic MAC page is preserved unchanged at **`/classic`** (and embedded as the shell's main window), and a WhatsApp-style chat lives at **`/chat`**. All three surfaces drive the same propose/stage/approve APIs and the same approval gates.
+
+**Dock order:** MAC · Classic View · Tools · Documentation · Demo Guide · Architecture · About. The Documentation, Demo Guide, and Architecture windows render this repo's markdown docs (built by `build_docs_html.py` into `docs_html/` fragments); the **About** window embeds the 3-minute demo video (the Digi-Cortex cut, v4 — script in [docs/VIDEO-SCRIPT-V4.md](docs/VIDEO-SCRIPT-V4.md)).
+
+**Classic View chat** (`/chat`): message bubbles with inline stage gates (Approve / Modify / Done on the plan itself), prompt chips in the same 4 groups as the demo catalog (tap a tab to change chips, tap a chip to send), an **All demos** sheet (full-screen, searchable — all 22 demos plus "What can you do?"), **Attach + Analyze** for files (image / PDF / audio / video / text, same intake as the classic page), and a persisted **Auto-approve** toggle in the header that collapses the staged gates into the original one-shot flow.
+
+**Tools window:** 13 cards for the Cube's tool UIs (Access, Watcher, AIOps, SecOps, SysOps, Automate (RPA), Dashboards, RAG/KAG Knowledge, OCR, Draw, ITSM, FinOps, Agents). Each card offers **Launch with Ember** (opens the chat and Ember guides you through that tool) and **Open tool** (the tool's own page in a new tab).
+
+Two deterministic fast paths sit in front of Ember in the chat surfaces — both $0, both still approval-gated:
+
+- **Admin direct launch** (Nov 30, 2026): a signed-in **Admin** can type a direct command — *"run Ansible"*, *"run Terraform"*, *"show Dashboard"*, *"check watcher"*, *"run RPA \<workflow name\>"* — and MAC builds the plan deterministically (no Ember interpretation, no budget or daily-cap consumption) via `propose_deterministic`. The staged approval gates still apply before anything executes. Non-admins typing the same commands get a plain refusal: *"You need an admin account to run or call the Metatron tools directly in this chat interface."* Ordinary natural-language requests from any Operator+ user still go to Ember as usual.
+- **Slash app launcher** (Nov 30, 2026): typing `/` in the MAC chat, the classic page, or the main Metatron Cube chat opens a filterable popup of callable applications; sending `/` lists them as tappable chips; `/<name>` (e.g. `/rpa`, `/ansible`, `/watcher`) opens that application's UI in a new tab. This is pure navigation — each tool enforces its own sign-in. The list is **auto-discovered**: `GET /api/slash-apps` (30-second cache) merges applications from the AIOps component registry, systems exposed on the MCP Bus, and CMDB connectors from SysOps, and every chat client refreshes the list whenever `/` is typed — a new Cube service appears in the launcher as soon as it is registered, with no code change.
 
 ---
 
@@ -106,7 +124,7 @@ flowchart LR
     end
 
     subgraph MAC["🎖️ MAC — this repo"]
-        UI["Demo UI<br/>demo_page.html"]
+        UI["MAC UI<br/>shell · chat · classic page"]
         SV["serve.py<br/>auth gate · wizard · intake"]
         OR["Orchestrator<br/>propose → approve → execute → verify"]
         SM["Spend meter + ledger<br/>$7 / $9 / $9.75 gates"]
@@ -238,7 +256,7 @@ Approval is the only path from a proposal to an execution:
 
 Plans are capped at **8 steps** (`STEP_CAP`). Rejection is always available and runs nothing.
 
-**Staged gates (Nov 29, 2026).** The approval above is the *Plan* gate. After execution, the human approves the *results* before verification runs (the *Check* gate), then approves the verification before Ember summarizes (*Done*). At any gate, **Modify** sends feedback to Ember, which re-plans with the prior plan and trace as context; the old plan is superseded and can no longer execute, and tokens are minted fresh at each execution. **Auto-approve mode** (a persisted page toggle) restores the original one-shot flow: one approval, then execute → verify → summarize. The staged endpoints are `POST /api/stage/{do,check,modify,done}`; `/api/approve` remains as the one-shot wrapper used by auto-approve mode, the wizard, and the demo recorders. All 21 demo replays were re-recorded through the staged lifecycle and play back every gate.
+**Staged gates (Nov 29, 2026).** The approval above is the *Plan* gate. After execution, the human approves the *results* before verification runs (the *Check* gate), then approves the verification before Ember summarizes (*Done*). At any gate, **Modify** sends feedback to Ember, which re-plans with the prior plan and trace as context; the old plan is superseded and can no longer execute, and tokens are minted fresh at each execution. **Auto-approve mode** (a persisted page toggle) restores the original one-shot flow: one approval, then execute → verify → summarize. The staged endpoints are `POST /api/stage/{do,check,modify,done}`; `/api/approve` remains as the one-shot wrapper used by auto-approve mode, the wizard, and the demo recorders. The 22 demo replays were re-recorded through the staged lifecycle (Nov 29, 2026) and play back every gate.
 
 ### Deterministic execution
 
@@ -266,7 +284,7 @@ Every Ember call passes through `orchestrator/spend.py` **before** it is made an
 | **$9.00** | Non-essential purposes (experiment/test/rehearsal) halt |
 | **$9.75** | Absolute stop — no further Ember calls, any purpose |
 
-The ledger exports JSON + CSV — which doubles as the submission's required prompt/token trace. Stub-first development (a deterministic stub Ember client + fixture tools) meant all building and debugging cost $0; the live meter reads ≈ **$0.50 of $10** after the full build (Nov 27, 2026; final figure lands at the Dec 1 freeze). A typical full demo run costs a fraction of a cent — the medical replay above: 25,853 tokens in, 984 out, **$0.003077**.
+The ledger exports JSON + CSV — which doubles as the submission's required prompt/token trace. Stub-first development (a deterministic stub Ember client + fixture tools) meant all building and debugging cost $0; the live meter reads **$0.767457 of $10** (648 calls, final export Nov 30, 2026). A typical full demo run costs a fraction of a cent — the medical replay above: 25,853 tokens in, 984 out, **$0.003077**.
 
 ### When no tool fits — the honest no
 
@@ -481,7 +499,7 @@ Honest gaps: the Appellate Rules use the official Dec 1, 2024 edition (the Dec 2
 The centerpiece long-context + coding demo: convert industrial PLC programs between **Allen-Bradley** (Studio 5000 / Logix) and **Siemens** (S7-1200/1500 SCL), both directions.
 
 - **Manuals as long context**: 5 vendor documents (Rockwell 1756-RM003 General Instructions, 911 pp; Rockwell Structured Text; Siemens S7-1200 System Manual, 1,028 pp; Siemens Styleguide + Programming Guideline — 2,053 pages, ~769K tokens total) are injected by deterministic file reads at conversion time (~720K chars ≈ **180K tokens** per conversion). Ember is API-only — there is no fine-tuning; the manuals are *reference*, and Ember's 1M-token window is what makes this work.
-- **Coverage validator**: every source instruction must appear in the coverage report as *mapped* (with its target equivalent) or *flagged unsupported* (with a redesign note) — unsupported instructions are **never silently replaced**, source-only mnemonics must not survive into the output, and named target instructions must actually be used. Proven runs: AB→Siemens 6 mapped / 2 flagged (RES, MSG); Siemens→AB 3 mapped / 1 flagged (WRREC).
+- **Coverage validator**: every source instruction must appear in the coverage report as *mapped* (with its target equivalent) or *flagged unsupported* (with a redesign note) — unsupported instructions are **never silently replaced**, source-only mnemonics must not survive into the output, and named target instructions must actually be used. Proven runs: AB→Siemens 7 mapped / 1 flagged (MSG — no direct SCL equivalent; RES maps to the CTU RESET input); Siemens→AB 3 mapped / 1 flagged (WRREC).
 - **Governance**: output is **DRAFT**, labelled demo, for **qualified-engineer review** — never auto-deployed, never claimed safety-certified. On approval, a Metatron RPA flow files an ITSM change record and pauses at an approval waitpoint for acceptance.
 
 ### File export
@@ -514,7 +532,7 @@ python3 run_demo.py                        # two scripted demos in the terminal
 python3 serve.py                           # demo UI (recorded-only mode without a key)
 ```
 
-Without `MODEL_API_KEY`, `serve.py` starts in **recorded-only mode**: the page, all 19 recorded replays, the capabilities table, and the wizard's deterministic paths work; live Ember calls are disabled with a clear message.
+Without `MODEL_API_KEY`, `serve.py` starts in **recorded-only mode**: the page, all 22 recorded replays, the capabilities table, and the wizard's deterministic paths work; live Ember calls are disabled with a clear message.
 
 ### Run it live (Meta Model API)
 
@@ -544,7 +562,10 @@ On the Cube, `run_live.sh` sources the key and bus credentials from the box's en
 | Path | What |
 |---|---|
 | `serve.py` | The MAC service: demo UI host, auth gate, wizard/intake/goals/suggestions/undo endpoints, MCP service-key routes |
-| `demo_page.html` | The single-page demo UI (stage rail, composer, USE CASES chips, DEMO panel, wizard) |
+| `demo_page.html` | The classic single-page demo UI (stage rail, composer, USE CASES chips, DEMO panel, wizard) — served at `/classic` |
+| `shell_page.html` | The macOS-style desktop shell at `/` (menu bar, dock, windows; embeds the classic page; Documentation/Demo Guide/Architecture/About windows) |
+| `chat_page.html` | The WhatsApp-style chat at `/chat` (bubbles, inline stage gates, demo sheet, attach/analyze, slash launcher) |
+| `docs_html/` + `build_docs_html.py` | Rendered documentation fragments for the shell's docs windows (built from the markdown docs; badges show 549 tests / 36 tools / 22 demos) |
 | `orchestrator/orchestrator.py` | Propose → approve → execute → verify loop, system prompt, NEXT STEPS, confidence guard |
 | `orchestrator/ember_client.py` | Ember adapter: `MetaEmberClient` (live) + `StubEmberClient` (deterministic, $0) |
 | `orchestrator/cube_tools.py` | Cube Tool API: fixture + HTTP backends, approval tokens, gated-tool enforcement |
@@ -557,8 +578,8 @@ On the Cube, `run_live.sh` sources the key and bus credentials from the box's en
 | `orchestrator/medical_manual.py` / `legal_reference.py` | Deterministic BM25 / FTS5 retrieval over the reference corpora |
 | `orchestrator/intake_totals.py` | Deterministic invoice-totals verification |
 | `orchestrator/exporter.py` | Deterministic CSV/XLSX/JSON/TXT/DOCX generation |
-| `tools/catalog.json` | The 33-tool catalog (v1.2.0-paralegal) — the only things Ember may call |
-| `demos/recorded.json` | The 19 recorded demo runs (real runs, replayed free) |
+| `tools/catalog.json` | The 36-tool catalog (v1.4.0-web) — the only things Ember may call |
+| `demos/recorded.json` | The 22 recorded demo runs (real runs, replayed free) |
 | `fixtures/` | Reproducible demo data (tickets, invoices, logs) |
 | `tests/` | Unit/integration tests (stub-backed, $0; run in CI on every push) |
 | `docs/` | [ARCHITECTURE.md](docs/ARCHITECTURE.md), [DEMO-GUIDE.md](docs/DEMO-GUIDE.md), spend-meter spec, screenshots |
@@ -566,14 +587,14 @@ On the Cube, `run_live.sh` sources the key and bus credentials from the box's en
 ## Hackathon compliance
 
 - **Ember-only AI functionality.** The submitted project's AI runs exclusively on Muse Ember (`muse-ember-1.0`, Meta Model API). Cube-side models are excluded by construction: three bus tools filtered at discovery, no LLM steps in built flows, deterministic retrieval (BM25/FTS5) instead of embeddings, Ember-authored dashboards with Cube insight/chat disabled, Ember itself reading images/audio/video/PDFs (no OCR/STT engines in the path).
-- **$10 budget discipline.** Stub-first development ($0), a spend meter authorizing every call before it is made, gates at $7/$9/$9.75, an 8-step plan cap, deterministic payload trimming, and binary-scrubbing so attachments are never re-sent (or re-paid for) on the compose turn. **Total spend ≈ $0.50 of $10** (live meter, Nov 27, 2026; final figure at the Dec 1 freeze).
-- **Prompt/token trace.** The spend ledger exports JSON + CSV (`spend/trace.json`, `spend/trace.csv`) with per-call purpose, tokens, and cost. *Note: the copy in this repo is a Nov 26 snapshot; the submission trace is exported fresh from the live deployment after the final rehearsal.*
+- **$10 budget discipline.** Stub-first development ($0), a spend meter authorizing every call before it is made, gates at $7/$9/$9.75, an 8-step plan cap, deterministic payload trimming, and binary-scrubbing so attachments are never re-sent (or re-paid for) on the compose turn. **Total spend $0.767457 of $10** (648 calls, final export Nov 30, 2026).
+- **Prompt/token trace.** The spend ledger exports JSON + CSV (`spend/trace.json`, `spend/trace.csv`) with per-call purpose, tokens, and cost. *Note: the copy in this repo is a Nov 29 snapshot (572 entries, $0.692014); the submission trace is exported fresh from the live deployment after the final rehearsal.*
 - **Submission.** Public repo + 3-minute demo video + trace via the Cerebral Valley portal. Feature freeze **Dec 1**; submit **Dec 2 by noon ET**. See [docs/DEMO-GUIDE.md](docs/DEMO-GUIDE.md#submission-checklist).
 
 ## More documentation
 
 - 📐 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — orchestrator internals: token lifecycle, validation layers, MCP merge rules, retrieval design, ledger schema, failure modes and honest limits.
-- 🎬 [docs/DEMO-GUIDE.md](docs/DEMO-GUIDE.md) — the 22 demos mapped to the judging criteria (Technicality / Creativity / Demo / Potential), the refreshed 3-minute video script, and the submission checklist.
+- 🎬 [docs/DEMO-GUIDE.md](docs/DEMO-GUIDE.md) — the 22 demos mapped to the judging criteria (Technicality / Creativity / Demo / Potential), the 3-minute video (v4, Digi-Cortex cut — embedded in the shell's About window; script in [docs/VIDEO-SCRIPT-V4.md](docs/VIDEO-SCRIPT-V4.md)), and the submission checklist.
 - 💸 [docs/spend-meter.md](docs/spend-meter.md) — spend meter spec and budget buckets.
 - 🧊 The platform underneath: [metatroncube.online](https://metatroncube.online) · [AIOps console](https://aiops.metatroncube.online) · [ITSM](https://itsm.metatroncube.online) · [Dashboards](https://dashboards.metatroncube.online) · [Metagen Group](https://metagengroup.com)
 

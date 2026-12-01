@@ -4,6 +4,7 @@
 <p><strong>Contents</strong></p>
 <ul>
 <li><a href="#arch-system-overview">System overview</a></li>
+<li><a href="#arch-ui-surfaces-and-deterministic-fast-paths">UI surfaces and deterministic fast paths</a></li>
 <li><a href="#arch-the-propose--approve--execute--verify-pipeline">The propose → approve → execute → verify pipeline</a></li>
 <li><a href="#arch-approval-token-lifecycle">Approval-token lifecycle</a></li>
 <li><a href="#arch-parameter-validation-layers">Parameter validation layers</a></li>
@@ -17,7 +18,7 @@
 <h2 id="arch-system-overview">System overview</h2>
 <p>MAC is two layers:</p>
 <ul>
-<li><strong><code>serve.py</code></strong> — the HTTP service (port 8023). Hosts the demo page, enforces the Cube session auth gate (live routes require an Operator+ <code>cube_session</code> cookie, validated by forwarding it to the Cube interface's <code>/api/auth/me</code>), and implements the UI-facing endpoints: propose/approve/reject, multimodal intake, the Agent Builder Wizard (options/design/template/scratch/validate/create), agent-flow test/enable/autonomy, goals, suggestions, preferences, undo, exports, PLC change-approval, and the service-key <code>/api/mcp/*</code> routes.</li>
+<li><strong><code>serve.py</code></strong> — the HTTP service (port 8023). Hosts the three UI surfaces (below), enforces the Cube session auth gate (live routes require an Operator+ <code>cube_session</code> cookie, validated by forwarding it to the Cube interface's <code>/api/auth/me</code>), and implements the UI-facing endpoints: propose/approve/reject + staged stage endpoints, multimodal intake, the Agent Builder Wizard (options/design/template/scratch/validate/create), agent-flow test/enable/autonomy, goals, suggestions, preferences, undo, exports, PLC change-approval, the service-key <code>/api/mcp/*</code> routes, the rendered-docs fragments (<code>/docs/*.html</code>), static assets (<code>/assets/*</code>, incl. the demo video), and the slash-launcher discovery endpoint (<code>/api/slash-apps</code>).</li>
 <li><strong><code>orchestrator/</code></strong> — the core loop and its deterministic machinery. <code>Orchestrator</code> (propose/approve/execute/verify) is UI-agnostic: <code>run_demo.py</code>, <code>run_phase2.py</code>, and the test suite drive it directly with a stub client and fixture tools.</li>
 </ul>
 <p>Backends behind the tool API (<code>orchestrator/cube_tools.py</code>):</p>
@@ -26,6 +27,23 @@
 <li><code>HttpCubeTools</code> — the real Cube: AIOps <code>/api/overview</code> + Activepieces sync webhooks + MCP Bus <code>tools/call</code> for reads.</li>
 <li><code>UiCubeTools</code> (in <code>serve.py</code>) — <code>HttpCubeTools</code> plus the UI's board/intake/reports/exports/dashboards/plc-conversion stores that the verifier re-reads.</li>
 </ul>
+<h2 id="arch-ui-surfaces-and-deterministic-fast-paths">UI surfaces and deterministic fast paths</h2>
+<p>Three static surfaces, one API (Nov 29–30, 2026):</p>
+<ul>
+<li><strong><code>shell_page.html</code> at <code>/</code></strong> — macOS-style desktop (menu bar, dock, draggable windows). Dock order: MAC · Classic View · Tools · Documentation · Demo Guide · Architecture · About. The MAC window embeds the classic page; the docs windows fetch the <code>docs_html/</code> fragments (built by <code>build_docs_html.py</code>, badges 549 tests / 36 tools / 22 demos); the About window embeds the v4 demo video (<code>/assets/mac-video-v4.mp4</code>); the Tools window shows 13 Cube tool cards (Launch with Ember / Open tool).</li>
+<li><strong><code>chat_page.html</code> at <code>/chat</code></strong> — WhatsApp-style chat: bubbles with inline stage gates, categorized prompt chips (4 groups), a searchable All-demos sheet (22 demos), Attach + Analyze intake, and a persisted Auto-approve toggle.</li>
+<li><strong><code>demo_page.html</code> at <code>/classic</code></strong> — the original single-page UI (stage rail, composer, USE CASES, wizard), unchanged in behavior.</li>
+</ul>
+<p>All three call the same propose/stage/approve endpoints and render the same plan payloads (including the <code>admin_required</code> refusal type below). Page files are read per GET, so static deploys need no restart.</p>
+<p><strong>Staged endpoints.</strong> Beyond the one-shot <code>approve()</code> below, <code>serve.py</code> exposes <code>POST /api/stage/{do,check,modify,done}</code>: <code>stage_do</code> executes a <code>proposed</code> plan (tokens minted at that moment), <code>stage_check</code> runs verification, <code>stage_modify</code> supersedes the plan and re-proposes with feedback, <code>stage_done</code> composes the summary (verification always runs first). The Auto-approve toggle (client-side, persisted) chains the stages automatically after one approval — server behavior is identical either way.</p>
+<p><strong>Admin direct launch</strong> (Nov 30, 2026). In <code>propose()</code>, after the capability fast path and before the daily-cap check, <code>parse_direct_launch</code> matches direct-shaped commands (verb + target, ≤8 words; filler/punctuation-tolerant): <code>run Ansible</code> → <code>run_sysops_automation</code> (id 7), <code>run Terraform</code> → id 8, <code>provision server</code> → id 4, <code>show Dashboard</code> → <code>list_dashboards</code>, <code>check watcher</code> → <code>get_watcher_status</code>, <code>run RPA &lt;name&gt;</code> → <code>run_workflow</code> (name resolved against the workflow catalog), <code>graph &lt;component&gt;</code> → <code>graph_dependents</code>, plus the read tools by name (capacity, secops, finops, finclose, leases, tickets, predictions, brain, assets, changes, rca, sentiment, connectors, sysops automations, workflows, flows). The gate: the request must arrive via the UI <strong>and</strong> the session role must be <strong>Admin</strong> — otherwise <code>propose</code> returns a <code>refused</code> payload of type <code>admin_required</code> with the exact text <em>"You need an admin account to run or call the Metatron tools directly in this chat interface."</em> For an Admin, the plan is built with <code>propose_deterministic</code> ($0, no Ember call, no cap slot) and flows through the normal staged gates — direct launch skips <em>interpretation</em>, never <em>approval</em>. Unresolved workflow names fall through to Ember. Natural-language requests from Operators are unaffected (they still go to Ember).</p>
+<p><strong>Slash app launcher</strong> (Nov 30, 2026). <code>GET /api/slash-apps</code> (public, CORS <code>*</code>, 30-second cache, fault-tolerant — failures yield empty lists) returns <code>{applications, mcp_systems, connectors}</code>:</p>
+<ul>
+<li><em>applications</em> — auto-discovered from the AIOps component registry (<code>GET 127.0.0.1:8008/api/overview</code>, service key): component slug → subdomain (8 overrides, e.g. <code>datacat</code>→<code>watcher</code>, <code>mcp-bus</code>→<code>mcp</code>; 8 no-UI components excluded). A new service whose slug matches its subdomain appears automatically once registered with AIOps.</li>
+<li><em>mcp_systems</em> — live MCP Bus <code>tools/list</code> grouped into systems (capacity, cmdb, changes, connectors, rca, sentiment, brain, predictions…); unmapped bus tools become prompt-guided entries.</li>
+<li><em>connectors</em> — live from SysOps <code>GET /api/connectors</code> (slugified names, deep-linked to SysOps #connectors).</li>
+</ul>
+<p>Clients (MAC chat, classic page, and the main Metatron Cube chat) merge these with a static list and refresh whenever <code>/</code> is typed (15-second throttle). Launching is client-side navigation only — no admin gate; each tool enforces its own sign-in.</p>
 <h2 id="arch-the-propose--approve--execute--verify-pipeline">The propose → approve → execute → verify pipeline</h2>
 <h3 id="arch-propose-orchestrator_propose">Propose (<code>Orchestrator._propose</code>)</h3>
 <ol>
@@ -147,7 +165,7 @@
 <p><code>orchestrator/ember_client.py</code>:</p>
 <ul>
 <li><code>MetaEmberClient</code> — OpenAI-compatible Chat Completions against <code>https://api.meta.ai/v1</code>, model <code>muse-ember-1.0</code>, <code>reasoning_effort: "minimal"</code> (the API rejects <code>"none"</code> — Ember always reasons), 120 s timeout in the live service. Multimodal content parts probed live Nov 26: PDF = <code>file</code> part, audio = <code>input_audio</code>, video = <code>video_url</code> object.</li>
-<li><code>StubEmberClient</code> — deterministic scripted responses for tests/offline runs; the entire 536-test suite runs against it at $0.</li>
+<li><code>StubEmberClient</code> — deterministic scripted responses for tests/offline runs; the entire 549-test suite runs against it at $0.</li>
 <li>Truncation surfacing: responses carry <code>finish_reason</code> and per-call <code>args_truncated</code>, which drives the orchestrator's budget-escalating retry.</li>
 </ul>
 <h2 id="arch-failure-modes-and-honest-limits">Failure modes and honest limits</h2>

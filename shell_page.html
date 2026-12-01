@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAC — Metatron Agentic Commander</title>
+<link rel="icon" href="/assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text",
+      "Helvetica Neue", "Segoe UI", Arial, sans-serif;
+    color: #f5f5f7;
+    background:
+      radial-gradient(1200px 800px at 15% 10%, rgba(255,122,89,.55), transparent 60%),
+      radial-gradient(1000px 700px at 85% 15%, rgba(94,92,230,.65), transparent 60%),
+      radial-gradient(900px 900px at 70% 90%, rgba(10,132,255,.55), transparent 60%),
+      radial-gradient(700px 500px at 20% 85%, rgba(191,90,242,.45), transparent 60%),
+      linear-gradient(160deg, #1b1b3a 0%, #0b0b1e 55%, #050510 100%);
+    background-color: #0b0b1e;
+  }
+  /* ---------- menu bar ---------- */
+  #menubar {
+    position: fixed; top: 0; left: 0; right: 0; height: 28px; z-index: 1000;
+    display: flex; align-items: center; gap: 4px; padding: 0 12px;
+    background: rgba(28,28,34,.55); backdrop-filter: blur(18px) saturate(1.6);
+    -webkit-backdrop-filter: blur(18px) saturate(1.6);
+    font-size: 13px; user-select: none;
+  }
+  #menubar .brand { display: flex; align-items: center; gap: 7px; font-weight: 700; padding: 0 8px 0 2px; }
+  #menubar .brand img { width: 18px; height: 18px; border-radius: 5px; }
+  .menu { position: relative; padding: 3px 9px; border-radius: 5px; cursor: default; }
+  .menu:hover, .menu.open { background: rgba(255,255,255,.14); }
+  .menu .drop {
+    display: none; position: absolute; top: 24px; left: 0; min-width: 210px;
+    background: rgba(38,38,46,.92); backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,.12); border-radius: 9px;
+    padding: 5px; box-shadow: 0 12px 40px rgba(0,0,0,.5); z-index: 1001;
+  }
+  .menu.open .drop { display: block; }
+  .menu .drop div { padding: 5px 10px; border-radius: 5px; font-size: 13px; white-space: nowrap; }
+  .menu .drop div:hover { background: #0a84ff; }
+  .menu .drop hr { border: none; border-top: 1px solid rgba(255,255,255,.14); margin: 5px 8px; }
+  #menubar .right { margin-left: auto; display: flex; align-items: center; gap: 14px; font-size: 12.5px; }
+  #menubar .dot { width: 8px; height: 8px; border-radius: 50%; background: #30d158; display: inline-block; margin-right: 5px; box-shadow: 0 0 6px #30d158; }
+  /* ---------- desktop icons ---------- */
+  #desktop-icons { position: fixed; top: 44px; right: 14px; z-index: 1; display: flex; flex-direction: column; gap: 16px; }
+  .dicon { width: 84px; text-align: center; cursor: pointer; user-select: none; }
+  .dicon .tile {
+    width: 52px; height: 52px; margin: 0 auto 4px; border-radius: 13px;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.18);
+    backdrop-filter: blur(10px); overflow: hidden;
+  }
+  .dicon .tile img { width: 100%; height: 100%; object-fit: cover; }
+  .dicon .tile svg { width: 28px; height: 28px; }
+  .dicon span { font-size: 11.5px; text-shadow: 0 1px 4px rgba(0,0,0,.8); }
+  /* ---------- windows ---------- */
+  .window {
+    position: fixed; z-index: 10; display: flex; flex-direction: column;
+    background: #1e1e24; border-radius: 12px; overflow: hidden;
+    border: 1px solid rgba(255,255,255,.16);
+    box-shadow: 0 24px 70px rgba(0,0,0,.55), 0 4px 18px rgba(0,0,0,.4);
+    min-width: 320px; min-height: 240px;
+  }
+  .window.focused { box-shadow: 0 30px 90px rgba(0,0,0,.65), 0 6px 22px rgba(0,0,0,.45); }
+  .window.maximized { left: 0 !important; top: 28px !important; width: 100% !important; height: calc(100% - 28px - 84px) !important; border-radius: 0; }
+  .titlebar {
+    height: 38px; flex: 0 0 38px; display: flex; align-items: center; gap: 8px;
+    padding: 0 12px; background: linear-gradient(#3a3a42, #2c2c33);
+    border-bottom: 1px solid rgba(0,0,0,.4); cursor: grab; user-select: none;
+    touch-action: none;
+  }
+  .titlebar:active { cursor: grabbing; }
+  .lights { display: flex; gap: 8px; }
+  .light { width: 12px; height: 12px; border-radius: 50%; border: none; cursor: pointer; padding: 0; }
+  .light.close { background: #ff5f57; } .light.min { background: #febc2e; } .light.zoom { background: #28c840; }
+  .light:hover { filter: brightness(1.15); }
+  .window .wtitle { font-size: 13px; font-weight: 600; color: #e8e8ec; margin: 0 auto; padding-right: 52px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .window .body { flex: 1; position: relative; background: #141419; }
+  .window iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: none; }
+  .window .native { position: absolute; inset: 0; overflow: auto; padding: 22px; font-size: 14px; line-height: 1.55; color: #e8e8ec; }
+  .window .native h2 { font-size: 19px; margin-bottom: 10px; }
+  .window .native p { margin-bottom: 10px; color: #c9c9d1; }
+  .window .native .tag { display: inline-block; background: rgba(10,132,255,.2); border: 1px solid rgba(10,132,255,.5); color: #7db8ff; border-radius: 20px; padding: 2px 10px; font-size: 12px; margin: 0 4px 6px 0; }
+  .window .native img.face { width: 72px; height: 72px; border-radius: 18px; margin-bottom: 12px; }
+  .toolsview .toolsub { color: #a9a9b3; font-size: 13px; }
+  .toolgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; margin-top: 6px; }
+  .toolcard { background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12); border-radius: 12px; padding: 13px 14px; display: flex; flex-direction: column; gap: 5px; }
+  .toolcard .tname { font-size: 15px; font-weight: 700; color: #fff; }
+  .toolcard .tdesc { font-size: 12.5px; color: #b9b9c4; flex: 1; }
+  .toolcard .tbtns { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
+  .toolcard .launch { background: #00a884; color: #fff; border: none; border-radius: 15px; padding: 6px 13px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+  .toolcard .launch:hover { background: #06cf9c; }
+  .toolcard .open { color: #7db8ff; font-size: 12.5px; text-decoration: none; }
+  .toolcard .open:hover { text-decoration: underline; }
+  /* ---------- document reading theme (docs windows) ---------- */
+  .window .docview { position: absolute; inset: 0; overflow: auto; padding: 26px 32px; background: #17171e; color: #dcdce4; font-size: 15px; line-height: 1.65; }
+  .docview h1 { font-size: 26px; color: #fff; margin: 4px 0 14px; line-height: 1.25; }
+  .docview h2 { font-size: 20px; color: #fff; margin: 26px 0 10px; padding-bottom: 6px; border-bottom: 1px solid #2e2e3a; }
+  .docview h3 { font-size: 16.5px; color: #f0f0f5; margin: 20px 0 8px; }
+  .docview h4, .docview h5, .docview h6 { font-size: 15px; color: #f0f0f5; margin: 16px 0 6px; }
+  .docview p { margin: 0 0 12px; }
+  .docview a { color: #6cb2ff; text-decoration: none; }
+  .docview a:hover { text-decoration: underline; }
+  .docview strong { color: #fff; }
+  .docview ul, .docview ol { margin: 0 0 12px 22px; }
+  .docview li { margin-bottom: 5px; }
+  .docview code { background: #26262f; color: #ffc98a; padding: 1.5px 6px; border-radius: 5px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+  .docview pre { background: #1d1d26; border: 1px solid #33333f; border-radius: 9px; padding: 14px 16px; overflow: auto; margin: 0 0 14px; }
+  .docview pre code { background: none; color: #c9e7ff; padding: 0; font-size: 13px; line-height: 1.55; }
+  .docview blockquote { border-left: 3px solid #0a84ff; background: rgba(10,132,255,.09); margin: 0 0 14px; padding: 10px 16px; border-radius: 0 8px 8px 0; color: #eaf2ff; }
+  .docview blockquote p { margin: 0; }
+  .docview table { border-collapse: collapse; width: 100%; margin: 0 0 16px; font-size: 13.5px; }
+  .docview th { background: #26262f; color: #fff; text-align: left; padding: 8px 10px; border: 1px solid #33333f; }
+  .docview td { padding: 7px 10px; border: 1px solid #2b2b36; vertical-align: top; }
+  .docview tr:nth-child(even) td { background: rgba(255,255,255,.03); }
+  .docview img { max-width: 100%; border-radius: 6px; }
+  .docview hr { border: none; border-top: 1px solid #2e2e3a; margin: 20px 0; }
+  .docview .doc-mermaid { border: 1px solid #33333f; border-radius: 9px; margin: 0 0 14px; overflow: hidden; }
+  .docview .doc-mermaid-tag { font-size: 11px; font-weight: 700; letter-spacing: .08em; color: #6cb2ff; background: #20202a; padding: 6px 12px; border-bottom: 1px solid #33333f; }
+  .docview .doc-mermaid pre { border: 0; border-radius: 0; margin: 0; }
+  .docloading { color: #9a9aa8; font-size: 14px; padding: 8px 0; }
+  .docview::-webkit-scrollbar, .native::-webkit-scrollbar { width: 10px; }
+  .docview::-webkit-scrollbar-thumb, .native::-webkit-scrollbar-thumb { background: #3a3a48; border-radius: 6px; border: 2px solid #17171e; }
+  .docview::-webkit-scrollbar-track, .native::-webkit-scrollbar-track { background: transparent; }
+  /* ---------- dock ---------- */
+  #dock-wrap { position: fixed; left: 0; right: 0; bottom: 8px; z-index: 1000; display: flex; justify-content: center; pointer-events: none; }
+  #dock {
+    pointer-events: auto; display: flex; align-items: flex-end; gap: 6px;
+    padding: 8px 10px; border-radius: 22px;
+    background: rgba(40,40,50,.45); backdrop-filter: blur(22px) saturate(1.7);
+    -webkit-backdrop-filter: blur(22px) saturate(1.7);
+    border: 1px solid rgba(255,255,255,.18);
+    box-shadow: 0 14px 40px rgba(0,0,0,.45);
+  }
+  .dock-item { position: relative; width: 52px; height: 52px; cursor: pointer; transition: transform .12s ease; transform-origin: bottom center; }
+  .dock-item .tile {
+    width: 52px; height: 52px; border-radius: 13px; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(160deg, #4a4a58, #26262f);
+    border: 1px solid rgba(255,255,255,.16);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 4px 10px rgba(0,0,0,.35);
+  }
+  .dock-item .tile img { width: 100%; height: 100%; object-fit: cover; }
+  .dock-item .tile svg { width: 28px; height: 28px; }
+  .dock-item .run { position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); width: 4px; height: 4px; border-radius: 50%; background: rgba(255,255,255,.85); display: none; }
+  .dock-item.running .run { display: block; }
+  .dock-item .tip {
+    position: absolute; bottom: 64px; left: 50%; transform: translateX(-50%);
+    background: rgba(30,30,38,.92); border: 1px solid rgba(255,255,255,.15);
+    padding: 3px 9px; border-radius: 7px; font-size: 12px; white-space: nowrap;
+    opacity: 0; pointer-events: none; transition: opacity .12s;
+  }
+  .dock-item:hover .tip { opacity: 1; }
+  .dock-sep { width: 1px; height: 44px; background: rgba(255,255,255,.22); margin: 0 4px; align-self: center; }
+  @media (max-width: 760px) {
+    #menubar .menu { display: none; }
+    #menubar .menu.keep { display: block; }
+    #desktop-icons { display: none; }
+    .window { left: 0 !important; top: 28px !important; width: 100% !important; height: calc(100% - 28px - 76px) !important; border-radius: 0; }
+    .dock-item, .dock-item .tile { width: 44px; height: 44px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="menubar">
+  <div class="brand"><img src="/assets/metatron-face.jpg" alt="">MAC</div>
+  <div class="menu keep" data-menu="file">File
+    <div class="drop">
+      <div data-act="fullclassic">Full UI</div>
+      <div data-act="classic">Classic UI (Chat)</div>
+      <hr>
+      <div data-act="close-window">Close Window</div>
+    </div>
+  </div>
+  <div class="menu" data-menu="view">View
+    <div class="drop">
+      <div data-act="zoom-window">Zoom Window</div>
+      <div data-act="min-window">Minimize Window</div>
+    </div>
+  </div>
+  <div class="menu" data-menu="window">Window
+    <div class="drop" id="window-menu"></div>
+  </div>
+  <div class="menu" data-menu="help">Help
+    <div class="drop">
+      <div data-act="open-about">About MAC</div>
+      <div data-act="open-docs">Documentation</div>
+    </div>
+  </div>
+  <div class="right">
+    <span><span class="dot"></span>Ember · Muse</span>
+    <span id="clock"></span>
+  </div>
+</div>
+
+<div id="desktop-icons"></div>
+<div id="windows"></div>
+
+<div id="dock-wrap"><div id="dock"></div></div>
+
+<script>
+"use strict";
+var SVG = {
+  book: '<svg viewBox="0 0 24 24" fill="none" stroke="#7db8ff" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a1 1 0 0 0-1-1H6.5A2.5 2.5 0 0 0 4 5.5v14z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>',
+  guide: '<svg viewBox="0 0 24 24" fill="none" stroke="#ffd60a" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+  arch: '<svg viewBox="0 0 24 24" fill="none" stroke="#30d158" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+  info: '<svg viewBox="0 0 24 24" fill="none" stroke="#bf5af2" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><line x1="12" y1="11" x2="12" y2="16"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>',
+  classic: '<svg viewBox="0 0 24 24" fill="none" stroke="#ff9f0a" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="7" y1="14" x2="17" y2="14"/><line x1="7" y1="17" x2="13" y2="17"/></svg>',
+  chat: '<svg viewBox="0 0 24 24" fill="none" stroke="#25d366" stroke-width="1.8"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>',
+  tools: '<svg viewBox="0 0 24 24" fill="none" stroke="#ff9f0a" stroke-width="1.8"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7z"/></svg>'
+};
+
+var APPS = [
+  { id: "mac", title: "MAC — Metatron Agentic Commander", label: "MAC",
+    icon: '<img src="/assets/metatron-face.jpg" alt="MAC">',
+    src: "/classic", w: 1180, h: 780, main: true },
+  { id: "chat", title: "MAC Chat — Classic View", label: "Classic View",
+    icon: SVG.chat, src: "/chat", w: 580, h: 740 },
+  { id: "tools", title: "Metatron Tools", label: "Tools",
+    icon: SVG.tools, tools: true, w: 780, h: 620 },
+  { id: "docs", title: "Documentation — README", label: "Documentation",
+    icon: SVG.book, doc: "/docs/readme.html", w: 880, h: 660 },
+  { id: "guide", title: "Demo Guide", label: "Demo Guide",
+    icon: SVG.guide, doc: "/docs/demo-guide.html", w: 880, h: 660 },
+  { id: "arch", title: "Architecture", label: "Architecture",
+    icon: SVG.arch, doc: "/docs/architecture.html", w: 880, h: 660 },
+  { id: "about", title: "About MAC", label: "About",
+    icon: SVG.info, w: 560, h: 700,
+    html: '<img class="face" src="/assets/metatron-face.jpg" alt="Metatron Cube">' +
+      '<h2>MAC — Metatron Agentic Commander</h2>' +
+      '<p><strong>You prompt. MAC checks. You approve. Metatron Cube executes.</strong></p>' +
+      '<video controls preload="metadata" playsinline style="width:100%;border-radius:10px;margin:6px 0 2px" src="/assets/mac-video-v4.mp4"></video>' +
+      '<p><strong>Watch: MAC in 3 minutes</strong> — Muse Ember as the Digi Cortex of the Metatron Cube.</p>' +
+      '<p>Powered by Meta&rsquo;s Muse Ember. Ember plans and explains; every action is ' +
+      'executed deterministically by the Metatron Cube only after human approval — ' +
+      'Plan &rarr; approve &rarr; Do &rarr; approve &rarr; Check &rarr; approve &rarr; Modify &rarr; Done.</p>' +
+      '<p><span class="tag">36 tools</span><span class="tag">22 demos</span>' +
+      '<span class="tag">MCP Bus</span><span class="tag">Human-approved execution</span></p>' +
+      '<p>The chat box in the MAC window is the main interface: type a prompt, ' +
+      'review the plan, approve each stage.</p>' }
+];
+
+var windowsEl = document.getElementById("windows");
+var dockEl = document.getElementById("dock");
+var open = {};       // id -> {el, app, minimized}
+var zTop = 10;
+var focusedId = null;
+
+function appById(id) { for (var i = 0; i < APPS.length; i++) if (APPS[i].id === id) return APPS[i]; return null; }
+
+function focusWindow(id) {
+  focusedId = id;
+  for (var k in open) open[k].el.classList.toggle("focused", k === id);
+  if (open[id]) open[id].el.style.zIndex = ++zTop;
+  renderWindowMenu();
+}
+
+function openWindow(id) {
+  var app = appById(id);
+  if (!app) return;
+  if (open[id]) {
+    open[id].el.style.display = "flex";
+    open[id].minimized = false;
+    focusWindow(id);
+    renderDock();
+    return;
+  }
+  var el = document.createElement("div");
+  el.className = "window";
+  var W = Math.min(app.w, window.innerWidth - 24);
+  var H = Math.min(app.h, window.innerHeight - 130);
+  var n = Object.keys(open).length;
+  el.style.width = W + "px"; el.style.height = H + "px";
+  el.style.left = Math.max(8, (window.innerWidth - W) / 2 + n * 26) + "px";
+  el.style.top = Math.max(36, (window.innerHeight - H) / 2 - 20 + n * 22) + "px";
+  var body;
+  if (app.src) {
+    body = '<iframe src="' + app.src + '" title="' + app.title + '"></iframe>';
+  } else if (app.doc) {
+    body = '<div class="docview"><div class="docloading">Loading…</div></div>';
+  } else if (app.tools) {
+    body = '<div class="native toolsview"></div>';
+  } else {
+    body = '<div class="native">' + app.html + '</div>';
+  }
+  el.innerHTML =
+    '<div class="titlebar"><div class="lights">' +
+    '<button class="light close" title="Close"></button>' +
+    '<button class="light min" title="Minimize"></button>' +
+    '<button class="light zoom" title="Zoom"></button></div>' +
+    '<div class="wtitle">' + app.title + '</div></div>' +
+    '<div class="body">' + body + '</div>';
+  windowsEl.appendChild(el);
+  open[id] = { el: el, app: app, minimized: false };
+  if (app.tools) buildTools(el);
+  if (app.doc) {
+    // ?v= busts the 1h HTTP cache on /docs/ fragments after updates.
+    fetch(app.doc + "?v=4").then(function (r) { return r.text(); }).then(function (html) {
+      var dv = el.querySelector(".docview");
+      if (!dv) return;
+      dv.innerHTML = html;
+      // Fragments carry data-doc-img (resolved by the classic page's
+      // JS against /assets/); resolve them here the same way.
+      dv.querySelectorAll("img[data-doc-img]").forEach(function (im) {
+        im.src = "/assets/" + im.getAttribute("data-doc-img");
+      });
+      // Cloudflare obfuscates email addresses in fetched fragments (its
+      // decode script only runs on the shell document itself, so injected
+      // fragments would show "[email protected]"); decode them here.
+      dv.querySelectorAll("a.__cf_email__[data-cfemail]").forEach(function (a) {
+        try {
+          var hex = a.getAttribute("data-cfemail"), out = "";
+          var key = parseInt(hex.substr(0, 2), 16);
+          for (var i = 2; i < hex.length; i += 2) {
+            out += String.fromCharCode(parseInt(hex.substr(i, 2), 16) ^ key);
+          }
+          a.replaceWith(document.createTextNode(out));
+        } catch (e) { /* leave the obfuscated link as-is */ }
+      });
+      // Cross-document links (data-doc-tab / data-doc-anchor, emitted by
+      // build_docs_html.py) open the matching doc window (Rom, Nov 30:
+      // "In the Demo Guide, Architecture.md must launch the Architecture
+      // page").
+      var DOC_TABS = { readme: "docs", architecture: "arch", "demo-guide": "guide" };
+      dv.querySelectorAll("a[data-doc-tab]").forEach(function (a) {
+        a.addEventListener("click", function (e) {
+          e.preventDefault();
+          var target = DOC_TABS[a.getAttribute("data-doc-tab")];
+          if (!target) return;
+          openWindow(target);
+          var anchor = a.getAttribute("data-doc-anchor");
+          if (anchor) {
+            setTimeout(function () {
+              var w = open[target];
+              if (!w) return;
+              var el2 = w.el.querySelector('[id="' + anchor + '"]');
+              if (el2) el2.scrollIntoView();
+            }, 700);
+          }
+        });
+      });
+    }).catch(function () {
+      var dv = el.querySelector(".docview");
+      if (dv) dv.innerHTML = '<p>Could not load this document. ' +
+        '<a href="' + app.doc + '" target="_blank">Open it directly</a>.</p>';
+    });
+  }
+  el.querySelector(".close").addEventListener("click", function (e) { e.stopPropagation(); closeWindow(id); });
+  el.querySelector(".min").addEventListener("click", function (e) { e.stopPropagation(); minimizeWindow(id); });
+  el.querySelector(".zoom").addEventListener("click", function (e) { e.stopPropagation(); el.classList.toggle("maximized"); });
+  el.addEventListener("pointerdown", function () { focusWindow(id); });
+  makeDraggable(el, el.querySelector(".titlebar"));
+  focusWindow(id);
+  renderDock();
+}
+
+/* ---------- Metatron Tools (Rom, Nov 29): launch any Cube tool
+   with Ember as the guide — the chat opens and Ember starts the
+   wizard; "Open tool" goes straight to the tool's live door. --- */
+var TOOLS = [
+  { name: "Access", desc: "Cube sign-in, accounts & roles", url: "https://metatroncube.online",
+    prompt: "Guide me through Access: who can sign in to the Cube, and what roles exist?" },
+  { name: "Watcher", desc: "Estate monitoring & health", url: "https://watcher.metatroncube.online",
+    prompt: "Guide me through Watcher: show me the current estate health." },
+  { name: "AIOps", desc: "AI operations console", url: "https://aiops.metatroncube.online",
+    prompt: "Guide me through AIOps: give me the full AIOps brief." },
+  { name: "SecOps", desc: "Security posture & CVE exposure", url: "https://secops.metatroncube.online",
+    prompt: "Guide me through SecOps: any critical CVEs we should worry about?" },
+  { name: "SysOps", desc: "Patching & provisioning — Ansible & Terraform", url: "https://sysops.metatroncube.online",
+    prompt: "Guide me through SysOps: what can you patch or provision for me?" },
+  { name: "Automate (RPA)", desc: "Metatron RPA flows & agent builder", url: "https://rpa.metatroncube.online",
+    prompt: "Guide me through Automate: build a new automated agentic workflow." },
+  { name: "Dashboards", desc: "Dashboard generator", url: "https://dashboards.metatroncube.online",
+    prompt: "Guide me through Dashboards: build a dashboard showing capacity, FinOps costs, and estate health." },
+  { name: "RAG / KAG Knowledge", desc: "Core Brain knowledge & graph", url: "https://graph.metatroncube.online",
+    prompt: "Guide me through the Knowledge base: what does the Cube know, and how do I search it?" },
+  { name: "OCR", desc: "Document text extraction", url: "https://ocr.metatroncube.online",
+    prompt: "Guide me through OCR: how do I extract text from a document?" },
+  { name: "Draw", desc: "Electrical one-line diagrams", url: "https://draw.metatroncube.online",
+    prompt: "Guide me through Draw: how do I create a one-line diagram?" },
+  { name: "ITSM", desc: "Agentic help desk & tickets", url: "https://itsm.metatroncube.online",
+    prompt: "Guide me through ITSM: show me the open tickets." },
+  { name: "FinOps", desc: "Platform cost tracking", url: "https://finops.metatroncube.online",
+    prompt: "Guide me through FinOps: what is the Cube costing us this month?" },
+  { name: "Agents", desc: "Agent builder & registry", url: "https://agents.metatroncube.online",
+    prompt: "Guide me through Agents: what agents exist, and how do I build one?" }
+];
+function buildTools(el) {
+  var host = el.querySelector(".toolsview");
+  host.innerHTML = "<h2>Metatron Tools</h2>" +
+    '<p class="toolsub">Launch any tool with Ember as your guide — Ember proposes, you approve, ' +
+    "the Cube executes. Or open the tool directly.</p>" +
+    '<div class="toolgrid"></div>';
+  var grid = host.querySelector(".toolgrid");
+  TOOLS.forEach(function (t) {
+    var card = document.createElement("div");
+    card.className = "toolcard";
+    card.innerHTML = '<div class="tname">' + t.name + '</div><div class="tdesc">' + t.desc + "</div>" +
+      '<div class="tbtns"><button class="launch" type="button">Launch with Ember</button>' +
+      '<a class="open" href="' + t.url + '" target="_blank" rel="noopener">Open tool</a></div>';
+    card.querySelector(".launch").addEventListener("click", function () { launchTool(t); });
+    grid.appendChild(card);
+  });
+}
+function launchTool(t) {
+  var wasOpen = !!open.chat;
+  openWindow("chat");
+  var fr = open.chat.el.querySelector("iframe");
+  function send() {
+    try { fr.contentWindow.postMessage({ type: "mac-prompt", text: t.prompt }, "*"); } catch (e) {}
+  }
+  if (wasOpen) send();
+  else fr.addEventListener("load", function () { setTimeout(send, 400); });
+}
+
+function closeWindow(id) {
+  if (!open[id]) return;
+  open[id].el.remove();
+  delete open[id];
+  if (focusedId === id) focusedId = null;
+  renderDock(); renderWindowMenu();
+}
+function minimizeWindow(id) {
+  if (!open[id]) return;
+  open[id].el.style.display = "none";
+  open[id].minimized = true;
+  renderDock();
+}
+
+function makeDraggable(el, handle) {
+  handle.addEventListener("pointerdown", function (e) {
+    if (e.target.classList.contains("light")) return;
+    if (el.classList.contains("maximized")) return;
+    if (window.innerWidth <= 760) return;
+    var sx = e.clientX - el.offsetLeft, sy = e.clientY - el.offsetTop;
+    function move(ev) {
+      el.style.left = Math.max(0, Math.min(window.innerWidth - 120, ev.clientX - sx)) + "px";
+      el.style.top = Math.max(28, Math.min(window.innerHeight - 60, ev.clientY - sy)) + "px";
+    }
+    function up() {
+      document.removeEventListener("pointermove", move);
+      document.removeEventListener("pointerup", up);
+    }
+    document.addEventListener("pointermove", move);
+    document.addEventListener("pointerup", up);
+  });
+}
+
+function renderDock() {
+  dockEl.innerHTML = "";
+  APPS.forEach(function (app) {
+    if (app.dock === false) return;
+    var d = document.createElement("div");
+    d.className = "dock-item" + (open[app.id] ? " running" : "");
+    d.innerHTML = '<div class="tile">' + app.icon + '</div><div class="run"></div><div class="tip">' + app.label + '</div>';
+    d.addEventListener("click", function () {
+      if (open[app.id] && !open[app.id].minimized && focusedId === app.id) minimizeWindow(app.id);
+      else openWindow(app.id);
+    });
+    dockEl.appendChild(d);
+  });
+  // magnification
+  var items = dockEl.querySelectorAll(".dock-item");
+  items.forEach(function (item, i) {
+    item.addEventListener("mouseenter", function () {
+      items.forEach(function (it, j) {
+        var dist = Math.abs(i - j);
+        it.style.transform = "scale(" + (dist === 0 ? 1.35 : dist === 1 ? 1.15 : 1) + ")";
+      });
+    });
+    item.addEventListener("mouseleave", function () {
+      items.forEach(function (it) { it.style.transform = ""; });
+    });
+  });
+}
+
+function renderDesktopIcons() {
+  var wrap = document.getElementById("desktop-icons");
+  wrap.innerHTML = "";
+  ["mac", "docs"].forEach(function (id) {
+    var app = appById(id);
+    var d = document.createElement("div");
+    d.className = "dicon";
+    d.innerHTML = '<div class="tile">' + app.icon + '</div><span>' + app.label + '</span>';
+    d.addEventListener("dblclick", function () { openWindow(id); });
+    d.addEventListener("click", function () { openWindow(id); });
+    wrap.appendChild(d);
+  });
+}
+
+function renderWindowMenu() {
+  var m = document.getElementById("window-menu");
+  m.innerHTML = "";
+  APPS.forEach(function (app) {
+    var d = document.createElement("div");
+    d.textContent = (focusedId === app.id ? "✓ " : "") + app.label;
+    d.addEventListener("click", function () { openWindow(app.id); closeMenus(); });
+    m.appendChild(d);
+  });
+}
+
+function closeMenus() {
+  document.querySelectorAll(".menu.open").forEach(function (m) { m.classList.remove("open"); });
+}
+document.querySelectorAll(".menu").forEach(function (m) {
+  m.addEventListener("click", function (e) {
+    var act = e.target.getAttribute && e.target.getAttribute("data-act");
+    if (act) {
+      if (act === "classic") openWindow("chat");
+      if (act === "fullclassic") openWindow("mac");
+      if (act === "close-window" && focusedId) closeWindow(focusedId);
+      if (act === "min-window" && focusedId) minimizeWindow(focusedId);
+      if (act === "zoom-window" && focusedId && open[focusedId]) open[focusedId].el.classList.toggle("maximized");
+      if (act === "open-about") openWindow("about");
+      if (act === "open-docs") openWindow("docs");
+      closeMenus();
+      return;
+    }
+    var was = m.classList.contains("open");
+    closeMenus();
+    if (!was) m.classList.add("open");
+    e.stopPropagation();
+  });
+});
+document.addEventListener("click", closeMenus);
+
+function tickClock() {
+  var d = new Date();
+  document.getElementById("clock").textContent =
+    d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }) + "  " +
+    d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+}
+tickClock(); setInterval(tickClock, 15000);
+
+renderDock();
+renderDesktopIcons();
+renderWindowMenu();
+openWindow("mac");
+</script>
+</body>
+</html>

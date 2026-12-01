@@ -1,5 +1,7 @@
 # MAC demo page — 4-group reorganization spec (DRAFT, awaiting Rom approval)
 
+> ⚠️ **Superseded Nov 30, 2026** — the page has since been reorganized (macOS-style shell Nov 29, Classic View chat with demo sheet, slash launcher + admin direct launch Nov 30). Current state lives in [README.md](../README.md) and [DEMO-GUIDE.md](DEMO-GUIDE.md). Kept for history; figures below are as of Nov 27, 2026.
+
 Prepared 2026-11-27 ~10:55 ET (America/New_York) from Rom's structure
 message (2026-11-27 15:42 UTC) + assistant recommendation (same thread,
 build question pending — no approval yet) + live rendered check of

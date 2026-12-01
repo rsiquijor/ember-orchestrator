@@ -2,6 +2,9 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MAC (Metatron Agentic Commander) — Meta's Muse Ember × Metatron Cube</title>
+<link rel="icon" href="/assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <meta name="theme-color" content="#05070d" id="themeColorMeta">
 <script>/* apply saved theme before first paint (no flash) */
 try{if(localStorage.getItem("ember-theme")==="light")document.documentElement.dataset.theme="light";}catch(e){}
@@ -124,6 +127,7 @@ try{if(localStorage.getItem("ember-theme")==="light")document.documentElement.da
 
   /* ── Composer (white box, cyan ring — same as the main page) ── */
   .composer-zone { border-bottom: 1px solid var(--border); padding: 12px 16px; }
+  .demo-login-hint { color: var(--accent); font-size: 13px; margin: 8px 0 10px; }
   .composer-row { display: flex; align-items: flex-end; gap: 8px; }
   .composer-row textarea {
     min-width: 0; flex: 1; resize: vertical; border-radius: 8px; border: 1px solid var(--border);
@@ -131,6 +135,20 @@ try{if(localStorage.getItem("ember-theme")==="light")document.documentElement.da
     min-height: 104px;
   }
   .composer-row textarea::placeholder { color: #667085; }
+  /* Slash-command app launcher (Nov 30, 2026, Rom) */
+  #slashPop { background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 8px; overflow: hidden; max-height: 42vh; overflow-y: auto; }
+  #slashPop[hidden] { display: none; }
+  .slash-row { display: flex; align-items: baseline; gap: 10px; width: 100%; text-align: left; background: none; border: none; border-bottom: 1px solid var(--border); color: var(--text); padding: 9px 12px; cursor: pointer; font-size: 13.5px; }
+  .slash-row:last-child { border-bottom: none; }
+  .slash-row:hover { background: var(--surface); }
+  .slash-row .sc { font-family: "IBM Plex Mono", monospace; color: var(--accent); font-weight: 600; white-space: nowrap; }
+  .slash-row .sl { font-weight: 600; white-space: nowrap; }
+  .slash-row .sd { color: var(--dim); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .slash-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .slash-chips button { border: 1px solid var(--border); background: var(--surface2); color: var(--text); border-radius: 999px; padding: 5px 11px; font-size: 12.5px; cursor: pointer; font-family: "IBM Plex Mono", monospace; }
+  .slash-chips button:hover { border-color: var(--accent); }
+  .launch-btn { display: inline-block; margin-top: 8px; background: var(--green); color: #06281c; text-decoration: none; font-weight: 700; font-size: 13px; padding: 8px 16px; border-radius: 999px; }
+
   .composer-row textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(0, 229, 255, .25); }
 
   .btn-send {
@@ -737,22 +755,24 @@ try{if(localStorage.getItem("ember-theme")==="light")document.documentElement.da
       <button class="reset-mode" id="clearBtn" type="button">Clear</button>
     </div>
     <div class="rail" id="rail" aria-hidden="true">
-      <div class="rnode" data-stage="0"><span class="ric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg></span><span class="rlab">HUMAN</span><span class="rsub">command</span></div>
+      <div class="rnode" data-stage="0"><span class="ric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg></span><span class="rlab">HUMAN</span><span class="rsub">Prompts</span></div>
       <div class="rconn" data-conn="0"></div>
       <div class="rnode ember" data-stage="1"><span class="ric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5c.8 3.2-1.2 5-2.6 6.6C8.1 10.6 7 12 7 14a5 5 0 0 0 10 0c0-1.7-.7-3-1.6-4.2-.3 1-1 1.8-2 2.2.4-2.9.2-6.2-1.4-9.5z"/></svg></span><span class="rlab">PLAN</span><span class="rsub">Ember proposes</span></div>
       <div class="rconn" data-conn="1"></div>
       <div class="rnode" data-stage="2"><span class="ric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.24.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg></span><span class="rlab">DO</span><span class="rsub">Metatron executes</span></div>
       <div class="rconn" data-conn="2"></div>
-      <div class="rnode" data-stage="3"><span class="ric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5.5"/></svg></span><span class="rlab">CHECK</span><span class="rsub">verified</span></div>
+      <div class="rnode" data-stage="3"><span class="ric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5.5"/></svg></span><span class="rlab">CHECK</span><span class="rsub">Ember Verifies</span></div>
       <div class="rconn" data-conn="3"></div>
-      <div class="rnode ember" data-stage="4"><span class="ric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5c.8 3.2-1.2 5-2.6 6.6C8.1 10.6 7 12 7 14a5 5 0 0 0 10 0c0-1.7-.7-3-1.6-4.2-.3 1-1 1.8-2 2.2.4-2.9.2-6.2-1.4-9.5z"/></svg></span><span class="rlab">MODIFY</span><span class="rsub">your feedback</span></div>
+      <div class="rnode ember" data-stage="4"><span class="ric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5c.8 3.2-1.2 5-2.6 6.6C8.1 10.6 7 12 7 14a5 5 0 0 0 10 0c0-1.7-.7-3-1.6-4.2-.3 1-1 1.8-2 2.2.4-2.9.2-6.2-1.4-9.5z"/></svg></span><span class="rlab">MODIFY</span><span class="rsub">Update Instruction</span></div>
       <div class="rconn" data-conn="4"></div>
-      <div class="rnode" data-stage="5"><span class="ric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-1.8 5.2-5.2 1.8 1.8-5.2z"/></svg></span><span class="rlab">DONE</span><span class="rsub">wrap up</span></div>
+      <div class="rnode" data-stage="5"><span class="ric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-1.8 5.2-5.2 1.8 1.8-5.2z"/></svg></span><span class="rlab">DONE</span><span class="rsub">Wrap-up</span></div>
     </div>
     <div class="composer-zone">
       <div class="auth-banner" id="authBanner" role="status"><span class="ab-text" id="authText"></span><button class="ab-link" id="authLink" type="button">Sign in to run live</button></div>
+      <div class="demo-login-hint">To run live demo, login as operator@metatroncube.online with password 'Operator'.</div>
+      <div id="slashPop" hidden></div>
       <div class="composer-row">
-        <textarea id="cmd" rows="4" maxlength="4000" enterkeyhint="send" autocomplete="off" placeholder="Ask for something the Cube can do…" aria-label="Command for Ember"></textarea>
+        <textarea id="cmd" rows="4" maxlength="4000" enterkeyhint="send" autocomplete="off" placeholder="Ask for something the Cube can do… (type / for applications)" aria-label="Command for Ember"></textarea>
         <button class="btn-send font-display" id="proposeBtn" aria-label="Check">CHECK</button>
       </div>
       <div class="attach-zone" id="attachZone">
@@ -874,12 +894,13 @@ try{if(localStorage.getItem("ember-theme")==="light")document.documentElement.da
        open (collapsed by default; static content, never
        auto-expanded by run refreshes) ── -->
   <section class="af-panel" id="docPanel">
-    <div class="panel-head coll-head"><div><span class="panel-title font-display">DOCUMENTATION</span><span class="panel-hint">The full MAC documentation — README, architecture deep-dive, and demo guide. Same docs as the GitHub repo; loaded on first open.</span></div><span class="coll-chev">▾</span></div>
+    <div class="panel-head coll-head"><div><span class="panel-title font-display">DOCUMENTATION</span><span class="panel-hint">The full MAC documentation — README, architecture deep-dive, demo guide, and about. Same docs as the GitHub repo; loaded on first open.</span></div><span class="coll-chev">▾</span></div>
     <div class="coll-body">
       <div class="doc-tabs" role="tablist" aria-label="Documentation">
         <button type="button" class="doc-tab active" data-doc="readme" role="tab" aria-selected="true">README</button>
         <button type="button" class="doc-tab" data-doc="architecture" role="tab" aria-selected="false">ARCHITECTURE</button>
         <button type="button" class="doc-tab" data-doc="demo-guide" role="tab" aria-selected="false">DEMO GUIDE</button>
+        <button type="button" class="doc-tab" data-doc="about" role="tab" aria-selected="false">ABOUT</button>
       </div>
       <div class="doc-body" id="docBody"><div class="doc-loading">Loading documentation…</div></div>
     </div>
@@ -1712,6 +1733,123 @@ async function documentLive(){
    - Done: Ember closes locally — no tool calls, no API calls.
    The top composer stays for fresh commands. Recordings render
    the same beat; sending from a replay starts a live run. */
+/* ---------- Slash-command app launcher (Nov 30, 2026, Rom) ----------
+   "/" lists every application callable from this chat box; "/<name>"
+   launches that application's UI in a new tab. Static list + live
+   additions (MCP-Bus systems + CMDB connectors) from /api/slash-apps.
+   Navigation only — no sign-in gate; each tool enforces its own. */
+const SLASH_APPS=[
+  {cmd:"rpa",label:"Automate (RPA)",desc:"Metatron RPA flows & agent builder",url:"https://rpa.metatroncube.online"},
+  {cmd:"ansible",label:"Ansible",desc:"SysOps automation — patch servers & devices",url:"https://sysops.metatroncube.online/#automation"},
+  {cmd:"terraform",label:"Terraform",desc:"SysOps automation — provision & deploy",url:"https://sysops.metatroncube.online/#automation"},
+  {cmd:"sysops",label:"SysOps",desc:"CMDB, patching & provisioning",url:"https://sysops.metatroncube.online"},
+  {cmd:"watcher",label:"Watcher",desc:"Estate monitoring & health",url:"https://watcher.metatroncube.online"},
+  {cmd:"aiops",label:"AIOps",desc:"AI operations console",url:"https://aiops.metatroncube.online"},
+  {cmd:"secops",label:"SecOps",desc:"Security posture & CVE exposure",url:"https://secops.metatroncube.online"},
+  {cmd:"dashboards",label:"Dashboards",desc:"Dashboard generator",url:"https://dashboards.metatroncube.online"},
+  {cmd:"graph",label:"RAG / KAG Knowledge",desc:"Core Brain knowledge & graph",url:"https://graph.metatroncube.online"},
+  {cmd:"ocr",label:"OCR",desc:"Document text extraction",url:"https://ocr.metatroncube.online"},
+  {cmd:"draw",label:"Draw",desc:"Electrical one-line diagrams",url:"https://draw.metatroncube.online"},
+  {cmd:"itsm",label:"ITSM",desc:"Agentic help desk & tickets",url:"https://itsm.metatroncube.online"},
+  {cmd:"finops",label:"FinOps",desc:"Platform cost tracking",url:"https://finops.metatroncube.online"},
+  {cmd:"leases",label:"Leases",desc:"Lease tracking",url:"https://leases.metatroncube.online"},
+  {cmd:"finclose",label:"FinClose",desc:"Financial close",url:"https://finclose.metatroncube.online"},
+  {cmd:"apautomation",label:"AP Automation",desc:"Accounts payable automation",url:"https://apautomation.metatroncube.online"},
+  {cmd:"dotkrc",label:"DOT-KRC Bid Board",desc:"Knife River bid board",url:"https://dot-krc.metatroncube.online"},
+  {cmd:"dc",label:"Data Center",desc:"Data center dashboard",url:"https://dc.metatroncube.online"},
+  {cmd:"traffic",label:"Live Traffic Cam",desc:"Traffic cameras",url:"https://livetrafficcam.metatroncube.online"},
+  {cmd:"aios",label:"Tron AI OS",desc:"Tron node console",url:"https://aios.metatroncube.online"},
+  {cmd:"access",label:"Access",desc:"Cube sign-in, accounts & roles",url:"https://metatroncube.online"},
+  {cmd:"cube",label:"Metatron Cube",desc:"Cube interface",url:"https://metatroncube.online"},
+  {cmd:"mac",label:"MAC",desc:"Ember orchestrator chat",url:"https://ember.metatroncube.online/chat"}
+];
+const SLASH_ALIASES={automate:"rpa",dashboard:"dashboards",rag:"graph",kag:"graph",knowledge:"graph",accounts:"access","dot-krc":"dotkrc",bids:"dotkrc",tron:"aios",helpdesk:"itsm",tickets:"itsm"};
+function slashLookup(name){
+  name=(name||"").toLowerCase();
+  if(SLASH_ALIASES[name])name=SLASH_ALIASES[name];
+  return SLASH_APPS.find(a=>a.cmd===name)||null;
+}
+function launchSlashApp(app,typed){
+  hideSlashPop();
+  $("emptyState").style.display="none";
+  const u=beat("human",IC.person,"HUMAN");
+  u.querySelector(".txt").textContent=typed||("/"+app.cmd);
+  if(!app.url&&app.prompt){
+    const p=beat("ember",IC.flame,"MAC · LAUNCH");
+    p.querySelector(".txt").textContent="Calling "+app.label+" via the MCP Bus — "+app.desc;
+    $("cmd").value=app.prompt;
+    $("proposeBtn").click();
+    return;
+  }
+  const p=beat("ember",IC.flame,"MAC · LAUNCH");
+  p.querySelector(".txt").innerHTML="Opening <b>"+esc(app.label)+"</b> — "+esc(app.desc);
+  const a=document.createElement("a");a.className="launch-btn";a.href=app.url;a.target="_blank";a.rel="noopener noreferrer";
+  a.textContent="Open "+app.label+" ↗";
+  p.querySelector(".bub").appendChild(a);
+  window.open(app.url,"_blank","noopener");
+}
+function handleSlashCommand(raw){
+  refreshSlashApps();
+  const t=raw.trim();
+  const name=t.slice(1).trim().split(/\s+/)[0].toLowerCase();
+  $("cmd").value="";
+  if(!name||name==="help"){
+    $("emptyState").style.display="none";
+    const u=beat("human",IC.person,"HUMAN");u.querySelector(".txt").textContent=t;
+    const p=beat("ember",IC.flame,"MAC · APPLICATIONS");
+    p.querySelector(".txt").textContent="Applications you can launch from this chat box — tap one, or type /name:";
+    const chips=document.createElement("div");chips.className="slash-chips";
+    SLASH_APPS.forEach(app=>{const b=document.createElement("button");b.type="button";b.textContent="/"+app.cmd;b.title=app.label;b.onclick=()=>launchSlashApp(app);chips.appendChild(b);});
+    p.querySelector(".bub").appendChild(chips);
+    return;
+  }
+  const app=slashLookup(name);
+  if(app){launchSlashApp(app,t);return;}
+  $("emptyState").style.display="none";
+  const u=beat("human",IC.person,"HUMAN");u.querySelector(".txt").textContent=t;
+  const p=beat("ember",IC.flame,"MAC · LAUNCH");
+  p.querySelector(".txt").textContent="No application called /"+name+". Type / to see all applications.";
+}
+function hideSlashPop(){const p=$("slashPop");if(p){p.hidden=true;p.innerHTML="";}}
+function updateSlashPop(){
+  refreshSlashApps();
+  const pop=$("slashPop");if(!pop)return;
+  const v=$("cmd").value;
+  if(v.charAt(0)!=="/"||/\s/.test(v)){hideSlashPop();return;}
+  const prefix=v.slice(1).toLowerCase();
+  const hits=SLASH_APPS.filter(a=>a.cmd.indexOf(prefix)===0||a.label.toLowerCase().indexOf(prefix)!==-1);
+  if(!hits.length){hideSlashPop();return;}
+  pop.innerHTML="";
+  hits.forEach(app=>{
+    const row=document.createElement("button");row.type="button";row.className="slash-row";
+    const sc=document.createElement("span");sc.className="sc";sc.textContent="/"+app.cmd;
+    const sl=document.createElement("span");sl.className="sl";sl.textContent=app.label;
+    const sd=document.createElement("span");sd.className="sd";sd.textContent=app.desc;
+    row.appendChild(sc);row.appendChild(sl);row.appendChild(sd);
+    row.onclick=()=>{$("cmd").value="";launchSlashApp(app);};
+    pop.appendChild(row);
+  });
+  pop.hidden=false;
+}
+$("cmd").addEventListener("input",updateSlashPop);
+$("cmd").addEventListener("keydown",e=>{if(e.key==="Escape")hideSlashPop();});
+let slashDynCmds={},slashLastFetch=0;
+function refreshSlashApps(){
+  const now=Date.now();
+  if(now-slashLastFetch<15000)return;
+  slashLastFetch=now;
+  fetch(BASE+"/api/slash-apps").then(r=>r.json()).then(d=>{
+    for(let i=SLASH_APPS.length-1;i>=0;i--)
+      if(slashDynCmds[SLASH_APPS[i].cmd])SLASH_APPS.splice(i,1);
+    slashDynCmds={};
+    const have={};SLASH_APPS.forEach(a=>{have[a.cmd]=true;});
+    (d.applications||[]).concat(d.mcp_systems||[]).concat(d.connectors||[]).forEach(a=>{
+      if(a&&a.cmd&&!have[a.cmd]){SLASH_APPS.push(a);have[a.cmd]=true;slashDynCmds[a.cmd]=true;}
+    });
+  }).catch(()=>{});
+}
+refreshSlashApps();
+
 async function sendComposer(){
   const cmd=($("cmd").value||"").trim();
   if(!cmd){showErr("Type a command first — or tap an example chip below the box.");$("cmd").focus();return;}
@@ -2982,6 +3120,7 @@ function fixDocMedia(root){
      In-doc anchors scroll the doc container only (no page jump);
      cross-doc links switch tabs. */
   root.querySelectorAll("img[data-doc-img]").forEach(im=>{im.src=BASE+"/assets/"+im.dataset.docImg;});
+  root.querySelectorAll("video[data-doc-video]").forEach(v=>{v.src=BASE+"/assets/"+v.dataset.docVideo;});
   root.querySelectorAll("a[data-doc-tab]").forEach(a=>{a.onclick=e=>{e.preventDefault();loadDoc(a.dataset.docTab,a.dataset.docAnchor||"");};});
   root.querySelectorAll('a[href^="#"]').forEach(a=>{
     if(a.dataset.docTab)return;
@@ -3254,6 +3393,8 @@ function buildGallery(){
 
 /* ---------- wiring ---------- */
 $("proposeBtn").onclick=async()=>{
+  const _sc=($("cmd").value||"").trim();
+  if(_sc.charAt(0)==="/"){handleSlashCommand(_sc);return;}
   await refreshWho(); /* re-check: the user may have just signed in */
   if(!WHO.can_run_live){flashAuth();return;}
   sendComposer();

@@ -186,11 +186,20 @@ class TestDocsRoute(unittest.TestCase):
                 self.assertEqual(r.getheader("Content-Type"),
                                  "image/png", img)
                 self.assertTrue(r.read().startswith(b"\x89PNG"), img)
-            # The page itself carries the panel.
-            conn.request("GET", "/")
+            # The classic page itself carries the panel; "/" now
+            # serves the macOS-style shell that embeds it (Nov 29,
+            # 2026), so the panel assertion targets /classic and the
+            # shell is asserted at "/".
+            conn.request("GET", "/classic")
             r = conn.getresponse()
             self.assertEqual(r.status, 200)
             self.assertIn('id="docPanel"', r.read().decode())
+            conn.request("GET", "/")
+            r = conn.getresponse()
+            self.assertEqual(r.status, 200)
+            shell = r.read().decode()
+            self.assertIn('id="dock"', shell)
+            self.assertIn('src: "/classic"', shell)
         finally:
             server.shutdown()
 
