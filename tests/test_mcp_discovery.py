@@ -305,5 +305,33 @@ class TestServiceSurface(UiTestCase):
         self.assertEqual(payload["tool_count"], len(merged))
 
 
+
+
+class TestServiceKeyScope(unittest.TestCase):
+    """The Cube service key goes to Cube tool services only, never to
+    the RPA webhooks (their run logs store request headers)."""
+
+    def setUp(self):
+        from orchestrator.cube_tools import HttpCubeTools
+        self.tools = HttpCubeTools(ApprovalTokens())
+        self.tools._svc_key_cache = "secret-key"
+
+    def test_tool_service_gets_key(self):
+        h = self.tools._svc_headers("http://127.0.0.1:8008/api/overview")
+        self.assertEqual(h.get("X-Cube-Service-Key"), "secret-key")
+        h = self.tools._svc_headers("https://aiops.metatroncube.online/x")
+        self.assertEqual(h.get("X-Cube-Service-Key"), "secret-key")
+
+    def test_webhooks_never_get_key(self):
+        base = self.tools.webhook_base
+        for url in (f"{base}/flow123", f"{base}/flow123/sync",
+                    self.tools.ap_api_base + "/flow-runs/1"):
+            self.assertNotIn("X-Cube-Service-Key",
+                             self.tools._svc_headers(url), url)
+
+    def test_lookalike_host_refused(self):
+        h = self.tools._svc_headers("https://evilmetatroncube.online/x")
+        self.assertNotIn("X-Cube-Service-Key", h)
+
 if __name__ == "__main__":
     unittest.main()

@@ -2210,7 +2210,16 @@ class HttpCubeTools(CubeTools):
             host = urlparse(url).hostname or ""
         except Exception:  # noqa: BLE001
             host = ""
-        if host in ("127.0.0.1", "localhost") or host.endswith("metatroncube.online"):
+        # Never to the RPA (Activepieces) webhooks or API: those runs
+        # store request headers in their run logs, so the key would
+        # be kept in plain text there (seen Dec 2, 2026).
+        rpa_bases = (getattr(self, "webhook_base", ""),
+                     getattr(self, "ap_api_base", ""))
+        if any(b and url.startswith(b.rstrip("/")) for b in rpa_bases):
+            return h
+        if (host in ("127.0.0.1", "localhost")
+                or host == "metatroncube.online"
+                or host.endswith(".metatroncube.online")):
             k = self._service_key()
             if k:
                 h["X-Cube-Service-Key"] = k
