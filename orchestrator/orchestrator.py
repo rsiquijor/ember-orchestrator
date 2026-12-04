@@ -645,6 +645,10 @@ class Orchestrator:
             if plan["steps"][idx]["name"] == "create_agent_flow":
                 from .agent_builder import validate_agent_params
                 validate_agent_params(new_args)
+        # Check the budget gate BEFORE any tool runs: a closed gate
+        # (BudgetHalt/BudgetStop) must stop the run before side
+        # effects, not after the tools have already fired.
+        self.meter.authorize(plan["purpose"])
         plan["status"] = "approved"
         trace = []
         # The execution record lives on the plan from the first

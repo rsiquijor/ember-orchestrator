@@ -740,6 +740,27 @@ class PlcConversionStore(_JsonListStore):
                 return c
         return None
 
+    @staticmethod
+    def _code_key(entry: dict) -> tuple[str, str]:
+        code = " ".join(str(entry.get("source_code") or "").split())
+        return (str(entry.get("direction") or ""), code)
+
+    def find_open_duplicate(self, entry: dict) -> dict | None:
+        """Another conversion of the same source program in the same
+        direction that is already waiting at the change-approval
+        step. Re-converting a program makes a new conversion id, so
+        without this check each re-run opened a new change request."""
+        key = self._code_key(entry)
+        if not key[1]:
+            return None
+        for c in self._read():
+            if c.get("id") == entry.get("id"):
+                continue
+            if c.get("status") == "change_requested" \
+                    and c.get("rfc_ref") and self._code_key(c) == key:
+                return c
+        return None
+
     def remove(self, conversion_id: str) -> bool:
         items = self._read()
         kept = [c for c in items if c.get("id") != conversion_id]
@@ -2189,7 +2210,16 @@ class HttpCubeTools(CubeTools):
             host = urlparse(url).hostname or ""
         except Exception:  # noqa: BLE001
             host = ""
-        if host in ("127.0.0.1", "localhost") or host.endswith("metatroncube.online"):
+        # Never to the RPA (Activepieces) webhooks or API: those runs
+        # store request headers in their run logs, so the key would
+        # be kept in plain text there (seen Dec 2, 2026).
+        rpa_bases = (getattr(self, "webhook_base", ""),
+                     getattr(self, "ap_api_base", ""))
+        if any(b and url.startswith(b.rstrip("/")) for b in rpa_bases):
+            return h
+        if (host in ("127.0.0.1", "localhost")
+                or host == "metatroncube.online"
+                or host.endswith(".metatroncube.online")):
             k = self._service_key()
             if k:
                 h["X-Cube-Service-Key"] = k

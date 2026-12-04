@@ -87,6 +87,21 @@ class TestApprovalGate(unittest.TestCase):
         self.assertIn("SHIFT HANDOVER BRIEF", done["final_text"])
 
 
+class TestApproveFailureOrder(unittest.TestCase):
+    """A closed budget gate must stop the run before any tool fires."""
+
+    def test_closed_budget_gate_runs_nothing(self):
+        meter = SpendMeter(rate_input_per_1k=1.0, rate_output_per_1k=1.0)
+        orch = make_orchestrator(meter)
+        plan = orch.propose("Send the Watcher status to WhatsApp")
+        meter.record("experiment", 9800, 0)  # past the absolute stop
+        runs_before = len(orch.tools.runs)
+        with self.assertRaises(BudgetStop):
+            orch.approve(plan["id"])
+        self.assertEqual(len(orch.tools.runs), runs_before)
+        self.assertEqual(plan["status"], "proposed")
+
+
 class TestSpendMeter(unittest.TestCase):
     def test_ledger_and_exports(self):
         meter = SpendMeter(rate_input_per_1k=0.01, rate_output_per_1k=0.03)
